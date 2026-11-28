@@ -98,7 +98,7 @@ export default function Privacy() {
       </DocSection>
       <DocSection id="contact" title="Contact">
         <p>
-          Questions about privacy? Email support@localfix.test or use the <Link to="/contact" className="font-semibold text-accent-text underline">contact form</Link>.
+          Questions about privacy? Email support@localfix.test or use the <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">contact form</Link>.
         </p>
       </DocSection>
     </DocLayout>

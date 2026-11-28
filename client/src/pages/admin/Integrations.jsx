@@ -133,7 +133,7 @@ export default function Integrations() {
 
       <p className="mt-6 text-sm text-muted">
         The full API these services plug into is documented in the{' '}
-        <a href="/api/docs" className="font-semibold text-accent-text underline">
+        <a href="/api/docs" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
           interactive API reference
         </a>
         .

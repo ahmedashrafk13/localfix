@@ -82,7 +82,7 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
               key={n}
               type="button"
               onClick={() => setAmount(String(n))}
-              className={`min-h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors ${Number(amount) === n ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
+              className={`min-h-9 rounded-md border px-3.5 text-sm font-semibold transition-colors ${Number(amount) === n ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
             >
               {pkr(n)}
             </button>

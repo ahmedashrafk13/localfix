@@ -1,8 +1,8 @@
-import { ArrowRightIcon, ChatCircleDotsIcon, CheckCircleIcon, ClipboardTextIcon, HourglassMediumIcon, PlusIcon, StarIcon, TagIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ChatCircleDotsIcon, ClipboardTextIcon, PlusIcon, StarIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { RequestCard } from '../../components/RequestCard.jsx';
 import { ButtonLink } from '../../components/ui/Button.jsx';
-import { Card, CardHeader, Stat } from '../../components/ui/Card.jsx';
+import { Card, CardHeader, StatStrip } from '../../components/ui/Card.jsx';
 import { PageHeader } from '../../components/ui/Nav.jsx';
 import { CardListSkeleton, EmptyState, ErrorState, InlineAlert, Skeleton } from '../../components/ui/States.jsx';
 import { useAppData } from '../../context/AppDataContext.jsx';
@@ -41,18 +41,18 @@ export default function CustomerDashboard() {
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {loading && !data ? (
-              Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-card" />)
-            ) : (
-              <>
-                <Stat label="Waiting for offers" value={data.counts.open} icon={ClipboardTextIcon} />
-                <Stat label="Offers to review" value={data.pendingOffers} icon={TagIcon} />
-                <Stat label="Jobs in progress" value={data.counts.assigned} icon={HourglassMediumIcon} />
-                <Stat label="Completed jobs" value={data.counts.completed} icon={CheckCircleIcon} />
-              </>
-            )}
-          </div>
+          {loading && !data ? (
+            <Skeleton className="h-24 rounded-card" />
+          ) : (
+            <StatStrip
+              items={[
+                { label: 'Waiting for offers', value: data.counts.open },
+                { label: 'Offers to review', value: data.pendingOffers },
+                { label: 'Jobs in progress', value: data.counts.assigned },
+                { label: 'Completed jobs', value: data.counts.completed },
+              ]}
+            />
+          )}
 
           {data?.unreadMessages > 0 && (
             <div className="mt-6">
@@ -70,13 +70,13 @@ export default function CustomerDashboard() {
           )}
 
           {data?.awaitingReview?.length > 0 && (
-            <Card className="mt-6 border-warning/30 bg-warning-soft">
+            <Card className="mt-6">
               <CardHeader title="Rate your recent jobs" description="Reviews only come from real jobs, so yours really count." />
               <ul className="grid gap-3 md:grid-cols-2">
                 {data.awaitingReview.map((r) => (
                   <li key={r.id}>
-                    <Link to={`/requests/${r.id}#review`} className="flex items-center gap-3 rounded-2xl bg-surface p-4 transition-shadow hover:shadow-soft">
-                      <StarIcon size={24} weight="fill" className="shrink-0 text-amber-500" aria-hidden="true" />
+                    <Link to={`/requests/${r.id}#review`} className="flex items-center gap-3 rounded-md border border-line p-3.5 transition-colors hover:border-ink/40">
+                      <StarIcon size={20} className="shrink-0 text-ink" aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-ink">{r.title}</span>
                         <span className="block text-sm text-muted">with {r.assignedProvider?.name}</span>
@@ -94,7 +94,7 @@ export default function CustomerDashboard() {
               <h2 id="active-heading" className="text-xl font-bold text-ink">
                 Active requests
               </h2>
-              <Link to="/customer/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+              <Link to="/customer/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                 All my requests <ArrowRightIcon size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -127,7 +127,7 @@ export default function CustomerDashboard() {
                 <li key={c.id}>
                   <Link
                     to={`/post-request?category=${c.slug}`}
-                    className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:text-accent-text"
+                    className="flex min-h-12 items-center gap-2.5 rounded-md border border-line bg-surface px-3.5 py-2.5 text-[0.88rem] font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink"
                   >
                     <CategoryIcon name={c.icon} size={20} />
                     {c.name}

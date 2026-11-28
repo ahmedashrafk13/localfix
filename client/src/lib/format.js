@@ -6,7 +6,7 @@ export function pkr(amount) {
 export function budgetLabel(budget) {
   if (!budget) return 'Open to offers';
   const { min, max } = budget;
-  if (min && max) return `${pkr(min)} to ${pkr(max)}`;
+  if (min && max) return `${pkr(min)}–${Math.round(Number(max)).toLocaleString('en-PK')}`;
   if (max) return `Up to ${pkr(max)}`;
   if (min) return `From ${pkr(min)}`;
   return 'Open to offers';
@@ -219,4 +219,10 @@ export function toLocalInput(date) {
   const d = new Date(date);
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Short human reference for a record, e.g. "LF-3F9A2C". Stable, derived from the Mongo id. */
+export function refCode(id, prefix = 'LF') {
+  if (!id) return '';
+  return `${prefix}-${String(id).slice(-6).toUpperCase()}`;
 }

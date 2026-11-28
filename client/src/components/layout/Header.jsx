@@ -35,25 +35,26 @@ export function Header() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 px-2 pt-2 sm:px-3 sm:pt-3 print:hidden">
-      <div className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 rounded-full border border-line bg-surface/90 pl-4 pr-2 shadow-soft backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-surface sm:gap-3 sm:pl-5">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface print:hidden">
+      <div className="hazard h-[3px]" aria-hidden="true" />
+      <div className="container-page flex h-14 items-center gap-2 sm:gap-3">
         <Logo />
 
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-6 hidden h-full items-stretch gap-5 lg:flex">
           {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
               end={l.end}
               className={({ isActive }) =>
-                `relative inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.92rem] font-semibold transition-colors duration-200 ${
-                  isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:text-ink'
+                `relative inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 pt-0.5 text-[0.88rem] font-medium transition-colors duration-150 ${
+                  isActive ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
                 }`
               }
             >
               {tr(l.label)}
               {l.badge === 'messages' && unreadMessages > 0 && (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.7rem] font-bold leading-5 text-on-accent">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-[3px] bg-accent px-1 font-mono text-[0.68rem] font-bold leading-[1.15rem] text-on-accent">
                   {unreadMessages}
                   <span className="sr-only"> unread</span>
                 </span>
@@ -71,12 +72,12 @@ export function Header() {
           {ready && user && <NotificationBell />}
           {ready && user && <UserMenu />}
           {ready && !user && (
-            <Link to="/login" className="hidden h-11 items-center rounded-full px-4 text-[0.92rem] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
+            <Link to="/login" className="hidden h-10 items-center whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium text-ink-2 hover:text-ink sm:inline-flex">
               {tr('Log in')}
             </Link>
           )}
           {canPost && (
-            <ButtonLink to="/post-request" size="md" icon={PlusIcon} className="max-sm:hidden">
+            <ButtonLink to="/post-request" size="sm" variant="accent" icon={PlusIcon} className="ml-1 min-h-9 max-sm:hidden">
               Post a request
             </ButtonLink>
           )}
@@ -85,7 +86,7 @@ export function Header() {
       </div>
 
       {searchOpen && (
-        <div className="mx-auto mt-2 max-w-[84rem] rounded-3xl border border-line bg-surface p-2 shadow-soft md:max-lg:hidden xl:hidden">
+        <div className="container-page border-t border-line py-2 md:max-lg:hidden xl:hidden">
           <HeaderSearch autoFocus onDone={() => setSearchOpen(false)} />
         </div>
       )}
@@ -98,7 +99,7 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-2 max-w-[84rem] overflow-hidden rounded-3xl border border-line bg-surface p-2 shadow-lift lg:hidden"
+            className="overflow-hidden border-t border-line bg-surface px-2 pb-3 pt-1 lg:hidden"
           >
             <nav aria-label="Mobile">
               <ul>
@@ -107,10 +108,10 @@ export function Header() {
                     <NavLink
                       to={l.to}
                       end={l.end}
-                      className={({ isActive }) => `flex min-h-12 items-center justify-between rounded-2xl px-4 text-base font-semibold ${isActive ? 'bg-surface-3 text-ink' : 'text-ink-2'}`}
+                      className={({ isActive }) => `flex min-h-12 items-center justify-between border-l-2 px-4 text-base font-medium ${isActive ? 'border-accent bg-surface-2 text-ink' : 'border-transparent text-ink-2'}`}
                     >
                       {l.label}
-                      {l.badge === 'messages' && unreadMessages > 0 && <span className="rounded-full bg-accent px-2 text-xs font-bold leading-5 text-on-accent">{unreadMessages}</span>}
+                      {l.badge === 'messages' && unreadMessages > 0 && <span className="rounded-[3px] bg-accent px-1.5 font-mono text-xs font-bold leading-5 text-on-accent">{unreadMessages}</span>}
                     </NavLink>
                   </m.li>
                 ))}
@@ -122,7 +123,7 @@ export function Header() {
                   .filter((x) => !links.some((l) => l.to === x.to))
                   .map((l) => (
                     <li key={l.to}>
-                      <NavLink to={l.to} className="flex min-h-12 items-center rounded-2xl px-4 text-base font-medium text-ink-2">
+                      <NavLink to={l.to} className="flex min-h-12 items-center border-l-2 border-transparent px-4 text-base text-ink-2">
                         {l.label}
                       </NavLink>
                     </li>

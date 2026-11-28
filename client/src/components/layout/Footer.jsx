@@ -37,7 +37,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-surface print:hidden">
+    <footer className="mt-20 border-t border-line bg-surface print:hidden">
       <div className="container-page grid gap-10 py-14 lg:grid-cols-[1.3fr_2fr]">
         <div className="max-w-sm">
           <Logo />
@@ -45,22 +45,22 @@ export function Footer() {
             {tr('Post a repair job, compare offers from verified local providers, and hire with confidence. Serving Islamabad and Rawalpindi.')}
           </p>
           <LanguageSwitch variant="text" className="mt-4" />
-          <ul className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-ink-2">
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
-              <SealCheckIcon size={16} className="text-info" aria-hidden="true" /> ID-verified providers
+          <ul className="mt-5 space-y-1.5 text-[0.82rem] text-ink-2">
+            <li className="flex items-center gap-2">
+              <SealCheckIcon size={15} aria-hidden="true" /> ID-verified providers
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
-              <StarIcon size={16} className="text-amber-500" aria-hidden="true" /> Reviews from real jobs only
+            <li className="flex items-center gap-2">
+              <StarIcon size={15} aria-hidden="true" /> Reviews from real jobs only
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
-              <ShieldCheckIcon size={16} className="text-success" aria-hidden="true" /> HTTPS and encrypted passwords
+            <li className="flex items-center gap-2">
+              <ShieldCheckIcon size={15} aria-hidden="true" /> HTTPS and encrypted passwords
             </li>
           </ul>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="text-sm font-bold text-ink">{tr(col.title)}</h2>
+              <h2 className="eyebrow">{tr(col.title)}</h2>
               <ul className="mt-3 space-y-1">
                 {col.links.map((l) => (
                   <li key={l.to}>
@@ -73,7 +73,7 @@ export function Footer() {
             </nav>
           ))}
           <div>
-            <h2 className="text-sm font-bold text-ink">{tr('Support')}</h2>
+            <h2 className="eyebrow">{tr('Support')}</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li>
                 <a href="mailto:support@localfix.test" className="inline-flex items-center gap-2 hover:text-ink">

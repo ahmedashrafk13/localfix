@@ -72,7 +72,7 @@ export default function Providers() {
               type="button"
               onClick={() => update({ category: '' })}
               aria-pressed={!activeCategory}
-              className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-10 items-center rounded-md border px-4 text-sm font-semibold transition-colors ${
                 !activeCategory ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface text-ink-2 hover:border-ink/30'
               }`}
             >
@@ -85,7 +85,7 @@ export default function Providers() {
                 type="button"
                 onClick={() => update({ category: c.slug })}
                 aria-pressed={activeCategory === c.slug}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-md border px-4 text-sm font-semibold transition-colors ${
                   activeCategory === c.slug ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface text-ink-2 hover:border-ink/30'
                 }`}
               >
@@ -103,13 +103,13 @@ export default function Providers() {
             Search providers
           </label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="pro-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, skill or area…" className="rounded-full pl-10" />
+          <Input id="pro-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, skill or area…" className="rounded-md pl-10" />
         </div>
         <div>
           <label htmlFor="pro-city" className="sr-only">
             City
           </label>
-          <Select id="pro-city" value={params.get('city') || ''} onChange={(e) => update({ city: e.target.value })} className="rounded-full">
+          <Select id="pro-city" value={params.get('city') || ''} onChange={(e) => update({ city: e.target.value })} >
             <option value="">All cities</option>
             {cities.map((c) => (
               <option key={c.name} value={c.name}>
@@ -122,7 +122,7 @@ export default function Providers() {
           <label htmlFor="pro-rating" className="sr-only">
             Minimum rating
           </label>
-          <Select id="pro-rating" value={params.get('minRating') || ''} onChange={(e) => update({ minRating: e.target.value })} className="rounded-full">
+          <Select id="pro-rating" value={params.get('minRating') || ''} onChange={(e) => update({ minRating: e.target.value })} >
             <option value="">Any rating</option>
             <option value="4">4 stars and up</option>
             <option value="4.5">4.5 stars and up</option>
@@ -132,7 +132,7 @@ export default function Providers() {
           <label htmlFor="pro-sort" className="sr-only">
             Sort by
           </label>
-          <Select id="pro-sort" value={params.get('sort') || 'rating'} onChange={(e) => update({ sort: e.target.value === 'rating' ? '' : e.target.value })} className="rounded-full">
+          <Select id="pro-sort" value={params.get('sort') || 'rating'} onChange={(e) => update({ sort: e.target.value === 'rating' ? '' : e.target.value })} >
             <option value="rating">Highest rated</option>
             <option value="jobs">Most jobs done</option>
             <option value="experience">Most experienced</option>

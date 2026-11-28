@@ -59,7 +59,7 @@ export function DisputeCase({ dispute: d, onChange }) {
           <div>
             <dt className="text-muted">Job</dt>
             <dd>
-              <Link to={`/requests/${d.request.id}`} className="font-semibold text-accent-text hover:underline">
+              <Link to={`/requests/${d.request.id}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                 {d.request.title}
               </Link>
             </dd>

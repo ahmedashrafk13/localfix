@@ -65,7 +65,7 @@ function Timeline({ r }) {
     <ol className="grid grid-cols-4 gap-2" aria-label="Request progress">
       {steps.map((s) => (
         <li key={s.label} className="min-w-0">
-          <span className={`block h-1.5 rounded-full ${s.done ? 'bg-accent' : 'bg-line'}`} aria-hidden="true" />
+          <span className={`block h-1 rounded-[1px] ${s.done ? 'bg-accent' : 'bg-line'}`} aria-hidden="true" />
           <span className={`mt-2 flex items-center gap-1 text-xs font-semibold sm:text-sm ${s.done ? 'text-ink' : 'text-muted'}`}>
             {s.done && <CheckCircleIcon size={14} weight="fill" className="shrink-0 text-success" aria-hidden="true" />}
             <span className="truncate">{s.label}</span>
@@ -283,7 +283,7 @@ function OwnerPanel({ r, reload, offersKey }) {
                 </p>
                 <Stars value={p.ratingAvg} showValue count={p.ratingCount} size={14} />
                 {p.phone && (
-                  <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
+                  <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                     <PhoneIcon size={16} aria-hidden="true" />
                     {p.phone}
                   </a>
@@ -438,7 +438,7 @@ function ProviderPanel({ r, reload }) {
                 <div>
                   <dt className="text-muted">Phone</dt>
                   <dd>
-                    <a href={`tel:${r.customer.phone.replace(/\s/g, '')}`} className="font-semibold text-accent-text hover:underline">
+                    <a href={`tel:${r.customer.phone.replace(/\s/g, '')}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                       {r.customer.phone}
                     </a>
                   </dd>
@@ -587,7 +587,7 @@ function CalendarLink({ requestId }) {
     <a
       href={`/api/requests/${requestId}/calendar.ics`}
       download
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-surface-2"
+      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-surface-2"
     >
       <CalendarPlusIcon size={18} weight="bold" aria-hidden="true" />
       Add to calendar
@@ -704,7 +704,7 @@ export default function RequestDetails() {
                 Payment secured
               </Badge>
             )}
-            {r.removed && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger">Removed by moderator</span>}
+            {r.removed && <span className="rounded-md bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger">Removed by moderator</span>}
           </div>
           <h1 className="mt-2 text-[1.8rem] font-bold leading-tight text-ink sm:text-4xl">{r.title}</h1>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
@@ -855,7 +855,7 @@ export default function RequestDetails() {
               <li>Never send a large advance payment.</li>
               <li>Report anything that does not feel right.</li>
             </ul>
-            <Link to="/safety" className="mt-3 inline-block text-sm font-semibold text-accent-text hover:underline">
+            <Link to="/safety" className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
               Safety guide
             </Link>
           </Card>

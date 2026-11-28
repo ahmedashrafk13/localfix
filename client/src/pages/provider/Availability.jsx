@@ -80,7 +80,7 @@ export default function Availability() {
                         type="time"
                         value={day.from}
                         onChange={(e) => setDay(d, { from: e.target.value })}
-                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
                       />
                       <span className="text-sm text-muted">to</span>
                       <label className="sr-only" htmlFor={`to-${d}`}>
@@ -91,10 +91,10 @@ export default function Availability() {
                         type="time"
                         value={day.to}
                         onChange={(e) => setDay(d, { to: e.target.value })}
-                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
                       />
                       {d === 1 && (
-                        <button type="button" onClick={() => copyToAll(1)} className="min-h-11 px-2 text-sm font-semibold text-accent-text hover:underline">
+                        <button type="button" onClick={() => copyToAll(1)} className="min-h-11 px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                           Copy to Tuesday to Saturday
                         </button>
                       )}

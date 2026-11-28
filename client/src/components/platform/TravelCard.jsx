@@ -106,7 +106,7 @@ export function TravelCard({ request, hasProfileLocation, onRoute }) {
             href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-accent-text hover:bg-accent-soft"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold text-accent-text hover:bg-accent-soft"
           >
             <ArrowSquareOutIcon size={16} weight="bold" aria-hidden="true" />
             Navigate in Google Maps

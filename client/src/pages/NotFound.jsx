@@ -18,7 +18,7 @@ export default function NotFound() {
       </div>
       <p className="mt-6 text-sm text-muted">
         Think something is broken?{' '}
-        <Link to="/contact" className="font-semibold text-accent-text underline">
+        <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
           Tell us
         </Link>
         .

@@ -94,7 +94,7 @@ export function AddressSearch({ onPick }) {
           onFocus={() => items.length && setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder="For example: F-10 Markaz, Saddar, Bahria Town"
-          className="block min-h-11 w-full rounded-field border border-line-strong bg-surface py-2.5 pl-10 pr-10 text-[0.95rem] text-ink placeholder:text-muted/80 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+          className="block min-h-11 w-full rounded-field border border-line-strong bg-surface py-2.5 pl-10 pr-10 text-[0.95rem] text-ink placeholder:text-muted/80 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
         />
         {status === 'loading' && <CircleNotchIcon size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-hidden="true" />}
       </div>

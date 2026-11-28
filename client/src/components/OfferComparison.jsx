@@ -116,14 +116,14 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
       <Button size={compact ? 'sm' : 'md'} variant="secondary" icon={ChatCircleDotsIcon} loading={chatBusy === o.id} onClick={() => openChat(o)}>
         Chat
         {o.conversation?.unread ? (
-          <span className="rounded-full bg-accent px-1.5 text-xs font-bold leading-5 text-on-accent">
+          <span className="rounded-md bg-accent px-1.5 text-xs font-bold leading-5 text-on-accent">
             {o.conversation.unread}
             <span className="sr-only"> unread</span>
           </span>
         ) : null}
       </Button>
       {!compact && (
-        <Link to={`/providers/${o.provider.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-accent-text hover:underline">
+        <Link to={`/providers/${o.provider.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
           View profile
         </Link>
       )}
@@ -162,7 +162,7 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
           <label htmlFor="min-rating" className="sr-only">
             Minimum rating
           </label>
-          <Select id="min-rating" value={minRating} onChange={(e) => setMinRating(e.target.value)} className="min-h-10 rounded-full py-1.5 text-sm">
+          <Select id="min-rating" value={minRating} onChange={(e) => setMinRating(e.target.value)} className="min-h-10 rounded-md py-1.5 text-sm">
             <option value="">Any rating</option>
             <option value="3">3 stars and up</option>
             <option value="4">4 stars and up</option>

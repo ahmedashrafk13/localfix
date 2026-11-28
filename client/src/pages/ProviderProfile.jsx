@@ -38,8 +38,8 @@ function RatingBreakdown({ breakdown, total }) {
             <span className="w-12 shrink-0 text-ink-2">
               {n} star{n > 1 ? 's' : ''}
             </span>
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
-              <span className="block h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
+            <span className="h-1.5 flex-1 overflow-hidden rounded-[1px] bg-surface-3" aria-hidden="true">
+              <span className="block h-full bg-ink" style={{ width: `${pct}%` }} />
             </span>
             <span className="w-14 shrink-0 text-right tabular-nums text-muted">
               {count} <span className="sr-only">reviews</span>
@@ -74,7 +74,7 @@ function Reviews({ providerId, initial, total, canReply }) {
       </div>
       {page === 0 ? (
         total > initial.length && (
-          <button type="button" onClick={() => setPage(1)} className="mt-5 min-h-11 text-sm font-semibold text-accent-text hover:underline">
+          <button type="button" onClick={() => setPage(1)} className="mt-5 min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
             Show all {total} reviews
           </button>
         )
@@ -132,7 +132,7 @@ export default function ProviderProfile() {
       {isSelf && !p.verified && (
         <div className="mb-4 rounded-card border border-warning/30 bg-warning-soft p-4 text-sm text-ink-2">
           Only you and admins can see this profile until you are verified.{' '}
-          <Link to="/provider/profile#verification" className="font-semibold text-accent-text underline">
+          <Link to="/provider/profile#verification" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
             Complete verification
           </Link>
         </div>
@@ -186,7 +186,7 @@ export default function ProviderProfile() {
             <ul className="mt-2 flex flex-wrap gap-2">
               {p.categories.map((c) => (
                 <li key={c.id}>
-                  <Link to={`/providers?category=${c.slug}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-sm font-semibold text-accent-text hover:underline">
+                  <Link to={`/providers?category=${c.slug}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-accent-soft px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                     <CategoryIcon name={c.icon} size={16} />
                     {c.name}
                   </Link>

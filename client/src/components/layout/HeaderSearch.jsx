@@ -100,7 +100,7 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className="h-11 w-full rounded-full border border-line bg-surface-2 pl-10 pr-4 text-[0.95rem] text-ink placeholder:text-muted transition-[border-color,box-shadow] duration-200 hover:border-line-strong focus:border-accent focus:bg-surface focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+          className="h-11 w-full rounded-md border border-line bg-surface-2 pl-10 pr-4 text-[0.95rem] text-ink placeholder:text-muted transition-[border-color,box-shadow] duration-200 hover:border-line-strong focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
         />
       </form>
       {open && suggestions.length > 0 && (

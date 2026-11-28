@@ -126,7 +126,7 @@ export function JobTracker({ request: r, role, reload }) {
             const done = i <= current;
             return (
               <li key={step} className="min-w-0" aria-current={i === current ? 'step' : undefined}>
-                <span className={`block h-1.5 rounded-full ${done ? 'bg-success' : 'bg-line'}`} aria-hidden="true" />
+                <span className={`block h-1 rounded-[1px] ${done ? 'bg-success' : 'bg-line'}`} aria-hidden="true" />
                 <span className={`mt-1.5 block text-[0.72rem] font-semibold leading-tight sm:text-xs ${i === current ? 'text-ink' : done ? 'text-ink-2' : 'text-muted'}`}>
                   {tr(PROGRESS[step])}
                   <span className="sr-only">{done ? ', done' : ', not yet'}</span>
@@ -185,7 +185,7 @@ export function JobTracker({ request: r, role, reload }) {
         ))}
       </ol>
       {events.length > 4 && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-semibold text-accent-text hover:underline">
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
           {showAll ? 'Show less' : `Show all ${events.length} updates`}
         </button>
       )}

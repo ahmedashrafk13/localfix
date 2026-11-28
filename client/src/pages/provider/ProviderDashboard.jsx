@@ -125,7 +125,7 @@ export default function ProviderDashboard() {
                 onChange={setAvailable}
                 disabled={savingAvail}
               />
-              <Link to="/provider/availability" className="mt-3 inline-block text-sm font-semibold text-accent-text hover:underline">
+              <Link to="/provider/availability" className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                 Edit weekly hours
               </Link>
             </Card>
@@ -189,7 +189,7 @@ export default function ProviderDashboard() {
                 <h2 id="match-heading" className="text-xl font-bold text-ink">
                   New in your services
                 </h2>
-                <Link to="/provider/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+                <Link to="/provider/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                   See all <ArrowRightIcon size={16} aria-hidden="true" />
                 </Link>
               </div>
@@ -214,7 +214,7 @@ export default function ProviderDashboard() {
               <CardHeader
                 title="Latest reviews"
                 action={
-                  <Link to={`/providers/${user.id}#reviews`} className="text-sm font-semibold text-accent-text hover:underline">
+                  <Link to={`/providers/${user.id}#reviews`} className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                     View on my profile
                   </Link>
                 }

@@ -1,72 +1,83 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jetbrains-mono';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  LocalFix design tokens.
-  Neutrals: cool zinc. One accent: "hard-hat" orange. Semantic colours only for status.
-  Shape system: interactive buttons are full pills, cards are 20px, form fields are 12px.
+  LocalFix design system: "site office".
+  Charcoal ink on warm paper, one safety-yellow accent used sparingly (primary CTA, active nav,
+  counts, selection). Primary actions are charcoal. Status colours are muted and never blue.
+  Shape: 6px controls, 8px panels, hairline rules over floating cards, no glows or gradients.
+  Type: Archivo (display, can run wide), Inter (UI), JetBrains Mono (IDs, codes, eyebrows).
   Z-index scale: nav 30, dropdown 40, modal 50, toast 60.
 */
 :root {
-  --bg: #f4f4f5;
+  --bg: #f5f4f0;
   --surface: #ffffff;
-  --surface-2: #fafafa;
-  --surface-3: #f0f0f2;
-  --ink: #18181b;
-  --ink-2: #3f3f46;
-  --muted: #52525b;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
+  --surface-2: #fafaf7;
+  --surface-3: #eeede8;
+  --ink: #141414;
+  --ink-2: #36352f;
+  --muted: #5f5e57;
+  --line: #e2e0d8;
+  --line-strong: #cbc8bd;
 
-  --accent: #c2410c; /* button background, 5.2:1 with white */
-  --accent-hover: #9a3412;
-  --on-accent: #ffffff;
-  --accent-text: #b13a0a; /* accent used as text on light surfaces */
-  --accent-soft: #fff1e7;
-  --accent-ring: rgb(194 65 12 / 0.35);
+  --primary: #141414;
+  --primary-hover: #2e2e2a;
+  --on-primary: #ffffff;
 
-  --success: #15803d;
-  --success-soft: #ecfdf3;
-  --warning: #a16207;
-  --warning-soft: #fefbe8;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --info: #1d4ed8;
-  --info-soft: #eff6ff;
+  --accent: #f2b705; /* safety yellow, always with charcoal text (10:1) */
+  --accent-hover: #ffc91a;
+  --on-accent: #141414;
+  --accent-text: #7a5600; /* yellow family as text on light surfaces, 6.3:1 */
+  --accent-soft: #fbf1cc;
+  --accent-ring: rgb(20 20 20 / 0.85);
 
-  --shadow-color: 240 6% 10%;
+  --success: #1d7a3e;
+  --success-soft: #e6f2ea;
+  --warning: #9a4f00;
+  --warning-soft: #fcefdf;
+  --danger: #b3261e;
+  --danger-soft: #fbeae9;
+  --info: #3f4a55;
+  --info-soft: #eceef0;
+
+  --shadow-color: 40 10% 10%;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0f0f11;
-  --surface: #18181b;
-  --surface-2: #1c1c20;
-  --surface-3: #232328;
-  --ink: #f4f4f5;
-  --ink-2: #d4d4d8;
-  --muted: #a1a1aa;
-  --line: #2a2a30;
-  --line-strong: #3f3f46;
+  --bg: #0e0e0d;
+  --surface: #161615;
+  --surface-2: #1b1b19;
+  --surface-3: #242422;
+  --ink: #f2f1ec;
+  --ink-2: #d3d1c8;
+  --muted: #9e9c92;
+  --line: #2a2a27;
+  --line-strong: #3e3d39;
 
-  --accent: #f97316; /* dark text on this accent, 7:1 */
-  --accent-hover: #fb923c;
-  --on-accent: #18181b;
-  --accent-text: #fb923c;
-  --accent-soft: rgb(249 115 22 / 0.13);
-  --accent-ring: rgb(249 115 22 / 0.45);
+  --primary: #f2f1ec;
+  --primary-hover: #ffffff;
+  --on-primary: #141414;
 
-  --success: #4ade80;
-  --success-soft: rgb(74 222 128 / 0.12);
-  --warning: #facc15;
-  --warning-soft: rgb(250 204 21 / 0.12);
-  --danger: #f87171;
-  --danger-soft: rgb(248 113 113 / 0.12);
-  --info: #93c5fd;
-  --info-soft: rgb(147 197 253 / 0.12);
+  --accent: #f5c518;
+  --accent-hover: #ffd43b;
+  --on-accent: #141414;
+  --accent-text: #f5c518;
+  --accent-soft: rgb(245 197 24 / 0.12);
+  --accent-ring: rgb(245 197 24 / 0.9);
+
+  --success: #5cc983;
+  --success-soft: rgb(92 201 131 / 0.12);
+  --warning: #f0a04b;
+  --warning-soft: rgb(240 160 75 / 0.12);
+  --danger: #f2867f;
+  --danger-soft: rgb(242 134 127 / 0.12);
+  --info: #aab4be;
+  --info-soft: rgb(170 180 190 / 0.12);
 
   --shadow-color: 0 0% 0%;
   color-scheme: dark;
@@ -82,6 +93,9 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
@@ -98,11 +112,18 @@
 }
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
-  --radius-card: 1.25rem;
-  --radius-field: 0.75rem;
-  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+  /* Squared-off shape scale: every legacy rounded-* utility maps onto 6px controls / 8px panels. */
+  --radius-card: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --breakpoint-xs: 26rem;
 }
@@ -111,13 +132,15 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
   }
@@ -126,9 +149,13 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.012em;
     line-height: 1.15;
     text-wrap: balance;
+  }
+  h1 {
+    font-stretch: 108%;
   }
   p {
     text-wrap: pretty;
@@ -142,23 +169,23 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  html {
-    -webkit-tap-highlight-color: transparent;
-  }
   button:disabled {
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 3px solid var(--accent-ring);
+    outline: 2px solid var(--accent-ring);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 4px;
   }
   ::selection {
-    background: var(--accent-soft);
-    color: var(--ink);
+    background: var(--accent);
+    color: var(--on-accent);
   }
   img {
     max-width: 100%;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
   input[type='time']::-webkit-calendar-picker-indicator,
   input[type='date']::-webkit-calendar-picker-indicator {
@@ -171,25 +198,23 @@
 }
 
 @layer components {
+  /* Legacy elevation names, flattened: panels sit on hairlines, only overlays float. */
   .shadow-soft {
-    box-shadow:
-      0 1px 2px hsl(var(--shadow-color) / 0.05),
-      0 12px 32px -16px hsl(var(--shadow-color) / 0.14);
+    box-shadow: 0 1px 0 hsl(var(--shadow-color) / 0.04);
   }
   .shadow-lift {
     box-shadow:
-      0 2px 4px hsl(var(--shadow-color) / 0.05),
-      0 28px 56px -28px hsl(var(--shadow-color) / 0.3);
+      0 0 0 1px var(--line),
+      0 16px 40px -16px hsl(var(--shadow-color) / 0.28);
   }
-  /* Double-bezel frame: an outer tray with an inner core, for hero media and feature panels. */
   .bezel {
-    padding: 0.4rem;
-    border-radius: 1.75rem;
-    background: color-mix(in oklab, var(--ink) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent);
+    padding: 0;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    overflow: hidden;
   }
   .bezel > * {
-    border-radius: calc(1.75rem - 0.4rem);
+    border-radius: 0;
   }
   .container-page {
     width: 100%;
@@ -207,8 +232,29 @@
       padding-inline: 2rem;
     }
   }
+  /* Small uppercase mono label above headings and table columns. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .display-wide {
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+  }
+  /* The one brand device: a hazard band. Use thin, and at most once per screen. */
+  .hazard {
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, #141414 10px 20px);
+  }
+  /* Data rows: hairline-separated list inside a panel. */
+  .rows > * + * {
+    border-top: 1px solid var(--line);
+  }
   .prose-lf h2 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 700;
     margin: 2rem 0 0.75rem;
   }
@@ -219,7 +265,7 @@
   .prose-lf ul {
     margin: 0 0 1rem;
     padding-left: 1.25rem;
-    list-style: disc;
+    list-style: square;
     color: var(--ink-2);
   }
   .prose-lf li {
@@ -262,8 +308,8 @@
 /* ---------- Urdu (right to left) ---------- */
 :root[lang='ur'] {
   /* System Arabic-script fonts; the Latin brand fonts stay for numbers and names. */
-  --font-sans: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Plus Jakarta Sans Variable', sans-serif;
-  --font-display: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Bricolage Grotesque Variable', sans-serif;
+  --font-sans: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Inter Variable', sans-serif;
+  --font-display: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Archivo Variable', sans-serif;
 }
 :root[lang='ur'] body {
   line-height: 1.75;

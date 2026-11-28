@@ -243,7 +243,7 @@ function PrivacyCard() {
         <a
           href="/api/users/me/export"
           download
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:bg-surface-2"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-5 text-[0.95rem] font-semibold text-ink transition-colors hover:bg-surface-2"
         >
           <DownloadSimpleIcon size={18} weight="bold" aria-hidden="true" />
           Download my data

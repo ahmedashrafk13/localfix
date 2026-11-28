@@ -14,7 +14,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-surface md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
         {items.map((item) => (
@@ -23,11 +23,11 @@ export function TabBar() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${isActive ? 'text-accent-text' : 'text-muted'}`
+                `relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${isActive ? 'text-ink' : 'text-muted'}`
               }
             >
               {item.primary ? (
-                <span className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-on-accent shadow-soft">
+                <span className="inline-flex size-11 items-center justify-center rounded-md bg-accent text-on-accent">
                   <item.icon size={22} weight="bold" aria-hidden="true" />
                 </span>
               ) : (
@@ -35,7 +35,7 @@ export function TabBar() {
               )}
               <span className={item.primary ? 'sr-only' : ''}>{tr(item.label)}</span>
               {item.badge === 'messages' && unreadMessages > 0 && (
-                <span className="absolute right-[calc(50%-1.4rem)] top-2 min-w-[1.1rem] rounded-full bg-accent px-1 text-center text-[0.65rem] font-bold leading-[1.1rem] text-on-accent">
+                <span className="absolute right-[calc(50%-1.4rem)] top-2 min-w-[1.1rem] rounded-md bg-accent px-1 text-center text-[0.65rem] font-bold leading-[1.1rem] text-on-accent">
                   {unreadMessages}
                   <span className="sr-only"> unread</span>
                 </span>

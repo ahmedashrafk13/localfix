@@ -24,8 +24,8 @@ export function PriceGuide({ categorySlug, audience = 'customer', onUse }) {
         {pkr(insight.low)} <span className="text-base font-semibold text-muted">to</span> {pkr(insight.high)}
       </p>
       {/* The middle half of prices, with the median marked. */}
-      <div className="relative mt-3 h-2 rounded-full bg-line" aria-hidden="true">
-        <span className="absolute inset-y-0 left-[15%] right-[15%] rounded-full bg-accent/70" />
+      <div className="relative mt-3 h-1.5 rounded-[1px] bg-line" aria-hidden="true">
+        <span className="absolute inset-y-0 left-[15%] right-[15%] rounded-[1px] bg-accent" />
         <span
           className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ink"
           style={{ left: `${15 + (insight.high > insight.low ? ((insight.median - insight.low) / (insight.high - insight.low)) * 70 : 35)}%` }}
@@ -37,7 +37,7 @@ export function PriceGuide({ categorySlug, audience = 'customer', onUse }) {
         {audience === 'provider' && insight.avgOffersPerRequest ? ` You are usually competing with about ${Math.max(1, Math.round(insight.avgOffersPerRequest) - 1)} other offers.` : ''}
       </p>
       {onUse && (
-        <button type="button" onClick={() => onUse(insight.low, insight.high)} className="mt-2 min-h-9 text-sm font-semibold text-accent-text underline-offset-2 hover:underline">
+        <button type="button" onClick={() => onUse(insight.low, insight.high)} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4-offset-2 hover:underline">
           Use this range as my budget
         </button>
       )}

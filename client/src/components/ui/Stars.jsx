@@ -12,7 +12,7 @@ export function Stars({ value = 0, size = 16, showValue, count, className = '' }
             key={n}
             size={size}
             weight={rounded >= n ? 'fill' : rounded >= n - 0.5 ? 'duotone' : 'regular'}
-            className={rounded >= n - 0.5 ? 'text-amber-500' : 'text-line-strong'}
+            className={rounded >= n - 0.5 ? 'text-ink' : 'text-line-strong'}
           />
         ))}
       </span>
@@ -38,9 +38,9 @@ export function StarInput({ value, onChange, name = 'rating' }) {
       <legend className="sr-only">Rating</legend>
       <div className="flex items-center gap-1" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="cursor-pointer rounded-lg p-1 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)]" onMouseEnter={() => setHover(n)}>
+          <label key={n} className="cursor-pointer rounded-md p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent-ring)]" onMouseEnter={() => setHover(n)}>
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only" />
-            <StarIcon size={34} weight={shown >= n ? 'fill' : 'regular'} className={shown >= n ? 'text-amber-500' : 'text-line-strong'} aria-hidden="true" />
+            <StarIcon size={34} weight={shown >= n ? 'fill' : 'regular'} className={shown >= n ? 'text-ink' : 'text-line-strong'} aria-hidden="true" />
             <span className="sr-only">
               {n} star{n > 1 ? 's' : ''}, {LABELS[n]}
             </span>

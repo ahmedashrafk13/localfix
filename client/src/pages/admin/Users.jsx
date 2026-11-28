@@ -70,11 +70,11 @@ export default function Users() {
         <div className="relative">
           <label htmlFor="user-q" className="sr-only">Search users</label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="user-q" type="search" placeholder="Name, email or phone…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="rounded-full pl-10" />
+          <Input id="user-q" type="search" placeholder="Name, email or phone…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="rounded-md pl-10" />
         </div>
         <div>
           <label htmlFor="user-role" className="sr-only">Role</label>
-          <Select id="user-role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} className="rounded-full">
+          <Select id="user-role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} >
             <option value="">All roles</option>
             <option value="customer">Customers</option>
             <option value="provider">Providers</option>
@@ -83,7 +83,7 @@ export default function Users() {
         </div>
         <div>
           <label htmlFor="user-status" className="sr-only">Status</label>
-          <Select id="user-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="rounded-full">
+          <Select id="user-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} >
             <option value="">Any status</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>

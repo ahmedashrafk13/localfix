@@ -69,7 +69,7 @@ function Progress({ step }) {
         const state = i < step ? 'done' : i === step ? 'current' : 'todo';
         return (
           <li key={label} aria-current={state === 'current' ? 'step' : undefined}>
-            <span className={`block h-1.5 rounded-full transition-colors duration-500 ${state === 'todo' ? 'bg-line' : 'bg-accent'}`} aria-hidden="true" />
+            <span className={`block h-1 rounded-[1px] transition-colors duration-500 ${state === 'todo' ? 'bg-line' : 'bg-accent'}`} aria-hidden="true" />
             <span className={`mt-2 flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${state === 'todo' ? 'text-muted' : 'text-ink'}`}>
               {state === 'done' && <CheckIcon size={14} weight="bold" className="text-success" aria-hidden="true" />}
               <span className="sr-only">{state === 'done' ? 'Completed: ' : state === 'current' ? 'Current: ' : 'Next: '}</span>
@@ -339,7 +339,7 @@ export default function PostRequest() {
                       key={a.id}
                       type="button"
                       onClick={() => applySavedAddress(a)}
-                      className={`min-h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors ${draft.address === a.address && draft.area === a.area ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
+                      className={`min-h-9 rounded-md border px-3.5 text-sm font-semibold transition-colors ${draft.address === a.address && draft.area === a.area ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
                     >
                       {a.label}
                     </button>

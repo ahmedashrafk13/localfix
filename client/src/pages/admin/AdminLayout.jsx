@@ -47,7 +47,7 @@ export default function AdminLayout() {
 
   const badge = (key) =>
     key && totals[key] > 0 ? (
-      <span className="ml-auto rounded-full bg-accent px-2 text-xs font-bold leading-5 text-on-accent">
+      <span className="ml-auto rounded-[3px] bg-accent px-1.5 font-mono text-[0.7rem] font-bold leading-5 text-on-accent">
         {totals[key]}
         <span className="sr-only"> waiting</span>
       </span>
@@ -56,8 +56,8 @@ export default function AdminLayout() {
   return (
     <div className="container-page py-6 sm:py-8">
       <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
-        <nav aria-label="Admin" className="lg:sticky lg:top-28 lg:self-start">
-          <p className="mb-3 hidden px-3 text-xs font-bold uppercase tracking-[0.14em] text-muted lg:block">Admin panel</p>
+        <nav aria-label="Admin" className="lg:sticky lg:top-20 lg:self-start">
+          <p className="eyebrow mb-3 hidden px-3 lg:block">Admin console</p>
           <ul className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
             {NAV.map((n) => (
               <li key={n.to} className="shrink-0">
@@ -65,8 +65,8 @@ export default function AdminLayout() {
                   to={n.to}
                   end={n.end}
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors lg:rounded-2xl lg:px-3 ${
-                      isActive ? 'bg-ink text-bg' : 'border border-line bg-surface text-ink-2 hover:text-ink lg:border-0 lg:bg-transparent lg:hover:bg-surface-3'
+                    `flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium transition-colors lg:rounded-none lg:border-l-2 ${
+                      isActive ? 'bg-primary text-on-primary lg:border-accent lg:bg-surface lg:text-ink' : 'border border-line bg-surface text-ink-2 hover:text-ink lg:border-y-0 lg:border-r-0 lg:border-transparent lg:bg-transparent lg:hover:bg-surface-3'
                     }`
                   }
                 >

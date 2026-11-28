@@ -61,7 +61,7 @@ export default function Faq() {
       </header>
       <nav aria-label="FAQ sections" className="mt-8 flex flex-wrap gap-2">
         {GROUPS.map((g) => (
-          <a key={g.id} href={`#${g.id}`} className="inline-flex min-h-10 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-2 hover:border-ink/30 hover:text-ink">
+          <a key={g.id} href={`#${g.id}`} className="inline-flex min-h-10 items-center rounded-md border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-2 hover:border-ink/30 hover:text-ink">
             {g.title}
           </a>
         ))}
@@ -89,7 +89,7 @@ export default function Faq() {
       <div className="mt-14 max-w-3xl rounded-card bg-accent-soft p-6 sm:p-8">
         <h2 className="text-xl font-bold text-ink">Still need help?</h2>
         <p className="mt-1 text-ink-2">
-          Our support team replies within one working day. You can also read our <Link to="/safety" className="font-semibold text-accent-text underline">safety guide</Link>.
+          Our support team replies within one working day. You can also read our <Link to="/safety" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">safety guide</Link>.
         </p>
         <ButtonLink to="/contact" className="mt-4">
           Contact support

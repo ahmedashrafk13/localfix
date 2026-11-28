@@ -53,7 +53,7 @@ function TargetPreview({ report }) {
         </p>
       )}
       {t.link && (
-        <Link to={t.link} target="_blank" className="mt-2 inline-flex items-center gap-1 font-semibold text-accent-text hover:underline">
+        <Link to={t.link} target="_blank" className="mt-2 inline-flex items-center gap-1 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
           Open <ArrowSquareOutIcon size={14} aria-hidden="true" />
         </Link>
       )}

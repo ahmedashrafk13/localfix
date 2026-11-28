@@ -66,11 +66,11 @@ export default function Requests() {
         <div className="relative">
           <label htmlFor="ar-q" className="sr-only">Search requests</label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="ar-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Title or description…" className="rounded-full pl-10" />
+          <Input id="ar-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Title or description…" className="rounded-md pl-10" />
         </div>
         <div>
           <label htmlFor="ar-status" className="sr-only">Status</label>
-          <Select id="ar-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="rounded-full">
+          <Select id="ar-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} >
             <option value="">All statuses</option>
             <option value="open">Open</option>
             <option value="assigned">In progress</option>

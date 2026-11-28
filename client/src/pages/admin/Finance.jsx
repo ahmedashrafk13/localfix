@@ -22,8 +22,8 @@ function DailyChart({ daily }) {
       <div className="flex h-40 items-end gap-1.5" aria-hidden="true">
         {daily.map((d) => (
           <div key={d.day} className="group relative flex h-full flex-1 flex-col justify-end" title={`${formatDate(d.day, { year: undefined })}: ${pkr(d.gmv)} in jobs, ${pkr(d.commission)} commission`}>
-            <div className="w-full rounded-t-md bg-accent/25" style={{ height: `${Math.max(2, (d.gmv / max) * 100)}%` }}>
-              <div className="w-full rounded-t-md bg-accent" style={{ height: `${d.gmv ? Math.max(6, (d.commission / d.gmv) * 100) : 0}%` }} />
+            <div className="w-full bg-line-strong" style={{ height: `${Math.max(2, (d.gmv / max) * 100)}%` }}>
+              <div className="w-full bg-ink" style={{ height: `${d.gmv ? Math.max(6, (d.commission / d.gmv) * 100) : 0}%` }} />
             </div>
           </div>
         ))}
@@ -34,10 +34,10 @@ function DailyChart({ daily }) {
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-accent/25" aria-hidden="true" /> Value of settled jobs
+          <span className="size-2.5 rounded-sm bg-line-strong" aria-hidden="true" /> Value of settled jobs
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-accent" aria-hidden="true" /> LocalFix commission
+          <span className="size-2.5 rounded-sm bg-ink" aria-hidden="true" /> LocalFix commission
         </span>
       </figcaption>
       <table className="sr-only">
@@ -126,7 +126,7 @@ function Overview() {
                 key={kind}
                 href={`/api/admin/export/${kind}`}
                 download
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold capitalize text-ink transition-colors hover:bg-surface-2"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm font-semibold capitalize text-ink transition-colors hover:bg-surface-2"
               >
                 <DownloadSimpleIcon size={16} weight="bold" aria-hidden="true" />
                 {kind}

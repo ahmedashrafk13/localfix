@@ -205,7 +205,7 @@ function TipModal({ open, onClose, request, providerName, onDone }) {
             key={n}
             type="button"
             onClick={() => setAmount(String(n))}
-            className={`min-h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors ${Number(amount) === n ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
+            className={`min-h-9 rounded-md border px-3.5 text-sm font-semibold transition-colors ${Number(amount) === n ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
           >
             {pkr(n)}
           </button>
@@ -274,7 +274,7 @@ export function PaymentCard({ request: r, payment, price, role, reload }) {
             Add a tip
           </Button>
         )}
-        <Link to="/wallet" className="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-accent-text hover:underline">
+        <Link to="/wallet" className="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
           Open wallet
         </Link>
       </div>

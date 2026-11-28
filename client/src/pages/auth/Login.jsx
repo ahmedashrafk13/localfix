@@ -135,7 +135,7 @@ export default function Login() {
           <Button type="submit" block size="lg" loading={busy} disabled={code.trim().length < 6}>
             Verify and log in
           </Button>
-          <button type="button" className="mx-auto block text-sm font-semibold text-accent-text hover:underline" onClick={() => setTicket('')}>
+          <button type="button" className="mx-auto block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink" onClick={() => setTicket('')}>
             Use a different account
           </button>
         </form>
@@ -177,7 +177,7 @@ export default function Login() {
           )}
         </Field>
         <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-semibold text-accent-text hover:underline">
+          <Link to="/forgot-password" className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
             Forgot password?
           </Link>
         </div>
@@ -186,7 +186,7 @@ export default function Login() {
         </Button>
         <p className="text-center text-sm text-muted">
           New to LocalFix?{' '}
-          <Link to={`/register${params.get('next') ? `?next=${encodeURIComponent(params.get('next'))}` : ''}`} className="font-semibold text-accent-text hover:underline">
+          <Link to={`/register${params.get('next') ? `?next=${encodeURIComponent(params.get('next'))}` : ''}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
             Create an account
           </Link>
         </p>

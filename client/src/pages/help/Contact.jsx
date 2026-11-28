@@ -135,17 +135,17 @@ export default function Contact() {
             <h2 className="text-lg font-bold text-ink">Quick answers</h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <Link to="/faq" className="font-semibold text-accent-text hover:underline">
+                <Link to="/faq" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                   Frequently asked questions
                 </Link>
               </li>
               <li>
-                <Link to="/safety" className="font-semibold text-accent-text hover:underline">
+                <Link to="/safety" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                   Trust and safety guide
                 </Link>
               </li>
               <li>
-                <Link to="/how-it-works" className="font-semibold text-accent-text hover:underline">
+                <Link to="/how-it-works" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                   How LocalFix works
                 </Link>
               </li>

@@ -40,7 +40,7 @@ export default function Reviews() {
       <div className="mb-5 flex flex-wrap items-center gap-4">
         <div>
           <label htmlFor="rv-rating" className="sr-only">Rating</label>
-          <Select id="rv-rating" value={rating} onChange={(e) => { setRating(e.target.value); setPage(1); }} className="rounded-full">
+          <Select id="rv-rating" value={rating} onChange={(e) => { setRating(e.target.value); setPage(1); }} >
             <option value="">All ratings</option>
             {[5, 4, 3, 2, 1].map((n) => (
               <option key={n} value={n}>{n} star{n > 1 ? 's' : ''}</option>

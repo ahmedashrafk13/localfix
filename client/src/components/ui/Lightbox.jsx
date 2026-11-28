@@ -60,7 +60,7 @@ export function ImageGallery({ images = [], alt = 'Photo', className = '', thumb
               className="max-h-[85dvh] max-w-full rounded-2xl object-contain"
               onClick={(e) => e.stopPropagation()}
             />
-            {current.caption && <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900/80 px-4 py-1.5 text-sm text-white">{current.caption}</p>}
+            {current.caption && <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-md bg-zinc-900/80 px-4 py-1.5 text-sm text-white">{current.caption}</p>}
             <button type="button" onClick={close} className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Close viewer" autoFocus>
               <XIcon size={20} />
             </button>

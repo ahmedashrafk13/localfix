@@ -96,7 +96,7 @@ export function AssistantPanel({ initialText = '', onApply }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="For example: water has been dripping from the pipe under my kitchen sink since this morning and the cabinet is getting wet"
-        className="mt-3 block w-full resize-y rounded-field border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-ink placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+        className="mt-3 block w-full resize-y rounded-field border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-ink placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
       />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button onClick={analyze} loading={busy} icon={SparkleIcon} size="sm">

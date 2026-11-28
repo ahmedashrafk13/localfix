@@ -340,7 +340,7 @@ export default function Wallet() {
               <Payouts reloadKey={key} />
               <p className="text-sm text-muted">
                 LocalFix keeps {w.limits.commissionPercent}% of each job as a service fee. Tips are yours in full. Questions about a payment?{' '}
-                <Link to="/contact" className="font-semibold text-accent-text hover:underline">
+                <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                   Contact support
                 </Link>
                 .

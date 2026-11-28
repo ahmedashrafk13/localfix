@@ -104,8 +104,8 @@ export default function Terms() {
       </DocSection>
       <DocSection id="changes" title="Changes and contact">
         <p>
-          We may update these terms and will show the new date at the top of this page. Questions? <Link to="/contact" className="font-semibold text-accent-text underline">Contact support</Link> or
-          read our <Link to="/privacy" className="font-semibold text-accent-text underline">privacy policy</Link>.
+          We may update these terms and will show the new date at the top of this page. Questions? <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">Contact support</Link> or
+          read our <Link to="/privacy" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">privacy policy</Link>.
         </p>
       </DocSection>
     </DocLayout>

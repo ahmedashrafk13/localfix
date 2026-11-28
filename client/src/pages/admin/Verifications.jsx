@@ -87,7 +87,7 @@ export default function Verifications() {
                       <dt className="text-muted">Services</dt>
                       <dd className="mt-1 flex flex-wrap gap-1.5">
                         {p.categories.length ? p.categories.map((c) => (
-                          <span key={c.id} className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-2 py-0.5 text-xs font-medium text-ink-2">
+                          <span key={c.id} className="inline-flex items-center gap-1 rounded-md bg-surface-3 px-2 py-0.5 text-xs font-medium text-ink-2">
                             <CategoryIcon name={c.icon} size={12} />{c.name}
                           </span>
                         )) : <span className="text-ink-2">None chosen</span>}

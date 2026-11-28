@@ -49,7 +49,7 @@ export default function ResetPassword() {
     return (
       <AuthShell title="Reset link missing">
         <InlineAlert tone="danger">This page needs the link from your email. Request a new one below.</InlineAlert>
-        <Link to="/forgot-password" className="mt-5 inline-block font-semibold text-accent-text hover:underline">
+        <Link to="/forgot-password" className="mt-5 inline-block font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
           Request a new reset link
         </Link>
       </AuthShell>

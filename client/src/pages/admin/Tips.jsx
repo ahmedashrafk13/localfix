@@ -97,7 +97,7 @@ export default function Tips() {
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 {t.published && (
-                  <Link to={`/tips/${t.slug}`} target="_blank" className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-accent-text hover:underline">
+                  <Link to={`/tips/${t.slug}`} target="_blank" className="inline-flex min-h-9 items-center gap-1 rounded-md px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                     View <ArrowSquareOutIcon size={14} aria-hidden="true" />
                   </Link>
                 )}

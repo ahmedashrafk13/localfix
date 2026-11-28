@@ -51,7 +51,7 @@ export default function Inbox() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-ink">{m.name}</p>
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your LocalFix message')}`} className="text-sm font-semibold text-accent-text hover:underline">
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your LocalFix message')}`} className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                     {m.email}
                   </a>
                 </div>
@@ -64,7 +64,7 @@ export default function Inbox() {
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                 <a
                   href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your LocalFix message')}`}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line-strong px-3.5 text-sm font-semibold text-ink hover:bg-surface-2"
+                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line-strong px-3.5 text-sm font-semibold text-ink hover:bg-surface-2"
                 >
                   <EnvelopeSimpleIcon size={16} aria-hidden="true" /> Reply by email
                 </a>

@@ -219,7 +219,7 @@ export default function Register() {
                 return (
                   <label
                     key={c.id}
-                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)] ${
+                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)] ${
                       checked ? 'border-accent bg-accent-soft text-accent-text' : 'border-line-strong text-ink-2 hover:border-ink/30'
                     }`}
                   >
@@ -257,7 +257,7 @@ export default function Register() {
         </Button>
         <p className="text-center text-sm text-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent-text hover:underline">
+          <Link to="/login" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
             Log in
           </Link>
         </p>

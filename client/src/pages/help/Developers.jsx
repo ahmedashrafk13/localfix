@@ -82,7 +82,7 @@ export default function Developers() {
               <h3 className="mt-3 text-lg font-bold text-ink">{s.name}</h3>
               <p className="text-sm text-muted">{s.by}</p>
               <p className="mt-2 flex-1 text-ink-2">{s.use}</p>
-              <a href={s.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+              <a href={s.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
                 Documentation
                 <ArrowSquareOutIcon size={14} aria-hidden="true" />
                 <span className="sr-only"> for {s.name} (opens in a new tab)</span>

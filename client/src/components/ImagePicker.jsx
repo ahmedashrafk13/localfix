@@ -64,7 +64,7 @@ export function ImagePicker({ files, onChange, max = 5, label = 'Add photos', he
               e.preventDefault();
               add([...e.dataTransfer.files]);
             }}
-            className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line-strong bg-surface-2 text-center text-xs font-semibold text-ink-2 transition-colors hover:border-accent hover:text-accent-text has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)]"
+            className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line-strong bg-surface-2 text-center text-xs font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)]"
           >
             <CameraIcon size={24} aria-hidden="true" />
             {label}

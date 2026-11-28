@@ -42,13 +42,13 @@ export default function ForgotPassword() {
           {result.devLink && (
             <InlineAlert tone="info" title="Development mode">
               No email server is configured, so here is the link:{' '}
-              <a href={result.devLink} className="font-semibold text-accent-text underline">
+              <a href={result.devLink} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
                 reset your password
               </a>
               .
             </InlineAlert>
           )}
-          <Link to="/login" className="inline-block font-semibold text-accent-text hover:underline">
+          <Link to="/login" className="inline-block font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
             Back to log in
           </Link>
         </div>
@@ -62,7 +62,7 @@ export default function ForgotPassword() {
           </Button>
           <p className="text-center text-sm text-muted">
             Remembered it?{' '}
-            <Link to="/login" className="font-semibold text-accent-text hover:underline">
+            <Link to="/login" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
               Log in
             </Link>
           </p>

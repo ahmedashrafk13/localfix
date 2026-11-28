@@ -278,7 +278,7 @@ export default function BrowseRequests({ forProvider = false }) {
                 Search requests
               </label>
               <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input id="req-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by keyword or area…" className="rounded-full pl-10" />
+              <Input id="req-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by keyword or area…" className="rounded-md pl-10" />
             </div>
             <div className="flex items-center gap-2">
               {!isDesktop && (
@@ -289,7 +289,7 @@ export default function BrowseRequests({ forProvider = false }) {
               <label htmlFor="req-sort" className="sr-only">
                 Sort by
               </label>
-              <Select id="req-sort" value={params.get('sort') || 'newest'} onChange={(e) => update({ sort: e.target.value })} className="rounded-full">
+              <Select id="req-sort" value={params.get('sort') || 'newest'} onChange={(e) => update({ sort: e.target.value })} >
                 {SORTS.filter((s) => s.value !== 'nearest' || params.get('lat')).map((s) => (
                   <option key={s.value} value={s.value}>
                     {s.label}

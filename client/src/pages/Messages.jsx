@@ -47,7 +47,7 @@ function ConversationList({ items, activeId, loading, error, reload }) {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search by name or job…"
-            className="h-10 w-full rounded-full border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+            className="h-10 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
           />
         </div>
       </div>
@@ -81,7 +81,7 @@ function ConversationList({ items, activeId, loading, error, reload }) {
                     <span className="flex items-center justify-between gap-2">
                       <span className={`truncate text-[0.82rem] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastMessage?.text || 'No messages yet'}</span>
                       {c.unread > 0 && (
-                        <span className="shrink-0 rounded-full bg-accent px-1.5 text-[0.7rem] font-bold leading-5 text-on-accent">
+                        <span className="shrink-0 rounded-md bg-accent px-1.5 text-[0.7rem] font-bold leading-5 text-on-accent">
                           {c.unread}
                           <span className="sr-only"> unread</span>
                         </span>
@@ -337,7 +337,7 @@ function Thread({ id, onConversationChange }) {
             </Button>
           )}
           {offer && conv.myRole === 'provider' && offer.status === 'pending' && (
-            <Link to={`/requests/${conv.request.id}`} className="font-semibold text-accent-text hover:underline">
+            <Link to={`/requests/${conv.request.id}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
               Edit my offer
             </Link>
           )}
@@ -371,7 +371,7 @@ function Thread({ id, onConversationChange }) {
                 <li key={m.id}>
                   {showDay && (
                     <p className="my-4 text-center text-xs font-semibold text-muted">
-                      <span className="rounded-full bg-surface-3 px-3 py-1">{day}</span>
+                      <span className="rounded-md bg-surface-3 px-3 py-1">{day}</span>
                     </p>
                   )}
                   {m.kind === 'system' ? (
@@ -425,7 +425,7 @@ function Thread({ id, onConversationChange }) {
           </ul>
         )}
         {otherTyping && (
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-3 py-1.5 text-xs text-muted" aria-live="polite">
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-3 py-1.5 text-xs text-muted" aria-live="polite">
             <span className="inline-flex gap-0.5" aria-hidden="true">
               <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.3s]" />
               <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.15s]" />
@@ -439,7 +439,7 @@ function Thread({ id, onConversationChange }) {
       {photos.length > 0 && (
         <ul className="flex gap-2 border-t border-line bg-surface px-3 pt-3" aria-label="Photos to send">
           {photos.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="flex items-center gap-1.5 rounded-full bg-surface-3 py-1 pl-3 pr-1 text-xs font-semibold text-ink-2">
+            <li key={`${f.name}-${i}`} className="flex items-center gap-1.5 rounded-md bg-surface-3 py-1 pl-3 pr-1 text-xs font-semibold text-ink-2">
               <span className="max-w-28 truncate">{f.name}</span>
               <button type="button" aria-label={`Remove ${f.name}`} className="inline-flex size-6 items-center justify-center rounded-full hover:bg-line" onClick={() => setPhotos((p) => p.filter((_, x) => x !== i))}>
                 ×
@@ -475,7 +475,7 @@ function Thread({ id, onConversationChange }) {
           }}
           maxLength={2000}
           placeholder="Write a message…"
-          className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl border border-line-strong bg-surface-2 px-4 py-2.5 text-[0.95rem] text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)] [field-sizing:content]"
+          className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl border border-line-strong bg-surface-2 px-4 py-2.5 text-[0.95rem] text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] [field-sizing:content]"
         />
         <button
           type="submit"

@@ -46,8 +46,7 @@ function MiniBars({ title, series, total }) {
             const x = i * (barW + gap);
             return (
               <g key={d.day}>
-                {h >= 8 && <path d={`M${x},${H} v${-(h - 4)} q0,-4 4,-4 h${barW - 8} q4,0 4,4 v${h - 4} z`} fill="var(--accent)" opacity={hover === null || hover === i ? 1 : 0.45} />}
-                {h > 0 && h < 8 && <rect x={x} y={H - h} width={barW} height={h} fill="var(--accent)" opacity={hover === null || hover === i ? 1 : 0.45} />}
+                {h > 0 && <rect x={x} y={H - h} width={barW} height={h} fill={i === series.length - 1 ? 'var(--accent)' : 'var(--ink)'} stroke={i === series.length - 1 ? 'var(--ink)' : 'none'} strokeWidth="1" opacity={hover === null || hover === i ? 1 : 0.4} />}
                 <rect x={x} y="0" width={barW + gap} height={H} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
               </g>
             );
@@ -146,7 +145,7 @@ export default function Overview() {
           <h2 id="activity-h" className="text-lg font-bold text-ink">
             Activity, last 14 days
           </h2>
-          <button type="button" onClick={() => setShowTable((s) => !s)} className="min-h-11 text-sm font-semibold text-accent-text hover:underline" aria-expanded={showTable}>
+          <button type="button" onClick={() => setShowTable((s) => !s)} className="min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink" aria-expanded={showTable}>
             {showTable ? 'Hide data table' : 'Show as table'}
           </button>
         </div>
@@ -203,7 +202,7 @@ export default function Overview() {
                   <span className="text-ink-2">{label}</span>
                   <span className="font-semibold tabular-nums text-ink">{data.requestsByStatus[k]}</span>
                 </div>
-                <span className="mt-1 block h-1.5 rounded-full bg-accent" style={{ width: `${Math.max(2, (data.requestsByStatus[k] / statusTotal) * 100)}%` }} aria-hidden="true" />
+                <span className="mt-1 block h-1 rounded-[1px] bg-ink" style={{ width: `${Math.max(2, (data.requestsByStatus[k] / statusTotal) * 100)}%` }} aria-hidden="true" />
               </li>
             ))}
           </ul>

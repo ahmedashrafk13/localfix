@@ -3,7 +3,7 @@ import { forwardRef, useId } from 'react';
 import { tr } from '../../lib/i18n.jsx';
 
 const control =
-  'block w-full rounded-field border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] duration-200 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)] disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20';
+  'block w-full rounded-field border border-line-strong bg-surface px-3 py-2 text-[0.92rem] text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] duration-150 hover:border-ink/40 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20';
 
 /** Label above, control, optional help text, error below. Wires up aria-describedby automatically. */
 export function Field({ label, help, error, required, children, className = '', id: givenId, optional }) {
@@ -15,7 +15,7 @@ export function Field({ label, help, error, required, children, className = '', 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id} className="text-sm font-semibold text-ink">
+        <label htmlFor={id} className="text-[0.85rem] font-medium text-ink">
           {tr(label)}
           {required && (
             <span className="text-danger" aria-hidden="true">
@@ -42,7 +42,7 @@ export function Field({ label, help, error, required, children, className = '', 
 }
 
 export const Input = forwardRef(function Input({ className = '', ...props }, ref) {
-  return <input ref={ref} className={`${control} min-h-11 ${className}`} {...props} />;
+  return <input ref={ref} className={`${control} min-h-10 ${className}`} {...props} />;
 });
 
 export const Textarea = forwardRef(function Textarea({ className = '', rows = 4, ...props }, ref) {
@@ -52,7 +52,7 @@ export const Textarea = forwardRef(function Textarea({ className = '', rows = 4,
 export const Select = forwardRef(function Select({ className = '', children, ...props }, ref) {
   return (
     <div className="relative">
-      <select ref={ref} className={`${control} min-h-11 appearance-none pr-10 ${className}`} {...props}>
+      <select ref={ref} className={`${control} min-h-10 appearance-none pr-10 ${className}`} {...props}>
         {children}
       </select>
       <CaretDownIcon size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function Checkbox({ label, description, className = '', ...props }) {
       <input
         id={props.id || id}
         type="checkbox"
-        className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-md border-line-strong accent-[var(--accent)]"
+        className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-[3px] border-line-strong accent-[var(--primary)]"
         {...props}
       />
       <span className="text-sm">
@@ -97,11 +97,11 @@ export function Toggle({ checked, onChange, label, description, disabled, id: gi
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50 ${checked ? 'bg-success' : 'bg-line-strong'}`}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50 ${checked ? 'bg-primary' : 'bg-line-strong'}`}
       >
         <span className="sr-only">{tr(label)}</span>
         <span
-          className={`inline-block size-5 rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)] ${checked ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'}`}
+          className={`inline-block size-5 rounded-full shadow-sm transition-transform duration-300 ease-[var(--ease-spring)] ${checked ? 'translate-x-6 bg-[var(--on-primary)] rtl:-translate-x-6' : 'translate-x-1 bg-white rtl:-translate-x-1'}`}
           aria-hidden="true"
         />
       </button>
@@ -120,8 +120,8 @@ export function ChoiceChips({ options, value, onChange, name, legend, className 
           return (
             <label
               key={opt.value}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent-ring)] ${
-                checked ? 'border-accent bg-accent-soft text-accent-text' : 'border-line-strong bg-surface text-ink-2 hover:border-ink/30'
+              className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-[0.85rem] font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent-ring)] ${
+                checked ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface text-ink-2 hover:border-ink/40'
               }`}
             >
               <input type="radio" name={name} value={opt.value} checked={checked} onChange={() => onChange(opt.value)} className="sr-only" />
