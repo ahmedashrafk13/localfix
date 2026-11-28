@@ -15,6 +15,12 @@ export default defineConfig({
       '/socket.io': { target: API, changeOrigin: true, ws: true },
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./vitest.setup.js'],
+    include: ['src/**/*.test.{js,jsx}'],
+    css: false,
+  },
   build: {
     outDir: 'dist',
     sourcemap: false,
