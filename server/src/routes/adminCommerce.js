@@ -335,13 +335,15 @@ router.get('/audit', async (req, res) => {
 /* ---------- CSV exports ---------- */
 
 function csv(rows) {
+  const BOM = String.fromCharCode(0xfeff);
   const cell = (v) => {
     let s = v === null || v === undefined ? '' : v instanceof Date ? v.toISOString() : String(v);
     // Spreadsheet programs run cells that start with these characters as formulas.
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return `﻿${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+  // Leading byte-order mark so Excel opens the UTF-8 file with the right encoding (Urdu names).
+  return BOM + `${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 const EXPORTS = {

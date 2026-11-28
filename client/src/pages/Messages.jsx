@@ -390,7 +390,7 @@ function Thread({ id, onConversationChange }) {
                           <div className={`mb-1 grid gap-1 ${m.images.length > 1 ? 'grid-cols-2' : ''}`}>
                             {m.images.map((src) => (
                               <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl">
-                                <img src={src} alt="Photo sent in chat" loading="lazy" className="max-h-64 w-full object-cover" />
+                                <img src={src} alt="Attachment sent in chat" loading="lazy" className="max-h-64 w-full object-cover" />
                               </a>
                             ))}
                           </div>

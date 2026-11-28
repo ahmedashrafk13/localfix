@@ -1,0 +1,9 @@
+node_modules
+dist
+server/.data
+server/uploads*
+server/src/docs/static
+*.md
+package-lock.json
+client/public/sw.js
+docs

@@ -53,7 +53,10 @@ export function ImageGallery({ images = [], alt = 'Photo', className = '', thumb
       </ul>
       {current &&
         createPortal(
+          // Escape closes the viewer (document keydown listener above); the backdrop click is a mouse convenience.
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={close}>
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
             <img
               src={current.url}
               alt={current.caption || `${alt} ${index + 1}`}

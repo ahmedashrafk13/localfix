@@ -5,5 +5,7 @@
     var pref = localStorage.getItem('lf.theme') || 'system';
     var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (dark) document.documentElement.classList.add('dark');
-  } catch (e) {}
+  } catch (e) {
+    /* storage blocked (private mode): fall back to the light theme */
+  }
 })();

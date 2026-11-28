@@ -104,6 +104,8 @@ export function AddressSearch({ onPick }) {
       {showList && (
         <ul id={`${id}-list`} role="listbox" aria-label="Places" className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-auto rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
           {items.map((place, i) => (
+            // Keyboard selection is handled on the combobox input (aria-activedescendant), per the ARIA APG pattern.
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <li
               key={place.id}
               id={`${id}-opt-${i}`}

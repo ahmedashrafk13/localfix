@@ -30,7 +30,7 @@ export function setSessionCookie(res, user, sid) {
 }
 
 export function clearSessionCookie(res) {
-  const { maxAge, ...rest } = cookieOptions();
+  const { maxAge: _maxAge, ...rest } = cookieOptions();
   res.clearCookie(SESSION_COOKIE, rest);
 }
 

@@ -45,7 +45,7 @@ export function ImagePicker({ files, onChange, max = 5, label = 'Add photos', he
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {previews.map((url, i) => (
           <div key={url} className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-surface-3">
-            <img src={url} alt={`Selected photo ${i + 1}`} width="160" height="160" className="size-full object-cover" />
+            <img src={url} alt={`Attachment ${i + 1}`} width="160" height="160" className="size-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(files.filter((_, j) => j !== i))}

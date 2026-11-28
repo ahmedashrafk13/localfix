@@ -273,7 +273,7 @@ export default function PostRequest() {
         {step === 0 && (
           <div className="space-y-6">
             <AssistantPanel initialText={draft.description} onApply={applySuggestion} />
-            <fieldset aria-describedby={errors.categoryId ? 'cat-error' : undefined}>
+            <fieldset role="radiogroup" tabIndex={-1} aria-invalid={errors.categoryId ? true : undefined} aria-describedby={errors.categoryId ? 'cat-error' : undefined}>
               <legend className="mb-3 text-sm font-semibold text-ink">
                 What do you need? <span className="text-danger" aria-hidden="true">*</span>
               </legend>
@@ -294,7 +294,6 @@ export default function PostRequest() {
                         checked={checked}
                         onChange={() => setDraft((d) => ({ ...d, categoryId: c.id }))}
                         className="sr-only"
-                        aria-invalid={errors.categoryId ? true : undefined}
                       />
                       <CategoryIcon name={c.icon} size={24} />
                       {c.name}
