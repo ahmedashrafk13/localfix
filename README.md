@@ -6,6 +6,26 @@ Customers post a repair problem. ID-verified local providers send offers with a 
 CS 313 Web Engineering group project: Ahmed Ashraf (team lead), Zaid Abbasi, Muhammad Abdullah.
 Built with the **MERN** stack: MongoDB, Express, React and Node.js, plus Socket.IO for real-time features.
 
+![CI](https://github.com/ahmedashrafk13/localfix/actions/workflows/ci.yml/badge.svg)
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Compare offers on a request](docs/screenshots/compare-offers.png) |
+| ![Customer dashboard](docs/screenshots/customer-dashboard.png) | ![Wallet with escrow](docs/screenshots/wallet.png) |
+| ![Admin console](docs/screenshots/admin-console.png) | ![Open requests in dark mode](docs/screenshots/dark-mode.png) |
+
+## Engineering at a glance
+
+| Area | What is in place |
+|---|---|
+| Architecture | Versioned REST API (`/api/v1`, OpenAPI 3.1 at `/api/docs`), service layer, Socket.IO realtime, PWA client. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and 11 [decision records](docs/adr/README.md). |
+| Money | Wallet ledger, escrow on hire, release on completion, disputes, payouts. Card top-ups through **Stripe Checkout** with signed webhooks and exactly-once crediting; sandbox gateway when no keys are set. |
+| Trust and security | ID verification, **Twilio Verify** SMS phone verification, TOTP 2FA, per-device sessions, Google sign-in, strict CSP, CSRF header, rate limits on every credential endpoint, private document storage. |
+| Quality gates | **91 API tests** (in-memory MongoDB, OpenAPI contract test), **33 unit tests** (Vitest + Testing Library), **21 end-to-end tests** (Playwright: post, bid, hire, escrow, release; desktop and phone), ESLint with jsx-a11y, Prettier, all in [GitHub Actions](.github/workflows/ci.yml). |
+| Operations | Structured JSON logs with request ids (pino), Prometheus `/metrics`, liveness `/api/health` and readiness `/api/ready`, optional Sentry, graceful shutdown. See [docs/RUNBOOK.md](docs/RUNBOOK.md). |
+| Performance | Load-tested with autocannon; a coalescing response cache took the public stats endpoint from 49 to 2,206 req/s (p99 1.36 s to 55 ms). See [server/LOADTEST.md](server/LOADTEST.md). |
+| Design | A "site office" design system: charcoal and safety yellow, Archivo / Inter / JetBrains Mono, 6 px controls, hairline rules, WCAG 2.1 AA contrast, English and Urdu (right-to-left), light and dark. See [ADR 0009](docs/adr/0009-site-office-design-system.md). |
+
 ---
 
 ## Quick start (2 commands)
@@ -29,7 +49,7 @@ Open **http://localhost:5173**.
 | `npm run build` | Installs everything and builds the React app into `client/dist` |
 | `npm start` | Production-style: one Express server on :5000 serves the API, Socket.IO and the built React app |
 | `npm run seed` | Wipes the database and reloads the sample data. This also works while the server is running. |
-| `npm test` | 73 API and unit tests on a throwaway in-memory database, with no outside network calls |
+| `npm test` | 91 API tests on a throwaway in-memory database, with no outside network calls (`npm run test:all` runs lint, unit, build and end-to-end too) |
 
 ## Sample accounts
 
@@ -115,7 +135,7 @@ What to try with the sample accounts:
 
 ## APIs and integrations
 
-LocalFix is built on a documented REST API and on open third-party services. None of them needs an account or a key, so everything below works straight after `npm run dev`.
+LocalFix is built on a documented REST API and on third-party services. The open ones need no account, so everything works straight after `npm run dev`; the services that need keys switch on when their environment variables are set (see `server/.env.example`), and each has a working fallback without them.
 
 | Service | What LocalFix uses it for | Where |
 |---|---|---|
@@ -125,6 +145,10 @@ LocalFix is built on a documented REST API and on open third-party services. Non
 | **Open-Meteo** | 7-day forecast at the job, with a warning when weather may delay outdoor work | `integrations/weather.js`, `Weather.jsx` |
 | **Claude API** (optional, needs `ANTHROPIC_API_KEY`) | Request assistant: a rough description becomes a category, title, urgency and the questions providers will ask. Without a key a built-in rule engine gives the same kind of answer. | `services/assistant.js`, `AssistantPanel.jsx` |
 | **Web Push** (VAPID) | Notifications for offers and messages when LocalFix is closed | `services/push.js`, `client/public/sw.js` |
+| **Google Maps Places** (optional, `GOOGLE_MAPS_API_KEY`) | Better address search; Photon and Nominatim remain the fallback | `integrations/geocoding.js` |
+| **Stripe Checkout** (optional, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) | Real card top-ups on Stripe's hosted page; signed webhook `POST /webhooks/stripe` credits the wallet exactly once | `integrations/stripe.js`, `routes/webhooks.js`, `TopUpModal.jsx` |
+| **Twilio Verify** (optional, `TWILIO_*`) | SMS one-time codes to verify mobile numbers; a "Phone verified" badge on provider profiles | `integrations/twilio.js`, `PhoneVerification.jsx` |
+| **Sentry** (optional, `SENTRY_DSN`) | Error tracking for server errors, with personal data scrubbed | `utils/sentry.js` |
 
 How they are built:
 
@@ -152,7 +176,8 @@ Other platform features:
 | Usability | Mobile-first, with a bottom tab bar putting the main action in the thumb zone. Posting takes 3 steps. Every list has loading, empty and error states. Dark mode follows the device. |
 | Security | bcrypt password hashes, httpOnly SameSite session cookie, session revocation (token version), RBAC on every route, Zod validation, NoSQL-injection stripping, CSRF header check, Helmet with a strict CSP, rate limiting. Uploads are re-encoded with sharp, which strips EXIF/GPS. CNIC documents are stored outside the public folder. |
 | Privacy | The exact address, full name and phone are visible only to the hired provider, the customer and admins. Everyone else sees the area and a pin rounded to about 1 km. |
-| Reliability | Health check endpoint at `/api/health`. Database `fsync` on shutdown. The seed never runs on a non-empty database. |
+| Reliability | Liveness `/api/health` and readiness `/api/ready` probes, graceful shutdown that drains in-flight requests, fatal-error handlers, idempotent payment webhooks. The seed never runs on a non-empty database. |
+| Observability | JSON logs with a request id on every line (pino), Prometheus metrics at `/metrics`, optional Sentry. |
 | Maintainability | Modular routes, models and services. Typed validation schemas. This README. Tests. |
 | Accessibility | WCAG 2.1 AA: labelled inputs, visible focus, skip link, focus-trapped dialogs, aria-live status updates, 44px touch targets, `prefers-reduced-motion` respected, status never shown by colour alone. |
 
@@ -275,7 +300,15 @@ All settings are documented in `server/.env.example`.
 
 ## Testing
 
-- `npm test` runs 73 tests against a fresh in-memory MongoDB with the real seed data. Third-party APIs are replaced by a fake network, so the suite never touches the internet. They cover:
+| Command | What it runs |
+|---|---|
+| `npm run lint` / `npm run format:check` | ESLint (React, hooks, jsx-a11y) and Prettier over client, server and tests |
+| `npm test` | 91 API tests against an in-memory MongoDB |
+| `npm run test:unit` | 33 Vitest + Testing Library tests for the client |
+| `npm run test:e2e` | 21 Playwright tests against a real server on a throwaway database (build the client first) |
+| `npm run test:all` | Everything above, in CI order |
+
+- `npm test` runs 91 tests against a fresh in-memory MongoDB with the real seed data. Third-party APIs are replaced by a fake network, so the suite never touches the internet. They cover:
   - privacy of addresses;
   - CSRF and NoSQL-injection protection;
   - RBAC;
@@ -295,8 +328,12 @@ All settings are documented in `server/.env.example`.
   - withdrawals: request, reject (money returns) and pay;
   - security: RFC 6238 codes, two-step login with single-use recovery codes, per-device sign-out, Google sign-in;
   - saved providers and addresses, blocking in both directions, invitations to quote, notification preferences;
-  - photos in chat and reviews, admin finance, platform settings, promo codes, CSV exports and the audit log.
-- The full UI was also tested in a real browser (Playwright) across customer, provider and admin journeys, on desktop and mobile, in light and dark mode, with no console errors and no failed requests.
+  - photos in chat and reviews, admin finance, platform settings, promo codes, CSV exports and the audit log;
+  - observability: liveness and readiness probes, metrics format and token protection, request ids;
+  - Stripe Checkout: session creation, forged webhook rejection, exactly-once crediting across webhook retries and the return path, session ownership;
+  - SMS verification: E.164 normalisation, wrong and right codes, one verified owner per number, no code echo when Twilio is configured.
+- `npm run test:e2e` drives the real UI with Playwright: a customer posts a job, a provider bids from a second browser, the customer hires and pays into escrow, the provider works through the job and the customer releases the payment (then checked through the API); plus login, role access, the anti-CSRF header, browse and filter, Urdu right-to-left, phone verification and wallet top-up, on desktop and a phone viewport.
+- README screenshots are regenerated with `node e2e/screenshots.mjs` against a running test server.
 
 ## Credits
 
