@@ -1,7 +1,10 @@
 import multer from 'multer';
 import { ZodError } from 'zod';
-import { env } from '../config/env.js';
 import { HttpError } from '../utils/http.js';
+import { log } from '../utils/logger.js';
+import { captureServerError } from '../utils/sentry.js';
+
+const logger = log('error');
 
 export function apiNotFound(req, res) {
   res.status(404).json({ error: { message: `No API route for ${req.method} ${req.originalUrl}` } });
@@ -60,7 +63,10 @@ export function errorHandler(err, req, res, next) {
   }
 
   // Unexpected failures are logged with the request id. A deliberate 503 (upstream down) is not a bug.
-  if (status >= 500 && !(err instanceof HttpError) && !env.isTest) console.error(`[error] ${req.id || '-'} ${req.method} ${req.originalUrl}`, err);
+  if (status >= 500 && !(err instanceof HttpError)) {
+    logger.error({ err, reqId: req.id, method: req.method, url: req.originalUrl }, 'unhandled error');
+    captureServerError(err, req);
+  }
 
   res.status(status).json({ error: { message, ...(details ? { fields: details } : {}), ...(status >= 500 && req.id ? { requestId: req.id } : {}) } });
 }

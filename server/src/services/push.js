@@ -9,6 +9,7 @@ import { env } from '../config/env.js';
 import { PushSubscription } from '../models/PushSubscription.js';
 import { Setting } from '../models/Setting.js';
 import { isOnline } from '../socket/index.js';
+import { log } from '../utils/logger.js';
 
 const VAPID_KEY = 'webpush.vapid';
 let vapid = null;
@@ -70,13 +71,13 @@ export async function sendPush(userIds, { title, body = '', link = '/', tag = 'l
             result.removed += 1;
           } else {
             result.failed += 1;
-            if (!env.isTest) console.error('[push] delivery failed:', err?.statusCode || '', err?.message);
+            log('push').warn({ status: err?.statusCode, err: err?.message }, 'delivery failed');
           }
         }
       })
     );
   } catch (err) {
-    if (!env.isTest) console.error('[push] failed:', err.message);
+    log('push').error({ err: err.message }, 'push failed');
   }
   return result;
 }

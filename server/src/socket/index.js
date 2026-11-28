@@ -1,10 +1,11 @@
 import { Server } from 'socket.io';
-import { env } from '../config/env.js';
 import { Conversation } from '../models/Conversation.js';
 import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 import { isObjectId, sameId } from '../utils/http.js';
 import { SESSION_COOKIE, parseCookieHeader, verifySession } from '../utils/tokens.js';
+import { log } from '../utils/logger.js';
+import { socketConnections } from '../utils/metrics.js';
 
 let io = null;
 const online = new Map(); // userId -> number of open sockets
@@ -53,6 +54,7 @@ export function initSocket(httpServer) {
     const { id: userId } = socket.data.user;
     socket.join(`user:${userId}`);
     online.set(userId, (online.get(userId) || 0) + 1);
+    socketConnections.inc();
 
     // Typing indicator: only relayed to the other participant of a conversation the sender belongs to.
     socket.on('typing', async (payload = {}) => {
@@ -73,6 +75,7 @@ export function initSocket(httpServer) {
     });
 
     socket.on('disconnect', () => {
+      socketConnections.dec();
       const left = (online.get(userId) || 1) - 1;
       if (left <= 0) {
         online.delete(userId);
@@ -83,8 +86,21 @@ export function initSocket(httpServer) {
     });
   });
 
-  if (!env.isTest) console.log('[socket] realtime ready');
+  log('socket').info('realtime ready');
   return io;
+}
+
+/** Disconnects every client and stops the realtime server (graceful shutdown). */
+export function closeSocket() {
+  if (!io) return Promise.resolve();
+  const server = io;
+  io = null;
+  socketConnections.set(0);
+  // io.close() would also close the attached HTTP server; the caller drains that itself,
+  // so only end the realtime clients and the engine here.
+  server.disconnectSockets(true);
+  server.engine.close();
+  return Promise.resolve();
 }
 
 /** Force-disconnect every socket of a user (used after suspension or password change). */

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/security.js';
 import { imageUpload, removeUpload, saveImage } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -98,6 +99,7 @@ router.get('/me/export', async (req, res) => {
  */
 router.delete(
   '/me',
+  authLimiter, // password-confirmed and irreversible
   validate(z.object({ password: z.string().min(1, 'Enter your password to confirm.'), forfeitBalance: z.boolean().optional().default(false) })),
   async (req, res) => {
     const user = await User.findById(req.user._id).select('+passwordHash');

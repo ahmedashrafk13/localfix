@@ -24,6 +24,7 @@ import {
 import { refreshJobsCompleted, refreshOfferStats, refreshProviderRating, refreshResponseTime } from '../services/marketplace.js';
 import { COMMERCE_MODELS, seedCommerce } from './commerce.js';
 import { dayKey } from '../utils/http.js';
+import { log as scopedLog } from '../utils/logger.js';
 import {
   ADMIN,
   ADMIN_PASSWORD,
@@ -39,6 +40,8 @@ import {
   SEARCH_QUERIES,
   TIPS,
 } from './data.js';
+
+const seedLog = scopedLog('seed');
 
 // PushSubscription rows point at users, so they are wiped with them. Setting (the Web Push key pair) is kept.
 const ALL_MODELS = [
@@ -141,7 +144,7 @@ async function makeSampleIdDocument() {
 /* ---------- main ---------- */
 
 export async function seedDatabase({ log = false } = {}) {
-  const say = (...args) => log && console.log('[seed]', ...args);
+  const say = (...args) => log && seedLog.info(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' '));
   rand = mulberry32(2026);
   const started = Date.now();
 

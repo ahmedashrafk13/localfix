@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import { log } from './logger.js';
 
 let transporter = null;
 if (env.hasSmtp) {
@@ -40,7 +41,7 @@ export async function sendMail({ to, subject, text, html }) {
     await transporter.sendMail({ from: env.MAIL_FROM, to, subject, text, html });
     return { delivered: true };
   } catch (err) {
-    console.error('[mail] failed to send:', err.message);
+    log('mail').error({ err: err.message }, 'failed to send');
     return { delivered: false };
   }
 }

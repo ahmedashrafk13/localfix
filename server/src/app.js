@@ -5,12 +5,13 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
-import morgan from 'morgan';
 import { env } from './config/env.js';
 import { loadUser } from './middleware/auth.js';
 import { apiNotFound, errorHandler } from './middleware/error.js';
 import { apiLimiter, requireAjaxHeader, sanitizeInput } from './middleware/security.js';
 import api from './routes/index.js';
+import { httpLogger } from './utils/logger.js';
+import { metricsHandler, metricsMiddleware } from './utils/metrics.js';
 
 export function createApp() {
   const app = express();
@@ -61,7 +62,13 @@ export function createApp() {
     res.setHeader('X-Request-Id', req.id);
     next();
   });
-  if (!env.isProd && !env.isTest) app.use(morgan('dev'));
+  // Structured request log (pino) keyed by the same id, and latency metrics by route template.
+  app.use(httpLogger);
+  app.use(metricsMiddleware);
+
+  // Prometheus scrape endpoint. Outside /api so it skips the API rate limit and CSRF header check;
+  // protected by METRICS_TOKEN when that is set.
+  app.get('/metrics', metricsHandler);
 
   app.use(express.json({ limit: '200kb' }));
   app.use(express.urlencoded({ extended: false, limit: '200kb' }));

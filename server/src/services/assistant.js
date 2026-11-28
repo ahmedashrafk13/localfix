@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { URGENCIES } from '../models/ServiceRequest.js';
+import { log } from '../utils/logger.js';
 
 /* ---------- Rule engine ---------- */
 
@@ -411,7 +412,7 @@ export async function analyzeProblem(text, categories) {
     try {
       return await analyzeWithClaude(sdk, text, categories);
     } catch (err) {
-      if (!env.isTest) console.warn(`[assistant] Claude unavailable (${describeFailure(err)}); using the rule engine.`);
+      log('assistant').warn({ reason: describeFailure(err) }, 'Claude unavailable; using the rule engine');
     }
   }
   return analyzeWithRules(text, categories);

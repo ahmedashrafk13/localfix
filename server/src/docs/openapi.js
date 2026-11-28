@@ -32,6 +32,7 @@ export function buildOpenApi() {
     for (const [route, operations] of Object.entries(part.paths)) paths[route] = { ...(paths[route] || {}), ...operations };
   }
   paths['/health'] = { get: platform.healthOperation };
+  paths['/ready'] = { get: platform.readyOperation };
 
   return {
     openapi: '3.1.0',

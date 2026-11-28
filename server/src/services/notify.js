@@ -7,6 +7,7 @@ import { dayKey } from '../utils/http.js';
 import { notificationEmail, sendMail } from '../utils/mailer.js';
 import { serializeNotification } from '../utils/serialize.js';
 import { sendPush } from './push.js';
+import { log } from '../utils/logger.js';
 
 /**
  * Stores an in-app notification for each user, pushes it over the socket immediately and, for
@@ -62,7 +63,7 @@ export async function notify(userIds, { type = 'system', title, body = '', link 
       }
     }
   } catch (err) {
-    console.error('[notify] failed:', err.message);
+    log('notify').error({ err: err.message }, 'notification failed');
   }
 }
 

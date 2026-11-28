@@ -21,6 +21,7 @@ import { notify, track } from '../services/notify.js';
 import { emitToUser, emitToUsers } from '../socket/index.js';
 import { assertObjectId, badRequest, conflict, escapeRegex, forbidden, isObjectId, notFound, pageResult, paginate, sameId } from '../utils/http.js';
 import { serializeOffer, serializeRequest, serializeReview } from '../utils/serialize.js';
+import { offersCreated, requestsCreated } from '../utils/metrics.js';
 
 const router = Router();
 
@@ -315,6 +316,7 @@ router.post(
       invitedProviders: invited ? [invited._id] : [],
       timeline: [{ type: 'posted', by: req.user._id }],
     });
+    requestsCreated.inc();
 
     track('request_posted', { role: 'customer' });
 
@@ -594,6 +596,7 @@ router.post('/:id/offers', requireVerifiedProvider, requireVerifiedEmail, writeL
     await offer.save();
   } else {
     offer = await Offer.create({ ...d, request: r._id, provider: req.user._id, history: [{ price: d.price, etaMinutes: d.etaMinutes }] });
+    offersCreated.inc();
   }
   await refreshOfferStats(r._id);
   refreshResponseTime(req.user._id).catch(() => {});

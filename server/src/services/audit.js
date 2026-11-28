@@ -1,4 +1,5 @@
 import { AuditLog } from '../models/Session.js';
+import { log } from '../utils/logger.js';
 
 /** Records an administrative action. Never throws: a logging problem must not fail the action. */
 export function audit(req, action, { targetType = '', targetId = '', summary = '', meta } = {}) {
@@ -11,7 +12,7 @@ export function audit(req, action, { targetType = '', targetId = '', summary = '
     targetId: targetId ? String(targetId) : '',
     summary: String(summary).slice(0, 300),
     meta,
-  }).catch((err) => console.error('[audit] failed:', err.message));
+  }).catch((err) => log('audit').error({ err: err.message }, 'audit write failed'));
 }
 
 const VERB = { POST: 'create', PATCH: 'update', PUT: 'update', DELETE: 'delete' };

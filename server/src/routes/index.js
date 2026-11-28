@@ -24,6 +24,7 @@ import requestExtras from './requestExtras.js';
 import requests from './requests.js';
 import users from './users.js';
 import wallet from './wallet.js';
+import { markRouteBase } from '../utils/metrics.js';
 
 /**
  * Every router and where it is mounted. Kept as data so tests/openapi.test.js can walk the real
@@ -59,6 +60,6 @@ export const MOUNTS = [
 ];
 
 const api = Router();
-for (const { path, router, guards = [] } of MOUNTS) api.use(path, ...guards, router);
+for (const { path, router, guards = [] } of MOUNTS) api.use(path, markRouteBase, ...guards, router);
 
 export default api;

@@ -218,6 +218,7 @@ router.post('/reset-password', authLimiter, validate(z.object({ token: z.string(
 
 router.patch(
   '/password',
+  authLimiter, // the current password is checked here, so it must not be guessable at speed
   requireAuth,
   validate(z.object({ currentPassword: z.string().max(200).optional().default(''), newPassword: passwordSchema })),
   async (req, res) => {
@@ -261,12 +262,10 @@ router.post('/google', authLimiter, validate(googleSchema), async (req, res) => 
   if (!user) {
     if (!req.body.role) {
       // The client shows the "customer or provider?" choice and repeats the call with a role.
-      return res
-        .status(409)
-        .json({
-          error: { message: 'Choose how you want to use LocalFix to finish signing up.', code: 'needs_role' },
-          profile: { name: profile.name, email: profile.email },
-        });
+      return res.status(409).json({
+        error: { message: 'Choose how you want to use LocalFix to finish signing up.', code: 'needs_role' },
+        profile: { name: profile.name, email: profile.email },
+      });
     }
     const inviter = req.body.referralCode ? await User.findOne({ referralCode: req.body.referralCode, status: 'active' }).select('_id') : null;
     user = new User({
@@ -348,7 +347,7 @@ router.post('/2fa/setup', requireAuth, async (req, res) => {
 });
 
 /** Step 2: prove the authenticator app works, then two-step verification is on. Returns the recovery codes once. */
-router.post('/2fa/enable', requireAuth, validate(z.object({ code: z.string().trim().min(6).max(7) })), async (req, res) => {
+router.post('/2fa/enable', authLimiter, requireAuth, validate(z.object({ code: z.string().trim().min(6).max(7) })), async (req, res) => {
   const user = await User.findById(req.user._id).select('+twoFactor.secret');
   if (user.twoFactor?.enabled) throw conflict('Two-step verification is already on.');
   if (!user.twoFactor?.secret) throw badRequest('Start the setup again to get a new QR code.');
@@ -370,6 +369,7 @@ router.post('/2fa/enable', requireAuth, validate(z.object({ code: z.string().tri
 
 router.post(
   '/2fa/disable',
+  authLimiter, // accepts a 6-digit code: without a limit it could be brute-forced from a stolen session
   requireAuth,
   validate(z.object({ password: z.string().max(200).optional().default(''), code: z.string().trim().max(12).optional().default('') })),
   async (req, res) => {

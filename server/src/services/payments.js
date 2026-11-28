@@ -9,6 +9,7 @@ import { formatPKR, systemNote } from './marketplace.js';
 import { notify } from './notify.js';
 import { getSettings } from './settings.js';
 import { move } from './wallet.js';
+import { paymentEvents } from '../utils/metrics.js';
 
 /* ---------- Payment gateway ---------- */
 
@@ -139,6 +140,7 @@ export async function choosePayment(request, offer, customer, { method, promoCod
   if (method === 'cash') {
     payment = await Payment.create({ ...base, request: request._id, status: 'cash_due', invoiceNo: await nextInvoiceNo() });
     await setRequestPaymentStatus(request._id, 'cash_due');
+    paymentEvents.inc({ event: 'cash_due' });
     await systemNote(request._id, request.assignedProvider, `Payment: ${formatPKR(amount)} in cash, paid to the provider when the job is done.`);
     return payment;
   }
@@ -158,6 +160,7 @@ export async function choosePayment(request, offer, customer, { method, promoCod
   }
   if (promo) await Promo.updateOne({ _id: promo._id }, { $inc: { used: 1 } });
   await setRequestPaymentStatus(request._id, 'held');
+  paymentEvents.inc({ event: 'held' });
   await notify(request.assignedProvider, {
     type: 'payment',
     title: 'Payment secured',
@@ -207,6 +210,7 @@ export async function settleOnCompletion(request) {
   if (payment.status === 'held' && !payment.disputed) {
     await releaseToProvider(payment, request);
     payment.status = 'released';
+    paymentEvents.inc({ event: 'released' });
     payment.releasedAt = new Date();
     await payment.save();
     await notify(payment.provider, {
@@ -217,6 +221,7 @@ export async function settleOnCompletion(request) {
     });
   } else if (payment.status === 'cash_due') {
     payment.status = 'cash_paid';
+    paymentEvents.inc({ event: 'cash_paid' });
     payment.releasedAt = new Date();
     await payment.save();
     await move(payment.provider, -payment.fee, 'commission', {
@@ -242,6 +247,7 @@ export async function refundOnCancel(request, note = 'Job cancelled') {
       note: `${note}: "${request.title}"`,
     });
     payment.status = 'refunded';
+    paymentEvents.inc({ event: 'refunded' });
     payment.refundAmount = payment.amount - payment.discount;
     payment.refundedAt = new Date();
     await payment.save();

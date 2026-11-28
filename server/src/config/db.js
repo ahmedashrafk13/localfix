@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import { env, SERVER_ROOT } from './env.js';
+import { log } from '../utils/logger.js';
 
 let embedded = null;
 
@@ -45,7 +46,7 @@ export async function connectDB(uriOverride) {
   mongoose.set('strictQuery', true);
   const { uri, label } = uriOverride ? { uri: uriOverride, label: 'override' } : await resolveUri();
   await mongoose.connect(uri, { dbName: env.DB_NAME });
-  if (!env.isTest) console.log(`[db] connected via ${label}`);
+  log('db').info({ via: label }, 'connected');
   return mongoose.connection;
 }
 

@@ -31,7 +31,7 @@ export function requireAjaxHeader(req, res, next) {
   res.status(403).json({ error: { message: 'Missing X-Requested-With header.' } });
 }
 
-const skip = () => env.isTest;
+const skip = () => !env.RATE_LIMITS;
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

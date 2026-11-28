@@ -396,8 +396,8 @@ export const paths = {
 /** Replaces the base description of GET /health with the extended payload. */
 export const healthOperation = {
   tags: ['System'],
-  summary: 'Check service health',
-  description: 'Returns 503 when the database is not connected, so load balancers stop routing to this instance.',
+  summary: 'Liveness probe',
+  description: 'Always 200 while the process can answer. Reports the database and integration state; use GET /ready to decide whether to route traffic.',
   operationId: 'getHealth',
   security: [],
   responses: {
@@ -415,6 +415,21 @@ export const healthOperation = {
         },
       }),
     },
-    503: { description: 'The database is unreachable.', content: json({ type: 'object', properties: { ok: { type: 'boolean', const: false } }, additionalProperties: true }) },
+  },
+};
+
+/** GET /ready: readiness for load balancers and orchestrators. */
+export const readyOperation = {
+  tags: ['System'],
+  summary: 'Readiness probe',
+  description: '200 when the instance can serve traffic (database connected), otherwise 503.',
+  operationId: 'getReady',
+  security: [],
+  responses: {
+    200: { description: 'Ready.', content: json({ type: 'object', properties: { ready: { type: 'boolean', const: true }, database: { type: 'string' } } }) },
+    503: {
+      description: 'Not ready: the database is not connected.',
+      content: json({ type: 'object', properties: { ready: { type: 'boolean', const: false }, database: { type: 'string' } } }),
+    },
   },
 };

@@ -58,6 +58,8 @@ export const env = {
   REQUIRE_EMAIL_VERIFICATION: flag('REQUIRE_EMAIL_VERIFICATION', hasSmtp || !isProd),
   // Dev-only convenience: return verification/reset links in API responses. Never enabled in production.
   EXPOSE_DEV_LINKS: !isProd,
+  // Per-IP rate limits. Off in tests; benchmarks turn them off too (one load generator = one IP).
+  RATE_LIMITS: flag('RATE_LIMITS', !isTest),
 
   // --- Third-party APIs (all keyless and optional; see src/integrations) ---
   // Master switch for outbound calls. Off in tests so the suite never depends on the internet.
@@ -83,4 +85,13 @@ export const env = {
   VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || '',
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || '',
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || 'mailto:support@localfix.test',
+
+  // --- Observability ---
+  // pino level: fatal, error, warn, info, debug, trace or silent. Defaults to info in production, debug in development.
+  LOG_LEVEL: process.env.LOG_LEVEL || '',
+  // When set, GET /metrics requires "Authorization: Bearer <token>". Always set it in production.
+  METRICS_TOKEN: process.env.METRICS_TOKEN || '',
+  // Sentry error tracking (optional). Off unless a DSN is configured; never on in tests.
+  SENTRY_DSN: isTest ? '' : process.env.SENTRY_DSN || '',
+  SENTRY_TRACES_SAMPLE_RATE: Number(process.env.SENTRY_TRACES_SAMPLE_RATE) || 0,
 };
