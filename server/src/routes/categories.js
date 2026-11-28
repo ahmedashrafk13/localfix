@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { Category, ServiceRequest, User } from '../models/index.js';
+import { cacheResponse } from '../utils/responseCache.js';
 import { serializeCategory } from '../utils/serialize.js';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
+router.get('/', cacheResponse(30_000), async (req, res) => {
   const categories = await Category.find({ active: true }).sort({ order: 1, name: 1 }).lean();
   const [openCounts, providerCounts] = await Promise.all([
     ServiceRequest.aggregate([{ $match: { status: 'open', removed: false } }, { $group: { _id: '$category', n: { $sum: 1 } } }]),

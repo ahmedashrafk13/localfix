@@ -13,6 +13,7 @@ import { notifyAdmins, track } from '../services/notify.js';
 import { gatewayName } from '../services/payments.js';
 import { getSettings } from '../services/settings.js';
 import { notFound } from '../utils/http.js';
+import { cacheResponse } from '../utils/responseCache.js';
 import { providerCard, serializeCategory, serializeReview } from '../utils/serialize.js';
 
 const router = Router();
@@ -33,7 +34,7 @@ router.get('/meta', async (req, res) => {
 });
 
 /** Live platform numbers shown on the home page. Every figure is computed from the database. */
-router.get('/stats/public', async (req, res) => {
+router.get('/stats/public', cacheResponse(30_000), async (req, res) => {
   const [verifiedProviders, jobsCompleted, ratingAgg, offersAgg, firstOfferAgg, featured, testimonials, totalRequests] = await Promise.all([
     User.countDocuments({ role: 'provider', status: 'active', 'provider.verification.status': 'verified' }),
     ServiceRequest.countDocuments({ status: 'completed' }),
@@ -151,19 +152,29 @@ router.post(
 
 const DB_STATES = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnected' };
 
-/** Liveness and readiness in one: 503 when the database is not connected, so a load balancer stops routing here. */
+/**
+ * Liveness probe: 200 whenever the process can answer, so an orchestrator only restarts a hung
+ * process. A database outage is reported in the body but is not a reason to restart (see /ready).
+ */
 router.get('/health', (req, res) => {
   const database = DB_STATES[mongoose.connection.readyState] || 'disconnected';
-  const ok = database === 'connected';
   res.set('Cache-Control', 'no-store');
-  res.status(ok ? 200 : 503).json({
-    ok,
+  res.status(200).json({
+    ok: true,
     version: API_VERSION,
     uptime: Math.round(process.uptime()),
     time: new Date(),
     database,
     integrations: Object.fromEntries(upstreamSnapshots().map((u) => [u.name, u.enabled ? u.breaker : 'disabled'])),
   });
+});
+
+/** Readiness probe: 503 until the database is connected, so a load balancer only routes traffic to instances that can serve it. */
+router.get('/ready', (req, res) => {
+  const database = DB_STATES[mongoose.connection.readyState] || 'disconnected';
+  const ready = database === 'connected';
+  res.set('Cache-Control', 'no-store');
+  res.status(ready ? 200 : 503).json({ ready, database });
 });
 
 export default router;

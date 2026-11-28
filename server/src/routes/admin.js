@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { invalidateResponseCache } from '../utils/responseCache.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../config/env.js';
@@ -556,6 +557,7 @@ router.post('/categories', imageUpload.single('image'), parseMultipartJson, vali
   if (await Category.exists({ $or: [{ slug }, { name: req.body.name }] })) throw conflict('A category with this name already exists.');
   const image = req.file ? await saveImage(req.file, 'categories', { maxWidth: 1200, maxHeight: 800 }) : '';
   const cat = await Category.create({ ...req.body, slug, image });
+  invalidateResponseCache();
   res.status(201).json({ category: serializeCategory(cat) });
 });
 
@@ -571,6 +573,7 @@ router.patch('/categories/:id', imageUpload.single('image'), parseMultipartJson,
   Object.assign(cat, req.body);
   if (req.file) cat.image = await saveImage(req.file, 'categories', { maxWidth: 1200, maxHeight: 800 });
   await cat.save();
+  invalidateResponseCache();
   res.json({ category: serializeCategory(cat) });
 });
 
@@ -579,6 +582,7 @@ router.delete('/categories/:id', async (req, res) => {
   const used = await ServiceRequest.exists({ category: req.params.id });
   if (used) throw conflict('This category has requests. Deactivate it instead of deleting it.');
   await Category.deleteOne({ _id: req.params.id });
+  invalidateResponseCache();
   await User.updateMany({ 'provider.categories': req.params.id }, { $pull: { 'provider.categories': req.params.id } });
   res.json({ ok: true });
 });
