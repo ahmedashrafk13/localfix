@@ -103,13 +103,20 @@ export default function Providers() {
             Search providers
           </label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="pro-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, skill or area…" className="rounded-md pl-10" />
+          <Input
+            id="pro-search"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Name, skill or area…"
+            className="rounded-md pl-10"
+          />
         </div>
         <div>
           <label htmlFor="pro-city" className="sr-only">
             City
           </label>
-          <Select id="pro-city" value={params.get('city') || ''} onChange={(e) => update({ city: e.target.value })} >
+          <Select id="pro-city" value={params.get('city') || ''} onChange={(e) => update({ city: e.target.value })}>
             <option value="">All cities</option>
             {cities.map((c) => (
               <option key={c.name} value={c.name}>
@@ -122,7 +129,7 @@ export default function Providers() {
           <label htmlFor="pro-rating" className="sr-only">
             Minimum rating
           </label>
-          <Select id="pro-rating" value={params.get('minRating') || ''} onChange={(e) => update({ minRating: e.target.value })} >
+          <Select id="pro-rating" value={params.get('minRating') || ''} onChange={(e) => update({ minRating: e.target.value })}>
             <option value="">Any rating</option>
             <option value="4">4 stars and up</option>
             <option value="4.5">4.5 stars and up</option>
@@ -132,14 +139,19 @@ export default function Providers() {
           <label htmlFor="pro-sort" className="sr-only">
             Sort by
           </label>
-          <Select id="pro-sort" value={params.get('sort') || 'rating'} onChange={(e) => update({ sort: e.target.value === 'rating' ? '' : e.target.value })} >
+          <Select id="pro-sort" value={params.get('sort') || 'rating'} onChange={(e) => update({ sort: e.target.value === 'rating' ? '' : e.target.value })}>
             <option value="rating">Highest rated</option>
             <option value="jobs">Most jobs done</option>
             <option value="experience">Most experienced</option>
             <option value="newest">Newest</option>
           </Select>
         </div>
-        <Checkbox label="Available now" checked={params.get('availableNow') === 'true'} onChange={(e) => update({ availableNow: e.target.checked ? 'true' : '' })} className="px-2" />
+        <Checkbox
+          label="Available now"
+          checked={params.get('availableNow') === 'true'}
+          onChange={(e) => update({ availableNow: e.target.checked ? 'true' : '' })}
+          className="px-2"
+        />
       </div>
 
       <p className="mb-4 text-sm text-muted" aria-live="polite">

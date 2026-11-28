@@ -19,7 +19,12 @@ export function LanguageSwitch({ variant = 'icon', className = '' }) {
 
   if (variant === 'text') {
     return (
-      <button type="button" onClick={change} lang={other.code} className={`inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink ${className}`}>
+      <button
+        type="button"
+        onClick={change}
+        lang={other.code}
+        className={`inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink ${className}`}
+      >
         <TranslateIcon size={16} aria-hidden="true" />
         {other.label}
       </button>

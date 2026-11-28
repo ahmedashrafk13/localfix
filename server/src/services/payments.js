@@ -43,7 +43,12 @@ export async function chargeGateway(details) {
 
 /** Validates a promo code for a customer and an amount. Returns the promo and the discount in rupees. */
 export async function quotePromo(code, amount, customerId) {
-  const promo = await Promo.findOne({ code: String(code || '').trim().toUpperCase(), active: true });
+  const promo = await Promo.findOne({
+    code: String(code || '')
+      .trim()
+      .toUpperCase(),
+    active: true,
+  });
   if (!promo) throw badRequest('That promo code is not valid.', { promoCode: 'Not a valid code.' });
   if (promo.expiresAt && promo.expiresAt < new Date()) throw badRequest('That promo code has expired.', { promoCode: 'Expired.' });
   if (promo.usageLimit && promo.used >= promo.usageLimit) throw badRequest('That promo code has been fully used.', { promoCode: 'No longer available.' });
@@ -231,7 +236,11 @@ export async function refundOnCancel(request, note = 'Job cancelled') {
   const payment = await Payment.findOne({ request: request._id });
   if (!payment) return null;
   if (payment.status === 'held') {
-    await move(payment.customer, payment.amount - payment.discount, 'escrow_refund', { request: request._id, payment: payment._id, note: `${note}: "${request.title}"` });
+    await move(payment.customer, payment.amount - payment.discount, 'escrow_refund', {
+      request: request._id,
+      payment: payment._id,
+      note: `${note}: "${request.title}"`,
+    });
     payment.status = 'refunded';
     payment.refundAmount = payment.amount - payment.discount;
     payment.refundedAt = new Date();
@@ -290,7 +299,8 @@ export async function resolveDisputeMoney(payment, request, resolution, partialA
       await payment.save();
       return 0;
     }
-    if (refund) await move(payment.customer, refund, 'dispute_refund', { request: request._id, payment: payment._id, note: `Dispute refund: "${request.title}"` });
+    if (refund)
+      await move(payment.customer, refund, 'dispute_refund', { request: request._id, payment: payment._id, note: `Dispute refund: "${request.title}"` });
     const toProvider = payment.amount - Math.round((refund * payment.amount) / (paid || 1));
     if (toProvider > 0) payment.fee = await releaseToProvider(payment, request, toProvider);
     else payment.fee = 0;
@@ -299,7 +309,12 @@ export async function resolveDisputeMoney(payment, request, resolution, partialA
     payment[refund >= paid ? 'refundedAt' : 'releasedAt'] = new Date();
   } else if (payment.method === 'wallet' && payment.status === 'released' && refund) {
     await move(payment.customer, refund, 'dispute_refund', { request: request._id, payment: payment._id, note: `Dispute refund: "${request.title}"` });
-    await move(payment.provider, -refund, 'dispute_clawback', { request: request._id, payment: payment._id, note: `Dispute decision: "${request.title}"`, allowNegative: true });
+    await move(payment.provider, -refund, 'dispute_clawback', {
+      request: request._id,
+      payment: payment._id,
+      note: `Dispute decision: "${request.title}"`,
+      allowNegative: true,
+    });
     payment.status = refund >= paid ? 'refunded' : 'partially_refunded';
     payment.refundAmount = refund;
     payment.refundedAt = new Date();
@@ -315,7 +330,11 @@ export async function resolveDisputeMoney(payment, request, resolution, partialA
 /* ---------- Referrals ---------- */
 
 export function makeReferralCode(name = '') {
-  const stem = String(name).replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase().padEnd(4, 'X');
+  const stem = String(name)
+    .replace(/[^a-z]/gi, '')
+    .slice(0, 4)
+    .toUpperCase()
+    .padEnd(4, 'X');
   return `${stem}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 }
 
@@ -329,7 +348,12 @@ export async function rewardReferral(customerId) {
   const { referralBonus } = await getSettings();
   if (!referralBonus) return;
   await move(user._id, referralBonus, 'referral_bonus', { note: 'Welcome bonus for your first completed job' });
-  await notify(user._id, { type: 'referral', title: `${formatPKR(referralBonus)} bonus added`, body: 'Thanks for completing your first job on LocalFix.', link: '/wallet' });
+  await notify(user._id, {
+    type: 'referral',
+    title: `${formatPKR(referralBonus)} bonus added`,
+    body: 'Thanks for completing your first job on LocalFix.',
+    link: '/wallet',
+  });
   const inviter = await User.findOne({ _id: user.referredBy, status: 'active' }).select('_id');
   if (!inviter) return;
   await move(inviter._id, referralBonus, 'referral_bonus', { note: `${user.name} completed a first job` });

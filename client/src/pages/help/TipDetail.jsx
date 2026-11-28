@@ -52,7 +52,12 @@ export default function TipDetail() {
     return (
       <div className="container-page py-12">
         {error.status === 404 ? (
-          <EmptyState icon={ArticleIcon} title="Article not found" description="It may have been moved or unpublished." action={<ButtonLink to="/tips">All maintenance tips</ButtonLink>} />
+          <EmptyState
+            icon={ArticleIcon}
+            title="Article not found"
+            description="It may have been moved or unpublished."
+            action={<ButtonLink to="/tips">All maintenance tips</ButtonLink>}
+          />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

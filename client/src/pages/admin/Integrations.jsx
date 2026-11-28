@@ -49,7 +49,11 @@ export default function Integrations() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Calls to outside APIs" value={totalCalls} hint="Since the server started" />
-        <Stat label="Answered from cache" value={totalHits} hint={totalCalls + totalHits ? `${Math.round((totalHits / (totalCalls + totalHits)) * 100)}% of lookups made no outside call` : 'No lookups yet'} />
+        <Stat
+          label="Answered from cache"
+          value={totalHits}
+          hint={totalCalls + totalHits ? `${Math.round((totalHits / (totalCalls + totalHits)) * 100)}% of lookups made no outside call` : 'No lookups yet'}
+        />
         <Stat label="Failed calls" value={failures} hint={failures ? 'Users saw a fallback, not an error' : 'Nothing has failed'} />
         <Stat label="Push devices" value={data.push.devices} hint={`${data.push.users} user${data.push.users === 1 ? '' : 's'} subscribed`} />
       </div>
@@ -62,19 +66,36 @@ export default function Integrations() {
 
       <Card className="mt-6" padded={false}>
         <div className="p-5 pb-0 sm:p-6 sm:pb-0">
-          <CardHeader title="Outside services" description="Each one has a timeout, one retry, a cache and a circuit breaker that pauses calls after repeated failures." />
+          <CardHeader
+            title="Outside services"
+            description="Each one has a timeout, one retry, a cache and a circuit breaker that pauses calls after repeated failures."
+          />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="border-y border-line bg-surface-2 text-xs uppercase tracking-wide text-muted">
               <tr>
-                <th scope="col" className="px-5 py-3 font-semibold sm:px-6">Service</th>
-                <th scope="col" className="px-3 py-3 font-semibold">Status</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold">Calls</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold">From cache</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold">Typical speed</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold">Slowest 5%</th>
-                <th scope="col" className="px-5 py-3 text-right font-semibold sm:px-6">Failed</th>
+                <th scope="col" className="px-5 py-3 font-semibold sm:px-6">
+                  Service
+                </th>
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Status
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">
+                  Calls
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">
+                  From cache
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">
+                  Typical speed
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">
+                  Slowest 5%
+                </th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold sm:px-6">
+                  Failed
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -114,7 +135,9 @@ export default function Integrations() {
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader title="Request assistant" />
-          <Badge tone={data.assistant.engine === 'claude' ? 'success' : 'info'}>{data.assistant.engine === 'claude' ? `Claude API (${data.assistant.model})` : 'Built-in rule engine'}</Badge>
+          <Badge tone={data.assistant.engine === 'claude' ? 'success' : 'info'}>
+            {data.assistant.engine === 'claude' ? `Claude API (${data.assistant.model})` : 'Built-in rule engine'}
+          </Badge>
           <p className="mt-3 text-sm text-ink-2">{data.assistant.note}</p>
         </Card>
         <Card>
@@ -127,7 +150,11 @@ export default function Integrations() {
         <Card>
           <CardHeader title="Email" />
           <Badge tone={data.email.transport === 'smtp' ? 'success' : 'warning'}>{data.email.transport === 'smtp' ? 'SMTP' : 'Not configured'}</Badge>
-          <p className="mt-3 text-sm text-ink-2">{data.email.transport === 'smtp' ? 'Verification and reset emails are delivered by SMTP.' : 'Emails are written to the server log. Set SMTP_HOST to deliver them.'}</p>
+          <p className="mt-3 text-sm text-ink-2">
+            {data.email.transport === 'smtp'
+              ? 'Verification and reset emails are delivered by SMTP.'
+              : 'Emails are written to the server log. Set SMTP_HOST to deliver them.'}
+          </p>
         </Card>
       </div>
 

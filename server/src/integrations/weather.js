@@ -93,9 +93,7 @@ export async function getForecast(lat, lng) {
   }));
   const c = data?.current;
   return {
-    current: c
-      ? { tempC: c.temperature_2m, ...describeWeatherCode(c.weather_code), windKph: c.wind_speed_10m, rainMm: c.precipitation, at: c.time }
-      : null,
+    current: c ? { tempC: c.temperature_2m, ...describeWeatherCode(c.weather_code), windKph: c.wind_speed_10m, rainMm: c.precipitation, at: c.time } : null,
     days,
     timezone: data?.timezone || 'UTC',
     cached,

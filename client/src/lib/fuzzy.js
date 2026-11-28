@@ -14,7 +14,12 @@ function distance(a, b) {
   return d[a.length][b.length];
 }
 
-const normalise = (s) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const normalise = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // Extra words people type for each category slug.
 const SYNONYMS = {

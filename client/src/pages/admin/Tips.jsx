@@ -43,7 +43,13 @@ export default function Tips() {
     if (Object.keys(v).length) return;
     setBusy(true);
     try {
-      const payload = { title: form.title.trim(), excerpt: form.excerpt.trim(), body: form.body.trim(), categoryId: form.categoryId || null, published: form.published };
+      const payload = {
+        title: form.title.trim(),
+        excerpt: form.excerpt.trim(),
+        body: form.body.trim(),
+        categoryId: form.categoryId || null,
+        published: form.published,
+      };
       if (editing === 'new') await api.upload('/admin/tips', { data: payload, files: { cover: files[0] } });
       else await api.upload(`/admin/tips/${editing.id}`, { data: payload, files: { cover: files[0] }, method: 'PATCH' });
       toast.success(editing === 'new' ? 'Article created.' : 'Article saved.');
@@ -73,7 +79,15 @@ export default function Tips() {
 
   return (
     <div>
-      <PageHeader title="Maintenance tips" description="Seasonal advice that keeps the site fresh and brings customers back." actions={<Button icon={PlusIcon} onClick={() => open(null)}>New article</Button>} />
+      <PageHeader
+        title="Maintenance tips"
+        description="Seasonal advice that keeps the site fresh and brings customers back."
+        actions={
+          <Button icon={PlusIcon} onClick={() => open(null)}>
+            New article
+          </Button>
+        }
+      />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : loading && !data ? (
@@ -93,16 +107,26 @@ export default function Tips() {
                   {t.category && <span className="text-xs font-semibold text-accent-text">{t.category.name}</span>}
                 </div>
                 <p className="mt-1 font-bold text-ink">{t.title}</p>
-                <p className="text-xs text-muted">Published {formatDate(t.publishedAt)}, updated {formatDate(t.updatedAt)}</p>
+                <p className="text-xs text-muted">
+                  Published {formatDate(t.publishedAt)}, updated {formatDate(t.updatedAt)}
+                </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 {t.published && (
-                  <Link to={`/tips/${t.slug}`} target="_blank" className="inline-flex min-h-9 items-center gap-1 rounded-md px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                  <Link
+                    to={`/tips/${t.slug}`}
+                    target="_blank"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-md px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
                     View <ArrowSquareOutIcon size={14} aria-hidden="true" />
                   </Link>
                 )}
-                <Button size="sm" variant="secondary" icon={PencilSimpleIcon} onClick={() => open(t)}>Edit</Button>
-                <Button size="sm" variant="danger-ghost" icon={TrashIcon} onClick={() => setDeleting(t)} aria-label={`Delete ${t.title}`}>Delete</Button>
+                <Button size="sm" variant="secondary" icon={PencilSimpleIcon} onClick={() => open(t)}>
+                  Edit
+                </Button>
+                <Button size="sm" variant="danger-ghost" icon={TrashIcon} onClick={() => setDeleting(t)} aria-label={`Delete ${t.title}`}>
+                  Delete
+                </Button>
               </div>
             </li>
           ))}
@@ -116,8 +140,12 @@ export default function Tips() {
         size="lg"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button loading={busy} onClick={save}>{editing === 'new' ? 'Create' : 'Save'}</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button loading={busy} onClick={save}>
+              {editing === 'new' ? 'Create' : 'Save'}
+            </Button>
           </>
         }
       >
@@ -134,12 +162,19 @@ export default function Tips() {
                 <Select {...p} value={form.categoryId} onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}>
                   <option value="">None</option>
                   {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </Select>
               )}
             </Field>
-            <Toggle label="Published" description="Visible on the Tips page" checked={form.published} onChange={(v) => setForm((f) => ({ ...f, published: v }))} />
+            <Toggle
+              label="Published"
+              description="Visible on the Tips page"
+              checked={form.published}
+              onChange={(v) => setForm((f) => ({ ...f, published: v }))}
+            />
           </div>
           <Field
             label="Article"
@@ -147,15 +182,35 @@ export default function Tips() {
             error={errors.body}
             help="Leave a blank line between paragraphs. Start a line with ## for a subheading, and with - for a bullet point."
           >
-            {(p) => <Textarea {...p} rows={12} maxLength={20000} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="font-mono text-sm" />}
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={12}
+                maxLength={20000}
+                value={form.body}
+                onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+                className="font-mono text-sm"
+              />
+            )}
           </Field>
           <div>
-            <p className="mb-2 text-sm font-semibold text-ink">Cover image <span className="font-normal text-muted">(optional{editing !== 'new' ? ', replaces the current one' : ''})</span></p>
+            <p className="mb-2 text-sm font-semibold text-ink">
+              Cover image <span className="font-normal text-muted">(optional{editing !== 'new' ? ', replaces the current one' : ''})</span>
+            </p>
             <ImagePicker files={files} onChange={setFiles} max={1} label="Add cover" help="Landscape photo, around 1400 by 800 pixels." />
           </div>
         </div>
       </Modal>
-      <ConfirmDialog open={Boolean(deleting)} onClose={() => setDeleting(null)} onConfirm={remove} busy={busy} tone="danger" title="Delete this article?" description={deleting?.title} confirmLabel="Delete" />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={remove}
+        busy={busy}
+        tone="danger"
+        title="Delete this article?"
+        description={deleting?.title}
+        confirmLabel="Delete"
+      />
     </div>
   );
 }

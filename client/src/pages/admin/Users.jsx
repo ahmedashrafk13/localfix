@@ -54,7 +54,15 @@ export default function Users() {
 
   const actions = (u) =>
     u.role === 'admin' ? null : u.status === 'active' ? (
-      <Button size="sm" variant="danger-ghost" icon={ProhibitIcon} onClick={() => { setSuspending(u); setReasonError(''); }}>
+      <Button
+        size="sm"
+        variant="danger-ghost"
+        icon={ProhibitIcon}
+        onClick={() => {
+          setSuspending(u);
+          setReasonError('');
+        }}
+      >
         Suspend
       </Button>
     ) : (
@@ -68,13 +76,34 @@ export default function Users() {
       <PageHeader title="Users" description="Search accounts, check verification and suspend anyone breaking the rules." />
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div className="relative">
-          <label htmlFor="user-q" className="sr-only">Search users</label>
+          <label htmlFor="user-q" className="sr-only">
+            Search users
+          </label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="user-q" type="search" placeholder="Name, email or phone…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="rounded-md pl-10" />
+          <Input
+            id="user-q"
+            type="search"
+            placeholder="Name, email or phone…"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-md pl-10"
+          />
         </div>
         <div>
-          <label htmlFor="user-role" className="sr-only">Role</label>
-          <Select id="user-role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} >
+          <label htmlFor="user-role" className="sr-only">
+            Role
+          </label>
+          <Select
+            id="user-role"
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">All roles</option>
             <option value="customer">Customers</option>
             <option value="provider">Providers</option>
@@ -82,8 +111,17 @@ export default function Users() {
           </Select>
         </div>
         <div>
-          <label htmlFor="user-status" className="sr-only">Status</label>
-          <Select id="user-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} >
+          <label htmlFor="user-status" className="sr-only">
+            Status
+          </label>
+          <Select
+            id="user-status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Any status</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
@@ -99,18 +137,30 @@ export default function Users() {
         <EmptyState icon={UsersIcon} title="No users found" description="Try a different search or filter." />
       ) : (
         <>
-          <p className="mb-3 text-sm text-muted" aria-live="polite">{data.total} account{data.total === 1 ? '' : 's'}</p>
+          <p className="mb-3 text-sm text-muted" aria-live="polite">
+            {data.total} account{data.total === 1 ? '' : 's'}
+          </p>
           {/* Table on wide screens */}
           <div className="hidden overflow-hidden rounded-card border border-line bg-surface lg:block">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">User accounts</caption>
               <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">User</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Role</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Joined</th>
-                  <th scope="col" className="px-4 py-3 font-semibold"><span className="sr-only">Actions</span></th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    User
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Role
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Status
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Joined
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className={`divide-y divide-line ${loading ? 'opacity-60' : ''}`}>
@@ -121,19 +171,37 @@ export default function Users() {
                         <Avatar src={u.avatar} name={u.name} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate font-semibold text-ink">
-                            {u.role === 'provider' ? <Link to={`/providers/${u.id}`} className="hover:underline">{u.name}</Link> : u.name}
+                            {u.role === 'provider' ? (
+                              <Link to={`/providers/${u.id}`} className="hover:underline">
+                                {u.name}
+                              </Link>
+                            ) : (
+                              u.name
+                            )}
                           </p>
-                          <p className="truncate text-xs text-muted">{u.email}, {u.phone}</p>
+                          <p className="truncate text-xs text-muted">
+                            {u.email}, {u.phone}
+                          </p>
                         </div>
                       </div>
                     </th>
                     <td className="px-4 py-3">
                       <span className="capitalize text-ink-2">{u.role}</span>
-                      {u.verification && <Badge tone={VERIFY_TONE[u.verification]} className="ml-2 capitalize">{u.verification}</Badge>}
+                      {u.verification && (
+                        <Badge tone={VERIFY_TONE[u.verification]} className="ml-2 capitalize">
+                          {u.verification}
+                        </Badge>
+                      )}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone={u.status === 'active' ? 'success' : 'danger'} className="capitalize">{u.status}</Badge>
-                      {u.suspendedReason && <p className="mt-1 max-w-48 truncate text-xs text-muted" title={u.suspendedReason}>{u.suspendedReason}</p>}
+                      <Badge tone={u.status === 'active' ? 'success' : 'danger'} className="capitalize">
+                        {u.status}
+                      </Badge>
+                      {u.suspendedReason && (
+                        <p className="mt-1 max-w-48 truncate text-xs text-muted" title={u.suspendedReason}>
+                          {u.suspendedReason}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-ink-2">
                       {formatDate(u.createdAt)}
@@ -156,8 +224,14 @@ export default function Users() {
                     <p className="truncate text-xs text-muted">{u.email}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Badge className="capitalize">{u.role}</Badge>
-                      {u.verification && <Badge tone={VERIFY_TONE[u.verification]} className="capitalize">{u.verification}</Badge>}
-                      <Badge tone={u.status === 'active' ? 'success' : 'danger'} className="capitalize">{u.status}</Badge>
+                      {u.verification && (
+                        <Badge tone={VERIFY_TONE[u.verification]} className="capitalize">
+                          {u.verification}
+                        </Badge>
+                      )}
+                      <Badge tone={u.status === 'active' ? 'success' : 'danger'} className="capitalize">
+                        {u.status}
+                      </Badge>
                     </div>
                     <p className="mt-2 text-xs text-muted">Joined {formatDate(u.createdAt)}</p>
                   </div>
@@ -177,8 +251,12 @@ export default function Users() {
         description="They are signed out immediately and cannot log in. Pending offers are withdrawn."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setSuspending(null)}>Cancel</Button>
-            <Button variant="danger" loading={busy} onClick={() => changeStatus(suspending, 'suspended')}>Suspend account</Button>
+            <Button variant="ghost" onClick={() => setSuspending(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={busy} onClick={() => changeStatus(suspending, 'suspended')}>
+              Suspend account
+            </Button>
           </>
         }
       >

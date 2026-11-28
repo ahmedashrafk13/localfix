@@ -30,7 +30,8 @@ function useDictation(onText) {
       if (text.trim()) cb.current(text.trim());
     };
     rec.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setError('Microphone access is blocked. Allow it in your browser, or type instead.');
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed')
+        setError('Microphone access is blocked. Allow it in your browser, or type instead.');
       else if (event.error !== 'aborted' && event.error !== 'no-speech') setError('Could not hear you. Try again, or type instead.');
     };
     rec.onend = () => setListening(false);
@@ -103,7 +104,13 @@ export function AssistantPanel({ initialText = '', onApply }) {
           Suggest details
         </Button>
         {dictation.supported && (
-          <Button variant="secondary" size="sm" icon={dictation.listening ? StopIcon : MicrophoneIcon} onClick={dictation.listening ? dictation.stop : dictation.start} aria-pressed={dictation.listening}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={dictation.listening ? StopIcon : MicrophoneIcon}
+            onClick={dictation.listening ? dictation.stop : dictation.start}
+            aria-pressed={dictation.listening}
+          >
             {dictation.listening ? 'Stop listening' : 'Speak instead'}
           </Button>
         )}
@@ -161,7 +168,11 @@ export function AssistantPanel({ initialText = '', onApply }) {
             <Button size="sm" icon={CheckIcon} onClick={() => onApply({ ...s, text: text.trim() })}>
               Use these
             </Button>
-            <span className="text-xs text-muted">{result.engine === 'claude' ? 'Suggested by Claude (AI). Check it before posting.' : 'Suggested by the LocalFix assistant. Check it before posting.'}</span>
+            <span className="text-xs text-muted">
+              {result.engine === 'claude'
+                ? 'Suggested by Claude (AI). Check it before posting.'
+                : 'Suggested by the LocalFix assistant. Check it before posting.'}
+            </span>
           </div>
         </div>
       )}

@@ -48,9 +48,7 @@ function serializeConversation(c, user) {
           lastSeenAt: other.lastSeenAt || null,
         }
       : { id: null, name: 'Deleted user', avatar: '', role: 'deleted', online: false },
-    request: r?._id
-      ? { id: r._id.toString(), title: r.title, status: r.status, category: serializeCategory(r.category), area: r.location?.area }
-      : null,
+    request: r?._id ? { id: r._id.toString(), title: r.title, status: r.status, category: serializeCategory(r.category), area: r.location?.area } : null,
     lastMessage: c.lastMessage?.at ? { text: c.lastMessage.text, sender: c.lastMessage.sender?.toString() || null, at: c.lastMessage.at } : null,
     unread: me === 'customer' ? c.unreadCustomer : c.unreadProvider,
     updatedAt: c.updatedAt,
@@ -138,7 +136,10 @@ router.get('/:id/messages', async (req, res) => {
   const filter = { conversation: conv._id };
   const before = req.query.before ? new Date(String(req.query.before)) : null;
   if (before && !Number.isNaN(before.getTime())) filter.createdAt = { $lt: before };
-  const docs = await Message.find(filter).sort({ createdAt: -1 }).limit(limit + 1).lean();
+  const docs = await Message.find(filter)
+    .sort({ createdAt: -1 })
+    .limit(limit + 1)
+    .lean();
   const hasMore = docs.length > limit;
   res.json({ items: docs.slice(0, limit).reverse().map(serializeMessage), hasMore });
 });
@@ -159,7 +160,10 @@ router.post('/:id/messages', chatLimiter, imageUpload.array('images', 4), parseM
 
   const images = [];
   for (const file of files) images.push(await saveImage(file, 'chat', { maxWidth: 1400, maxHeight: 1400 }));
-  const { msg } = await postMessage({ _id: conv._id, customer: conv.customer._id, provider: conv.provider._id }, { sender: req.user._id, text: req.body.text, images });
+  const { msg } = await postMessage(
+    { _id: conv._id, customer: conv.customer._id, provider: conv.provider._id },
+    { sender: req.user._id, text: req.body.text, images }
+  );
 
   // One notification per burst of unread messages, not one per message.
   if (!wasUnread) {

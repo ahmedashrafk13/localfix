@@ -14,20 +14,45 @@ const SECTIONS = [
 ];
 
 const DATA = [
-  ['Name, email, phone number and password', 'When you register', 'To create your account, send notifications and let the person you hire contact you. Passwords are stored only as bcrypt hashes.'],
-  ['Request details: category, description, location and photos', 'When you post a request', 'To show your request to matching providers. Photos are re-encoded and their location metadata removed.'],
+  [
+    'Name, email, phone number and password',
+    'When you register',
+    'To create your account, send notifications and let the person you hire contact you. Passwords are stored only as bcrypt hashes.',
+  ],
+  [
+    'Request details: category, description, location and photos',
+    'When you post a request',
+    'To show your request to matching providers. Photos are re-encoded and their location metadata removed.',
+  ],
   ['Offers: price, arrival time and details', 'When a provider sends an offer', 'So customers can compare offers and decide.'],
-  ['Provider profile: services, areas, experience, certifications, availability and work photos', 'When a provider completes their profile', 'For the public profile, search and matching.'],
-  ['CNIC number and ID document photo', 'When a provider applies for verification', 'To verify identity. Only the last 4 digits are kept on the account, and the document is visible to admins only.'],
+  [
+    'Provider profile: services, areas, experience, certifications, availability and work photos',
+    'When a provider completes their profile',
+    'For the public profile, search and matching.',
+  ],
+  [
+    'CNIC number and ID document photo',
+    'When a provider applies for verification',
+    'To verify identity. Only the last 4 digits are kept on the account, and the document is visible to admins only.',
+  ],
   ['Chat messages', 'When you send a message', 'To let you negotiate, and as a record if there is a dispute or report.'],
   ['Ratings and reviews', 'After a completed job', 'For provider reputation and quality control.'],
-  ['Anonymous usage analytics: page views and searches', 'Automatically', 'To improve the platform. No IP address or user id is stored, only the type of visitor, and the data is deleted after 180 days.'],
+  [
+    'Anonymous usage analytics: page views and searches',
+    'Automatically',
+    'To improve the platform. No IP address or user id is stored, only the type of visitor, and the data is deleted after 180 days.',
+  ],
 ];
 
 export default function Privacy() {
   useDocumentTitle('Privacy policy');
   return (
-    <DocLayout title="Privacy policy" intro="What data LocalFix collects, why, who can see it and how you stay in control." updated="6 October 2026" sections={SECTIONS}>
+    <DocLayout
+      title="Privacy policy"
+      intro="What data LocalFix collects, why, who can see it and how you stay in control."
+      updated="6 October 2026"
+      sections={SECTIONS}
+    >
       <DocSection id="summary" title="In short">
         <ul>
           <li>We collect only what the marketplace needs to work.</li>
@@ -43,15 +68,23 @@ export default function Privacy() {
             <caption className="sr-only">Data collected by LocalFix</caption>
             <thead className="bg-surface-2 text-ink">
               <tr>
-                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">Data</th>
-                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">When</th>
-                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">Why</th>
+                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">
+                  Data
+                </th>
+                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">
+                  When
+                </th>
+                <th scope="col" className="border-b border-line px-4 py-3 font-semibold">
+                  Why
+                </th>
               </tr>
             </thead>
             <tbody className="text-ink-2">
               {DATA.map(([what, when, why]) => (
                 <tr key={what}>
-                  <th scope="row" className="border-b border-line px-4 py-3 align-top font-medium text-ink">{what}</th>
+                  <th scope="row" className="border-b border-line px-4 py-3 align-top font-medium text-ink">
+                    {what}
+                  </th>
                   <td className="border-b border-line px-4 py-3 align-top">{when}</td>
                   <td className="border-b border-line px-4 py-3 align-top">{why}</td>
                 </tr>
@@ -70,8 +103,14 @@ export default function Privacy() {
         </ul>
       </DocSection>
       <DocSection id="cookies" title="Cookies and local storage">
-        <p>We use one cookie: an httpOnly session cookie that keeps you signed in. It cannot be read by scripts on the page and expires after 12 hours of inactivity.</p>
-        <p>We also use your browser's local storage, which stays on your device, for three conveniences: your light or dark theme choice, the draft of a request you have not posted yet, and your recent searches.</p>
+        <p>
+          We use one cookie: an httpOnly session cookie that keeps you signed in. It cannot be read by scripts on the page and expires after 12 hours of
+          inactivity.
+        </p>
+        <p>
+          We also use your browser's local storage, which stays on your device, for three conveniences: your light or dark theme choice, the draft of a request
+          you have not posted yet, and your recent searches.
+        </p>
       </DocSection>
       <DocSection id="security" title="How we protect data">
         <ul>
@@ -84,8 +123,9 @@ export default function Privacy() {
       </DocSection>
       <DocSection id="retention" title="How long we keep data">
         <p>
-          We keep your account data while your account is open. Anonymous analytics are deleted automatically after 180 days. When you delete your account, your profile, photos and notifications are
-          deleted straight away. Completed-job records and reviews are kept without your name so other users' histories stay accurate.
+          We keep your account data while your account is open. Anonymous analytics are deleted automatically after 180 days. When you delete your account, your
+          profile, photos and notifications are deleted straight away. Completed-job records and reviews are kept without your name so other users' histories
+          stay accurate.
         </p>
       </DocSection>
       <DocSection id="rights" title="Your rights">
@@ -98,7 +138,11 @@ export default function Privacy() {
       </DocSection>
       <DocSection id="contact" title="Contact">
         <p>
-          Questions about privacy? Email support@localfix.test or use the <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">contact form</Link>.
+          Questions about privacy? Email support@localfix.test or use the{' '}
+          <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
+            contact form
+          </Link>
+          .
         </p>
       </DocSection>
     </DocLayout>

@@ -50,7 +50,9 @@ export function ReviewCard({ review: r, canReply, canReport, onUpdated }) {
           <Stars value={r.rating} size={14} className="mt-0.5" />
           {r.request?.title && <p className="mt-1 text-xs font-medium text-muted">Job: {r.request.title}</p>}
           {r.comment && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{r.comment}</p>}
-          {r.images?.length > 0 && <ImageGallery images={r.images} alt="Photo from the customer's review" className="mt-3 max-w-md grid-cols-3" thumbClass="aspect-square" />}
+          {r.images?.length > 0 && (
+            <ImageGallery images={r.images} alt="Photo from the customer's review" className="mt-3 max-w-md grid-cols-3" thumbClass="aspect-square" />
+          )}
           {r.reply && (
             <div className="mt-3 flex gap-2 rounded-2xl bg-surface-3 p-3 text-sm">
               <ArrowBendDownRightIcon size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
@@ -71,7 +73,16 @@ export function ReviewCard({ review: r, canReply, canReport, onUpdated }) {
           {replying && (
             <form onSubmit={submitReply} className="mt-3 space-y-3">
               <Field label="Your public reply" error={error}>
-                {(p) => <Textarea {...p} rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder="Thank the customer or add context." />}
+                {(p) => (
+                  <Textarea
+                    {...p}
+                    rows={3}
+                    maxLength={600}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Thank the customer or add context."
+                  />
+                )}
               </Field>
               <div className="flex gap-2">
                 <Button type="submit" size="sm" loading={busy} disabled={text.trim().length < 2}>

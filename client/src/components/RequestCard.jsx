@@ -36,7 +36,10 @@ export function RequestCard({ request: r, showStatus, showCustomer = true, to })
           )}
         </div>
         <h3 className="mt-1 line-clamp-2 font-sans text-[1rem] font-semibold leading-snug text-ink">
-          <Link to={href} className="after:absolute after:inset-0 after:rounded-card group-hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent-ring)]">
+          <Link
+            to={href}
+            className="after:absolute after:inset-0 after:rounded-card group-hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent-ring)]"
+          >
             {r.title}
           </Link>
         </h3>

@@ -65,7 +65,11 @@ export function NotificationBell() {
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <p className="font-bold text-ink">Notifications</p>
           {unreadNotifications > 0 && (
-            <button type="button" onClick={markAllNotificationsRead} className="rounded-md text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+            <button
+              type="button"
+              onClick={markAllNotificationsRead}
+              className="rounded-md text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+            >
               Mark all read
             </button>
           )}
@@ -97,7 +101,11 @@ export function NotificationBell() {
           ))}
         </ul>
         <div className="border-t border-line p-1.5">
-          <Link to="/notifications" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-ink-2 hover:bg-surface-3">
+          <Link
+            to="/notifications"
+            onClick={() => setOpen(false)}
+            className="block rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-ink-2 hover:bg-surface-3"
+          >
             See all notifications
           </Link>
         </div>
@@ -108,7 +116,14 @@ export function NotificationBell() {
 
 export function ThemeToggle({ className = '' }) {
   const { resolved, toggle } = useTheme();
-  return <IconButton icon={resolved === 'dark' ? SunIcon : MoonIcon} label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle} className={className} />;
+  return (
+    <IconButton
+      icon={resolved === 'dark' ? SunIcon : MoonIcon}
+      label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={toggle}
+      className={className}
+    />
+  );
 }
 
 export function UserMenu() {
@@ -159,7 +174,11 @@ export function UserMenu() {
         <ul className="border-t border-line pt-1.5">
           {items.map((item) => (
             <li key={item.to}>
-              <Link to={item.to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 hover:bg-surface-3 hover:text-ink">
+              <Link
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 hover:bg-surface-3 hover:text-ink"
+              >
                 <item.icon size={18} aria-hidden="true" />
                 {tr(item.label)}
               </Link>

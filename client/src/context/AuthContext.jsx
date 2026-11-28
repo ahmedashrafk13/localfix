@@ -58,7 +58,10 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, ready, setUser, refresh, login, verifyTwoFactor, register, logout }), [user, ready, refresh, login, verifyTwoFactor, register, logout]);
+  const value = useMemo(
+    () => ({ user, ready, setUser, refresh, login, verifyTwoFactor, register, logout }),
+    [user, ready, refresh, login, verifyTwoFactor, register, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

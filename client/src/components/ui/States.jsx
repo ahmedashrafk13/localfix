@@ -30,9 +30,7 @@ export function CardListSkeleton({ count = 4, className = '' }) {
 export function EmptyState({ icon: Icon, title, description, action, className = '' }) {
   return (
     <div className={`flex flex-col items-center rounded-card border border-dashed border-line-strong bg-surface px-6 py-12 text-center ${className}`}>
-      {Icon && (
-        <Icon size={30} className="mb-3 text-muted" aria-hidden="true" />
-      )}
+      {Icon && <Icon size={30} className="mb-3 text-muted" aria-hidden="true" />}
       <h3 className="font-sans text-[1rem] font-semibold text-ink">{tr(title)}</h3>
       {description && <p className="mt-1 max-w-md text-sm text-muted">{tr(description)}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -65,7 +63,10 @@ export function InlineAlert({ tone = 'info', title, children, action, icon: Icon
   };
   const iconTone = { info: 'text-info', warning: 'text-warning', danger: 'text-danger', success: 'text-success', accent: 'text-ink' };
   return (
-    <div className={`flex flex-col gap-3 rounded-card border border-line border-l-[3px] bg-surface px-4 py-3.5 sm:flex-row sm:items-center ${tones[tone]}`} role={tone === 'danger' ? 'alert' : undefined}>
+    <div
+      className={`flex flex-col gap-3 rounded-card border border-line border-l-[3px] bg-surface px-4 py-3.5 sm:flex-row sm:items-center ${tones[tone]}`}
+      role={tone === 'danger' ? 'alert' : undefined}
+    >
       {Icon && <Icon size={20} className={`shrink-0 ${iconTone[tone]}`} aria-hidden="true" />}
       <div className="min-w-0 flex-1 text-sm">
         {title && <p className="font-semibold text-ink">{tr(title)}</p>}

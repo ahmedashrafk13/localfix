@@ -47,7 +47,11 @@ export default function MyOffers() {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <PageHeader title="My offers" description="Every offer you have sent and where it stands." actions={<ButtonLink to="/provider/requests">Find more work</ButtonLink>} />
+      <PageHeader
+        title="My offers"
+        description="Every offer you have sent and where it stands."
+        actions={<ButtonLink to="/provider/requests">Find more work</ButtonLink>}
+      />
       <Tabs className="mb-6" label="Filter offers" value={status} onChange={(v) => setParams(v ? { status: v } : {}, { replace: true })} items={tabs} />
 
       {error ? (
@@ -55,7 +59,12 @@ export default function MyOffers() {
       ) : loading && !data ? (
         <CardListSkeleton count={4} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={TagIcon} title="No offers here" description="Browse open requests in your services and send your first offer." action={<ButtonLink to="/provider/requests">Find work</ButtonLink>} />
+        <EmptyState
+          icon={TagIcon}
+          title="No offers here"
+          description="Browse open requests in your services and send your first offer."
+          action={<ButtonLink to="/provider/requests">Find work</ButtonLink>}
+        />
       ) : (
         <>
           <ul className={`grid gap-3 ${loading ? 'opacity-60' : ''}`}>
@@ -107,13 +116,20 @@ export default function MyOffers() {
                         Withdraw
                       </Button>
                     )}
-                    {o.status === 'accepted' && r.status === 'assigned' && <span className="text-sm font-semibold text-success">You are hired. Contact details are on the job page.</span>}
+                    {o.status === 'accepted' && r.status === 'assigned' && (
+                      <span className="text-sm font-semibold text-success">You are hired. Contact details are on the job page.</span>
+                    )}
                   </div>
                 </li>
               );
             })}
           </ul>
-          <Pagination className="mt-8" page={data.page} pages={data.pages} onChange={(p) => setParams({ ...(status ? { status } : {}), page: String(p) }, { replace: true })} />
+          <Pagination
+            className="mt-8"
+            page={data.page}
+            pages={data.pages}
+            onChange={(p) => setParams({ ...(status ? { status } : {}), page: String(p) }, { replace: true })}
+          />
         </>
       )}
 

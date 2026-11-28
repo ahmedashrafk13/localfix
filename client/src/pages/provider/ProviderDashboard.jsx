@@ -125,7 +125,10 @@ export default function ProviderDashboard() {
                 onChange={setAvailable}
                 disabled={savingAvail}
               />
-              <Link to="/provider/availability" className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+              <Link
+                to="/provider/availability"
+                className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+              >
                 Edit weekly hours
               </Link>
             </Card>
@@ -135,7 +138,12 @@ export default function ProviderDashboard() {
               <>
                 <Stat label="Pending offers" value={data.counts.pending} icon={HourglassMediumIcon} hint={`${data.counts.accepted} accepted so far`} />
                 <Stat label="Win rate" value={data.winRate === null ? 'New' : `${data.winRate}%`} icon={TrophyIcon} hint="Accepted out of decided offers" />
-                <Stat label="Rating" value={data.rating.count ? data.rating.avg.toFixed(1) : 'New'} icon={StarIcon} hint={`${data.rating.count} reviews, ${data.jobsCompleted} jobs`} />
+                <Stat
+                  label="Rating"
+                  value={data.rating.count ? data.rating.avg.toFixed(1) : 'New'}
+                  icon={StarIcon}
+                  hint={`${data.rating.count} reviews, ${data.jobsCompleted} jobs`}
+                />
               </>
             )}
           </div>
@@ -172,7 +180,11 @@ export default function ProviderDashboard() {
               {loading && !data ? (
                 <CardListSkeleton count={2} />
               ) : data.activeJobs.length === 0 ? (
-                <EmptyState icon={BriefcaseIcon} title="No active jobs" description="When a customer accepts your offer, the job appears here with their address and phone number." />
+                <EmptyState
+                  icon={BriefcaseIcon}
+                  title="No active jobs"
+                  description="When a customer accepts your offer, the job appears here with their address and phone number."
+                />
               ) : (
                 <ul className="grid gap-3">
                   {data.activeJobs.map((r) => (
@@ -189,14 +201,21 @@ export default function ProviderDashboard() {
                 <h2 id="match-heading" className="text-xl font-bold text-ink">
                   New in your services
                 </h2>
-                <Link to="/provider/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                <Link
+                  to="/provider/requests"
+                  className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                >
                   See all <ArrowRightIcon size={16} aria-hidden="true" />
                 </Link>
               </div>
               {loading && !data ? (
                 <CardListSkeleton count={3} />
               ) : data.matching.length === 0 ? (
-                <EmptyState icon={MagnifyingGlassIcon} title="No open requests right now" description="You will get a notification the moment a matching request is posted." />
+                <EmptyState
+                  icon={MagnifyingGlassIcon}
+                  title="No open requests right now"
+                  description="You will get a notification the moment a matching request is posted."
+                />
               ) : (
                 <ul className="grid gap-3">
                   {data.matching.map((r) => (
@@ -214,7 +233,10 @@ export default function ProviderDashboard() {
               <CardHeader
                 title="Latest reviews"
                 action={
-                  <Link to={`/providers/${user.id}#reviews`} className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                  <Link
+                    to={`/providers/${user.id}#reviews`}
+                    className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
                     View on my profile
                   </Link>
                 }

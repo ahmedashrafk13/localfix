@@ -123,7 +123,10 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
         ) : null}
       </Button>
       {!compact && (
-        <Link to={`/providers/${o.provider.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <Link
+          to={`/providers/${o.provider.id}`}
+          className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           View profile
         </Link>
       )}
@@ -148,8 +151,24 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
             value={view}
             onChange={setView}
             items={[
-              { value: 'cards', label: (<span className="inline-flex items-center gap-1.5"><CardsIcon size={16} aria-hidden="true" />Cards</span>) },
-              { value: 'table', label: (<span className="inline-flex items-center gap-1.5"><TableIcon size={16} aria-hidden="true" />Table</span>) },
+              {
+                value: 'cards',
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CardsIcon size={16} aria-hidden="true" />
+                    Cards
+                  </span>
+                ),
+              },
+              {
+                value: 'table',
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <TableIcon size={16} aria-hidden="true" />
+                    Table
+                  </span>
+                ),
+              },
             ]}
           />
         )}
@@ -192,14 +211,30 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
               <caption className="sr-only">Offers compared side by side</caption>
               <thead className="border-b border-line bg-surface-2 text-xs uppercase tracking-wide text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Provider</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Price</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Arrival</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Rating</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Experience</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Warranty</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Materials</th>
-                  <th scope="col" className="px-4 py-3 font-semibold"><span className="sr-only">Actions</span></th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Provider
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Price
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Arrival
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Rating
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Experience
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Warranty
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Materials
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -240,7 +275,10 @@ export function OfferComparison({ request, onAccepted, reloadKey }) {
             {items.map((o) => {
               const previous = o.history.length > 1 ? o.history[0].price : null;
               return (
-                <li key={o.id} className={`rounded-card border bg-surface p-5 ${o.status === 'pending' ? 'border-line' : 'border-dashed border-line-strong opacity-70'}`}>
+                <li
+                  key={o.id}
+                  className={`rounded-card border bg-surface p-5 ${o.status === 'pending' ? 'border-line' : 'border-dashed border-line-strong opacity-70'}`}
+                >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 gap-3">
                       <Avatar src={o.provider.avatar} name={o.provider.name} size="md" online={o.provider.availableNow ? true : undefined} />

@@ -8,7 +8,16 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/dist/**', 'server/.data/**', 'server/uploads*/**', 'server/src/docs/static/**', 'coverage/**', '**/playwright-report/**', '**/test-results/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      'server/.data/**',
+      'server/uploads*/**',
+      'server/src/docs/static/**',
+      'coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+    ],
   },
   js.configs.recommended,
 

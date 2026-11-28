@@ -39,15 +39,33 @@ export default function Reviews() {
       <PageHeader title="Reviews" description="Hidden reviews disappear from profiles and no longer count towards ratings." />
       <div className="mb-5 flex flex-wrap items-center gap-4">
         <div>
-          <label htmlFor="rv-rating" className="sr-only">Rating</label>
-          <Select id="rv-rating" value={rating} onChange={(e) => { setRating(e.target.value); setPage(1); }} >
+          <label htmlFor="rv-rating" className="sr-only">
+            Rating
+          </label>
+          <Select
+            id="rv-rating"
+            value={rating}
+            onChange={(e) => {
+              setRating(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">All ratings</option>
             {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>{n} star{n > 1 ? 's' : ''}</option>
+              <option key={n} value={n}>
+                {n} star{n > 1 ? 's' : ''}
+              </option>
             ))}
           </Select>
         </div>
-        <Checkbox label="Hidden only" checked={hiddenOnly} onChange={(e) => { setHiddenOnly(e.target.checked); setPage(1); }} />
+        <Checkbox
+          label="Hidden only"
+          checked={hiddenOnly}
+          onChange={(e) => {
+            setHiddenOnly(e.target.checked);
+            setPage(1);
+          }}
+        />
       </div>
       {error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -64,15 +82,31 @@ export default function Reviews() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Stars value={r.rating} size={14} />
-                      {r.hidden && <Badge tone="neutral" icon={EyeSlashIcon}>Hidden</Badge>}
+                      {r.hidden && (
+                        <Badge tone="neutral" icon={EyeSlashIcon}>
+                          Hidden
+                        </Badge>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-muted">
                       {r.customer.name} reviewed{' '}
-                      {r.provider?.id ? <Link to={`/providers/${r.provider.id}`} className="font-semibold text-ink hover:underline">{r.provider.name}</Link> : 'a deleted provider'}
+                      {r.provider?.id ? (
+                        <Link to={`/providers/${r.provider.id}`} className="font-semibold text-ink hover:underline">
+                          {r.provider.name}
+                        </Link>
+                      ) : (
+                        'a deleted provider'
+                      )}
                       {r.request?.title ? ` for "${r.request.title}"` : ''}, {formatDate(r.createdAt)}
                     </p>
                   </div>
-                  <Button size="sm" variant={r.hidden ? 'secondary' : 'danger-ghost'} icon={r.hidden ? EyeIcon : EyeSlashIcon} loading={busy === r.id} onClick={() => toggle(r)}>
+                  <Button
+                    size="sm"
+                    variant={r.hidden ? 'secondary' : 'danger-ghost'}
+                    icon={r.hidden ? EyeIcon : EyeSlashIcon}
+                    loading={busy === r.id}
+                    onClick={() => toggle(r)}
+                  >
                     {r.hidden ? 'Unhide' : 'Hide'}
                   </Button>
                 </div>

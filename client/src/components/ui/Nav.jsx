@@ -14,7 +14,9 @@ export function Tabs({ items, value, onChange, label = 'Sections', className = '
           }`;
           const count =
             item.count !== undefined ? (
-              <span className={`rounded-[3px] px-1 font-mono text-[0.7rem] tabular-nums ${active ? 'bg-ink text-bg' : 'bg-surface-3 text-muted'}`}>{item.count}</span>
+              <span className={`rounded-[3px] px-1 font-mono text-[0.7rem] tabular-nums ${active ? 'bg-ink text-bg' : 'bg-surface-3 text-muted'}`}>
+                {item.count}
+              </span>
             ) : null;
           if (item.to) {
             return (
@@ -43,7 +45,13 @@ export function Pagination({ page, pages, onChange, className = '' }) {
   const btn = 'inline-flex size-9 items-center justify-center rounded-md font-mono text-[0.82rem] font-medium transition-colors duration-150';
   return (
     <nav aria-label="Pagination" className={`flex items-center justify-center gap-1 ${className}`}>
-      <button type="button" className={`${btn} text-ink-2 hover:bg-surface-3 disabled:opacity-40`} onClick={() => onChange(page - 1)} disabled={page <= 1} aria-label="Previous page">
+      <button
+        type="button"
+        className={`${btn} text-ink-2 hover:bg-surface-3 disabled:opacity-40`}
+        onClick={() => onChange(page - 1)}
+        disabled={page <= 1}
+        aria-label="Previous page"
+      >
         <CaretLeftIcon size={16} weight="bold" />
       </button>
       {nums[0] > 1 && <span className="px-1 text-muted">…</span>}
@@ -59,7 +67,13 @@ export function Pagination({ page, pages, onChange, className = '' }) {
         </button>
       ))}
       {nums[nums.length - 1] < pages && <span className="px-1 text-muted">…</span>}
-      <button type="button" className={`${btn} text-ink-2 hover:bg-surface-3 disabled:opacity-40`} onClick={() => onChange(page + 1)} disabled={page >= pages} aria-label="Next page">
+      <button
+        type="button"
+        className={`${btn} text-ink-2 hover:bg-surface-3 disabled:opacity-40`}
+        onClick={() => onChange(page + 1)}
+        disabled={page >= pages}
+        aria-label="Next page"
+      >
         <CaretRightIcon size={16} weight="bold" />
       </button>
     </nav>

@@ -74,7 +74,11 @@ function Reviews({ providerId, initial, total, canReply }) {
       </div>
       {page === 0 ? (
         total > initial.length && (
-          <button type="button" onClick={() => setPage(1)} className="mt-5 min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+          <button
+            type="button"
+            onClick={() => setPage(1)}
+            className="mt-5 min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+          >
             Show all {total} reviews
           </button>
         )
@@ -110,7 +114,12 @@ export default function ProviderProfile() {
     return (
       <div className="container-page py-12">
         {error.status === 404 ? (
-          <EmptyState icon={WarningIcon} title="Provider not found" description="This profile is not available." action={<ButtonLink to="/providers">Browse providers</ButtonLink>} />
+          <EmptyState
+            icon={WarningIcon}
+            title="Provider not found"
+            description="This profile is not available."
+            action={<ButtonLink to="/providers">Browse providers</ButtonLink>}
+          />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
@@ -181,12 +190,19 @@ export default function ProviderProfile() {
         <div className="min-w-0 space-y-8">
           <Card>
             <CardHeader title="About" />
-            {p.bio ? <p className="whitespace-pre-line leading-relaxed text-ink-2">{p.bio}</p> : <p className="text-muted">This provider has not written a bio yet.</p>}
+            {p.bio ? (
+              <p className="whitespace-pre-line leading-relaxed text-ink-2">{p.bio}</p>
+            ) : (
+              <p className="text-muted">This provider has not written a bio yet.</p>
+            )}
             <h3 className="mt-6 text-sm font-bold text-ink">Services</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
               {p.categories.map((c) => (
                 <li key={c.id}>
-                  <Link to={`/providers?category=${c.slug}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-accent-soft px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                  <Link
+                    to={`/providers?category=${c.slug}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-accent-soft px-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
                     <CategoryIcon name={c.icon} size={16} />
                     {c.name}
                   </Link>
@@ -203,7 +219,10 @@ export default function ProviderProfile() {
 
           {p.gallery.length > 0 && (
             <Card>
-              <CardHeader title="Recent work" description={`${p.gallery.length} photo${p.gallery.length === 1 ? '' : 's'} uploaded by ${p.name.split(' ')[0]}`} />
+              <CardHeader
+                title="Recent work"
+                description={`${p.gallery.length} photo${p.gallery.length === 1 ? '' : 's'} uploaded by ${p.name.split(' ')[0]}`}
+              />
               <ImageGallery images={p.gallery} alt="Work photo" className="grid-cols-2 sm:grid-cols-3" />
             </Card>
           )}

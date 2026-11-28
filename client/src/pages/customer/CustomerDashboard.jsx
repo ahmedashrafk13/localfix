@@ -75,7 +75,10 @@ export default function CustomerDashboard() {
               <ul className="grid gap-3 md:grid-cols-2">
                 {data.awaitingReview.map((r) => (
                   <li key={r.id}>
-                    <Link to={`/requests/${r.id}#review`} className="flex items-center gap-3 rounded-md border border-line p-3.5 transition-colors hover:border-ink/40">
+                    <Link
+                      to={`/requests/${r.id}#review`}
+                      className="flex items-center gap-3 rounded-md border border-line p-3.5 transition-colors hover:border-ink/40"
+                    >
                       <StarIcon size={20} className="shrink-0 text-ink" aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-ink">{r.title}</span>
@@ -94,7 +97,10 @@ export default function CustomerDashboard() {
               <h2 id="active-heading" className="text-xl font-bold text-ink">
                 Active requests
               </h2>
-              <Link to="/customer/requests" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+              <Link
+                to="/customer/requests"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+              >
                 All my requests <ArrowRightIcon size={16} aria-hidden="true" />
               </Link>
             </div>

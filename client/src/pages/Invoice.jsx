@@ -104,7 +104,9 @@ export default function Invoice() {
                     <p className="font-semibold text-ink">{line.label}</p>
                     {line.detail && <p className="mt-0.5 text-ink-2">{line.detail}</p>}
                   </td>
-                  <td className="whitespace-nowrap py-3 text-right font-semibold tabular-nums text-ink">{line.amount < 0 ? `-${pkr(-line.amount)}` : pkr(line.amount)}</td>
+                  <td className="whitespace-nowrap py-3 text-right font-semibold tabular-nums text-ink">
+                    {line.amount < 0 ? `-${pkr(-line.amount)}` : pkr(line.amount)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -157,7 +159,10 @@ export default function Invoice() {
               {inv.includesMaterials ? 'Materials included in the price.' : ''}
             </p>
           )}
-          <p className="pt-3 text-xs text-muted">The service was provided by the independent provider named above. LocalFix is the marketplace that connected both parties. Questions: support@localfix.test</p>
+          <p className="pt-3 text-xs text-muted">
+            The service was provided by the independent provider named above. LocalFix is the marketplace that connected both parties. Questions:
+            support@localfix.test
+          </p>
         </footer>
       </article>
     </div>

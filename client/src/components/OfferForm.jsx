@@ -51,7 +51,17 @@ export function OfferForm({ initial, onSubmit, onCancel, submitLabel = 'Send off
       <PriceGuide categorySlug={categorySlug} audience="provider" />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Your price (Rs)" required error={errors.price} help="Total for the job, including labour.">
-          {(p) => <Input {...p} type="number" inputMode="numeric" min="100" step="50" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              inputMode="numeric"
+              min="100"
+              step="50"
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+            />
+          )}
         </Field>
         <Field label="You can arrive" required error={errors.etaMinutes}>
           {(p) => (

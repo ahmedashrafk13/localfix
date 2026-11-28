@@ -137,7 +137,12 @@ function Filters({ params, update, myCategories }) {
                 </Select>
               )}
             </Field>
-            <Button variant="ghost" size="sm" icon={XIcon} onClick={() => update({ lat: '', lng: '', radiusKm: '', sort: params.get('sort') === 'nearest' ? '' : params.get('sort') })}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={XIcon}
+              onClick={() => update({ lat: '', lng: '', radiusKm: '', sort: params.get('sort') === 'nearest' ? '' : params.get('sort') })}
+            >
               Stop using my location
             </Button>
           </div>
@@ -174,7 +179,10 @@ export default function BrowseRequests({ forProvider = false }) {
   const myCategories = useMemo(() => {
     if (user?.role !== 'provider') return '';
     const ids = user.provider?.categories?.map((c) => c.id) || [];
-    return categories.filter((c) => ids.includes(c.id)).map((c) => c.slug).join(',');
+    return categories
+      .filter((c) => ids.includes(c.id))
+      .map((c) => c.slug)
+      .join(',');
   }, [user, categories]);
 
   const update = (patch) => {
@@ -238,7 +246,15 @@ export default function BrowseRequests({ forProvider = false }) {
 
       {user?.role === 'provider' && user.provider?.verification?.status !== 'verified' && (
         <div className="mb-6">
-          <InlineAlert tone="warning" title="Get verified to send offers" action={<ButtonLink to="/provider/profile#verification" size="sm" variant="secondary">Verify now</ButtonLink>}>
+          <InlineAlert
+            tone="warning"
+            title="Get verified to send offers"
+            action={
+              <ButtonLink to="/provider/profile#verification" size="sm" variant="secondary">
+                Verify now
+              </ButtonLink>
+            }
+          >
             You can browse requests now. Offers unlock once our team checks your ID.
           </InlineAlert>
         </div>
@@ -278,7 +294,14 @@ export default function BrowseRequests({ forProvider = false }) {
                 Search requests
               </label>
               <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input id="req-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by keyword or area…" className="rounded-md pl-10" />
+              <Input
+                id="req-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search by keyword or area…"
+                className="rounded-md pl-10"
+              />
             </div>
             <div className="flex items-center gap-2">
               {!isDesktop && (
@@ -289,7 +312,7 @@ export default function BrowseRequests({ forProvider = false }) {
               <label htmlFor="req-sort" className="sr-only">
                 Sort by
               </label>
-              <Select id="req-sort" value={params.get('sort') || 'newest'} onChange={(e) => update({ sort: e.target.value })} >
+              <Select id="req-sort" value={params.get('sort') || 'newest'} onChange={(e) => update({ sort: e.target.value })}>
                 {SORTS.filter((s) => s.value !== 'nearest' || params.get('lat')).map((s) => (
                   <option key={s.value} value={s.value}>
                     {s.label}
@@ -308,8 +331,24 @@ export default function BrowseRequests({ forProvider = false }) {
               value={view}
               onChange={(v) => update({ view: v === 'list' ? '' : v })}
               items={[
-                { value: 'list', label: (<span className="inline-flex items-center gap-1.5"><ListBulletsIcon size={16} aria-hidden="true" />List</span>) },
-                { value: 'map', label: (<span className="inline-flex items-center gap-1.5"><MapTrifoldIcon size={16} aria-hidden="true" />Map</span>) },
+                {
+                  value: 'list',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <ListBulletsIcon size={16} aria-hidden="true" />
+                      List
+                    </span>
+                  ),
+                },
+                {
+                  value: 'map',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapTrifoldIcon size={16} aria-hidden="true" />
+                      Map
+                    </span>
+                  ),
+                },
               ]}
             />
           </div>

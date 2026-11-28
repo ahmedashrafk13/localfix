@@ -95,7 +95,10 @@ router.get('/tips', async (req, res) => {
 });
 
 router.get('/tips/:slug', async (req, res) => {
-  const t = await Tip.findOne({ slug: String(req.params.slug).toLowerCase(), published: true }).populate('category').populate('author', 'name avatar').lean();
+  const t = await Tip.findOne({ slug: String(req.params.slug).toLowerCase(), published: true })
+    .populate('category')
+    .populate('author', 'name avatar')
+    .lean();
   if (!t) throw notFound('Article not found.');
   res.json({
     tip: {

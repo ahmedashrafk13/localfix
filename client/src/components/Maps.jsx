@@ -55,7 +55,9 @@ export function LocationMap({ lat, lng, approximate, route, origin, className = 
             <FitRoute points={route} />
           </>
         )}
-        {origin && <CircleMarker center={[origin.lat, origin.lng]} radius={7} pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }} />}
+        {origin && (
+          <CircleMarker center={[origin.lat, origin.lng]} radius={7} pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }} />
+        )}
       </MapContainer>
     </div>
   );
@@ -102,7 +104,12 @@ export function RequestsMap({ requests, center, className = 'h-[32rem]' }) {
         <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
         {center && <Recenter lat={center.lat} lng={center.lng} zoom={12} />}
         {requests.map((r) => (
-          <CircleMarker key={r.id} center={[r.location.lat, r.location.lng]} radius={10} pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#c2410c', fillOpacity: 0.95 }}>
+          <CircleMarker
+            key={r.id}
+            center={[r.location.lat, r.location.lng]}
+            radius={10}
+            pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#c2410c', fillOpacity: 0.95 }}
+          >
             <Popup>
               <div className="min-w-48 font-sans">
                 <p className="text-xs font-semibold text-[#b13a0a]">{r.category?.name}</p>

@@ -8,7 +8,10 @@ export function escapeText(value = '') {
 
 /** UTC timestamp in the basic format, e.g. 20261110T093000Z. */
 export function formatUtc(date) {
-  return new Date(date).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  return new Date(date)
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z');
 }
 
 /** Folds a content line at 75 octets, continuation lines start with a space (RFC 5545 section 3.1). */

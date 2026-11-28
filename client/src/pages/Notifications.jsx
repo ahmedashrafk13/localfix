@@ -90,7 +90,11 @@ export default function Notifications() {
       ) : loading && !data ? (
         <CardListSkeleton count={5} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={BellIcon} title={tab === 'unread' ? 'Nothing unread' : 'No notifications yet'} description="We will let you know as soon as something happens." />
+        <EmptyState
+          icon={BellIcon}
+          title={tab === 'unread' ? 'Nothing unread' : 'No notifications yet'}
+          description="We will let you know as soon as something happens."
+        />
       ) : (
         <>
           <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
@@ -98,8 +102,14 @@ export default function Notifications() {
               const Icon = ICONS[n.type] || InfoIcon;
               return (
                 <li key={n.id}>
-                  <button type="button" onClick={() => open(n)} className={`flex w-full gap-4 px-4 py-4 text-left transition-colors hover:bg-surface-2 sm:px-5 ${n.read ? '' : 'bg-accent-soft/40'}`}>
-                    <span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-2xl ${n.read ? 'bg-surface-3 text-muted' : 'bg-accent-soft text-accent-text'}`}>
+                  <button
+                    type="button"
+                    onClick={() => open(n)}
+                    className={`flex w-full gap-4 px-4 py-4 text-left transition-colors hover:bg-surface-2 sm:px-5 ${n.read ? '' : 'bg-accent-soft/40'}`}
+                  >
+                    <span
+                      className={`inline-flex size-10 shrink-0 items-center justify-center rounded-2xl ${n.read ? 'bg-surface-3 text-muted' : 'bg-accent-soft text-accent-text'}`}
+                    >
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">

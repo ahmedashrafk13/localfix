@@ -41,7 +41,23 @@ import {
 } from './data.js';
 
 // PushSubscription rows point at users, so they are wiped with them. Setting (the Web Push key pair) is kept.
-const ALL_MODELS = [User, Category, ServiceRequest, Offer, Conversation, Message, Review, Notification, Report, Tip, ContactMessage, AnalyticsEvent, PushSubscription, Session, ...COMMERCE_MODELS];
+const ALL_MODELS = [
+  User,
+  Category,
+  ServiceRequest,
+  Offer,
+  Conversation,
+  Message,
+  Review,
+  Notification,
+  Report,
+  Tip,
+  ContactMessage,
+  AnalyticsEvent,
+  PushSubscription,
+  Session,
+  ...COMMERCE_MODELS,
+];
 
 /* ---------- helpers ---------- */
 
@@ -135,9 +151,7 @@ export async function seedDatabase({ log = false } = {}) {
   if (!fs.existsSync(env.SEED_ASSETS)) say('seed-assets folder not found, sample data will have no photos');
 
   /* Categories */
-  const catDocs = CATEGORIES.map((c, i) =>
-    build(Category, { ...c, image: asset(`categories/${c.slug}.webp`), order: i, createdAt: at(400 * DAY) })
-  );
+  const catDocs = CATEGORIES.map((c, i) => build(Category, { ...c, image: asset(`categories/${c.slug}.webp`), order: i, createdAt: at(400 * DAY) }));
   await Category.collection.insertMany(catDocs);
   const cat = Object.fromEntries(catDocs.map((c) => [c.slug, c]));
   say(`${catDocs.length} categories`);
@@ -182,7 +196,13 @@ export async function seedDatabase({ log = false } = {}) {
     const created = at(p.monthsAgo * 30 * DAY);
     const verification =
       p.status === 'verified'
-        ? { status: 'verified', idLast4: String(int(1000, 9999)), submittedAt: plus(created, 2 * HOUR), reviewedAt: plus(created, 20 * HOUR), reviewedBy: adminDoc._id }
+        ? {
+            status: 'verified',
+            idLast4: String(int(1000, 9999)),
+            submittedAt: plus(created, 2 * HOUR),
+            reviewedAt: plus(created, 20 * HOUR),
+            reviewedBy: adminDoc._id,
+          }
         : p.status === 'pending'
           ? { status: 'pending', idLast4: '4821', submittedAt: at(3 * HOUR), documentPath: sampleDoc }
           : { status: 'unverified' };
@@ -229,8 +249,7 @@ export async function seedDatabase({ log = false } = {}) {
   await User.collection.insertMany(userDocs);
   say(`${userDocs.length} users`);
 
-  const providersFor = (slug) =>
-    PROVIDERS.filter((p) => p.status === 'verified' && p.categories.includes(slug)).map((p) => p.key);
+  const providersFor = (slug) => PROVIDERS.filter((p) => p.status === 'verified' && p.categories.includes(slug)).map((p) => p.key);
 
   /* Requests, offers, conversations, reviews */
   const requestDocs = [];
@@ -265,7 +284,10 @@ export async function seedDatabase({ log = false } = {}) {
     // Everything after the reader's own last message is unread (system notes included, as in the live app).
     const readerId = unreadFor === 'customer' ? customer._id : unreadFor === 'provider' ? provider._id : null;
     let lastOwn = -1;
-    if (readerId) msgs.forEach((m, i) => { if (m.sender && m.sender.equals(readerId)) lastOwn = i; });
+    if (readerId)
+      msgs.forEach((m, i) => {
+        if (m.sender && m.sender.equals(readerId)) lastOwn = i;
+      });
     const unreadCount = readerId ? msgs.length - 1 - lastOwn : 0;
     const unreadCustomer = unreadFor === 'customer' ? unreadCount : 0;
     const unreadProvider = unreadFor === 'provider' ? unreadCount : 0;
@@ -311,8 +333,7 @@ export async function seedDatabase({ log = false } = {}) {
     const city = spec.city || customer.city;
     const reqId = new mongoose.Types.ObjectId();
     const imgN = int(1, 3);
-    const images = [asset(`requests/${spec.slug}-${imgN}.webp`), spec.twoImages ? asset(`requests/${spec.slug}-${(imgN % 3) + 1}.webp`) : '']
-      .filter(Boolean);
+    const images = [asset(`requests/${spec.slug}-${imgN}.webp`), spec.twoImages ? asset(`requests/${spec.slug}-${(imgN % 3) + 1}.webp`) : ''].filter(Boolean);
 
     const providerKeys = spec.offers ?? [];
     const base = between(bMin, bMax);
@@ -441,10 +462,14 @@ export async function seedDatabase({ log = false } = {}) {
           const offer = offerDocs.find((o) => o.request.equals(reqId) && o.provider.equals(users[c.with]._id));
           notes.push({ at: offeredAt, text: `${users[c.with].name} sent an offer: Rs ${offer.history[0].price.toLocaleString('en-PK')}.` });
           if (offer.history.length > 1) {
-            notes.push({ at: offer.history[1].at, text: `Offer updated: Rs ${offer.price.toLocaleString('en-PK')} (was Rs ${offer.history[0].price.toLocaleString('en-PK')}).` });
+            notes.push({
+              at: offer.history[1].at,
+              text: `Offer updated: Rs ${offer.price.toLocaleString('en-PK')} (was Rs ${offer.history[0].price.toLocaleString('en-PK')}).`,
+            });
           }
         }
-        if (c.with === spec.winner && assignedAt) notes.push({ at: assignedAt, text: `${customer.name} accepted this offer. The address and phone number are now shared.` });
+        if (c.with === spec.winner && assignedAt)
+          notes.push({ at: assignedAt, text: `${customer.name} accepted this offer. The address and phone number are now shared.` });
         if (doc.providerMarkedDoneAt && c.with === spec.winner) {
           notes.push({ at: doc.providerMarkedDoneAt, text: `${users[c.with].name} marked the job as done. Please confirm completion.` });
         }
@@ -490,10 +515,40 @@ export async function seedDatabase({ log = false } = {}) {
     chat: [{ with: 'p02', script: 'job' }],
   });
   // Ayesha: completed job she has not reviewed yet.
-  addRequest({ ref: 'ayeshaToReview', slug: 'ac-repair', tpl: 1, customer: 'c01', status: 'completed', ageMs: 7 * DAY, offers: ['p03', 'p09'], winner: 'p03', completedAgoMs: 6 * DAY, chat: [{ with: 'p03', script: 'job' }] });
+  addRequest({
+    ref: 'ayeshaToReview',
+    slug: 'ac-repair',
+    tpl: 1,
+    customer: 'c01',
+    status: 'completed',
+    ageMs: 7 * DAY,
+    offers: ['p03', 'p09'],
+    winner: 'p03',
+    completedAgoMs: 6 * DAY,
+    chat: [{ with: 'p03', script: 'job' }],
+  });
   // Ayesha: older completed and reviewed job, plus a cancelled one.
-  addRequest({ slug: 'home-cleaning', tpl: 0, customer: 'c01', status: 'completed', ageMs: 41 * DAY, offers: ['p15', 'p13'], winner: 'p15', review: 5, reviewText: 'The team was punctual and thorough. Our new house was spotless, even inside the kitchen cabinets.', reply: 'Thank you Ayesha! It was a pleasure working in your home.' });
-  addRequest({ slug: 'carpentry', tpl: 2, customer: 'c01', status: 'cancelled', ageMs: 18 * DAY, offers: ['p06'], cancelReason: 'The shop sent their own team to assemble it.' });
+  addRequest({
+    slug: 'home-cleaning',
+    tpl: 0,
+    customer: 'c01',
+    status: 'completed',
+    ageMs: 41 * DAY,
+    offers: ['p15', 'p13'],
+    winner: 'p15',
+    review: 5,
+    reviewText: 'The team was punctual and thorough. Our new house was spotless, even inside the kitchen cabinets.',
+    reply: 'Thank you Ayesha! It was a pleasure working in your home.',
+  });
+  addRequest({
+    slug: 'carpentry',
+    tpl: 2,
+    customer: 'c01',
+    status: 'cancelled',
+    ageMs: 18 * DAY,
+    offers: ['p06'],
+    cancelReason: 'The shop sent their own team to assemble it.',
+  });
 
   // Tariq (provider demo): an accepted job in progress he can mark as done.
   addRequest({
@@ -561,7 +616,15 @@ export async function seedDatabase({ log = false } = {}) {
     // Jobs in progress.
     const inProgress = sampleProviders(slug, int(1, 3));
     if (inProgress.length) {
-      addRequest({ slug, customer: pick(customerKeys.slice(1)), status: 'assigned', ageMs: int(26, 96) * HOUR, offers: inProgress, winner: inProgress[0], chat: [{ with: inProgress[0], script: 'job' }] });
+      addRequest({
+        slug,
+        customer: pick(customerKeys.slice(1)),
+        status: 'assigned',
+        ageMs: int(26, 96) * HOUR,
+        offers: inProgress,
+        winner: inProgress[0],
+        chat: [{ with: inProgress[0], script: 'job' }],
+      });
     }
   }
 
@@ -587,7 +650,14 @@ export async function seedDatabase({ log = false } = {}) {
 
   // A few cancellations.
   for (const slug of ['painting', 'car-mechanic', 'solar-ups']) {
-    addRequest({ slug, customer: pick(customerKeys), status: 'cancelled', ageMs: int(5, 40) * DAY, offers: sampleProviders(slug, 1), cancelReason: pick(['Fixed it myself', 'Found someone through a neighbour', 'Postponed to next month']) });
+    addRequest({
+      slug,
+      customer: pick(customerKeys),
+      status: 'cancelled',
+      ageMs: int(5, 40) * DAY,
+      offers: sampleProviders(slug, 1),
+      cancelReason: pick(['Fixed it myself', 'Found someone through a neighbour', 'Postponed to next month']),
+    });
   }
 
   // Report demo: a provider asking for an advance payment outside the platform.
@@ -680,7 +750,10 @@ export async function seedDatabase({ log = false } = {}) {
   const tipDocs = TIPS.map((t) =>
     build(Tip, {
       title: t.title,
-      slug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      slug: t.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, ''),
       excerpt: t.excerpt,
       body: t.body,
       cover: asset(`tips/${t.cover}.webp`),
@@ -696,7 +769,14 @@ export async function seedDatabase({ log = false } = {}) {
   /* Support inbox */
   await ContactMessage.collection.insertMany(
     CONTACT_MESSAGES.map((m) =>
-      build(ContactMessage, { name: m.name, email: m.email, topic: m.topic, message: m.message, status: m.closed ? 'closed' : 'open', createdAt: at(m.daysAgo * DAY) })
+      build(ContactMessage, {
+        name: m.name,
+        email: m.email,
+        topic: m.topic,
+        message: m.message,
+        status: m.closed ? 'closed' : 'open',
+        createdAt: at(m.daysAgo * DAY),
+      })
     )
   );
 
@@ -705,18 +785,86 @@ export async function seedDatabase({ log = false } = {}) {
     notificationDocs.push(build(Notification, { user: users[userKey]._id, type, title, body, link, read, createdAt: at(agoMs) }));
   const ao = refs.ayeshaOpen.doc;
   const offerPrice = (reqDoc, pk) => offerDocs.find((o) => o.request.equals(reqDoc._id) && o.provider.equals(users[pk]._id)).price;
-  n('c01', 'new_offer', `New offer: Rs ${offerPrice(ao, 'p08').toLocaleString('en-PK')}`, `${users.p08.name} sent an offer for "${ao.title}".`, `/requests/${ao._id}`, 90 * MIN, false);
-  n('c01', 'offer_updated', `${users.p01.name} updated their offer`, `New offer for "${ao.title}": Rs ${offerPrice(ao, 'p01').toLocaleString('en-PK')}.`, `/requests/${ao._id}`, 2 * HOUR, false);
-  n('c01', 'new_offer', `New offer: Rs ${offerPrice(ao, 'p18').toLocaleString('en-PK')}`, `${users.p18.name} sent an offer for "${ao.title}".`, `/requests/${ao._id}`, 3 * HOUR);
-  n('c01', 'new_offer', `New offer: Rs ${offerPrice(ao, 'p17').toLocaleString('en-PK')}`, `${users.p17.name} sent an offer for "${ao.title}".`, `/requests/${ao._id}`, 4 * HOUR);
-  n('c01', 'job_done', `${users.p02.name} marked the job as done`, `Please confirm "${refs.ayeshaAssigned.doc.title}" is complete so you can leave a review.`, `/requests/${refs.ayeshaAssigned.doc._id}`, 2 * HOUR, false);
-  n('c01', 'review', 'How did it go?', `Rate your provider for "${refs.ayeshaToReview.doc.title}".`, `/requests/${refs.ayeshaToReview.doc._id}#review`, 6 * DAY);
+  n(
+    'c01',
+    'new_offer',
+    `New offer: Rs ${offerPrice(ao, 'p08').toLocaleString('en-PK')}`,
+    `${users.p08.name} sent an offer for "${ao.title}".`,
+    `/requests/${ao._id}`,
+    90 * MIN,
+    false
+  );
+  n(
+    'c01',
+    'offer_updated',
+    `${users.p01.name} updated their offer`,
+    `New offer for "${ao.title}": Rs ${offerPrice(ao, 'p01').toLocaleString('en-PK')}.`,
+    `/requests/${ao._id}`,
+    2 * HOUR,
+    false
+  );
+  n(
+    'c01',
+    'new_offer',
+    `New offer: Rs ${offerPrice(ao, 'p18').toLocaleString('en-PK')}`,
+    `${users.p18.name} sent an offer for "${ao.title}".`,
+    `/requests/${ao._id}`,
+    3 * HOUR
+  );
+  n(
+    'c01',
+    'new_offer',
+    `New offer: Rs ${offerPrice(ao, 'p17').toLocaleString('en-PK')}`,
+    `${users.p17.name} sent an offer for "${ao.title}".`,
+    `/requests/${ao._id}`,
+    4 * HOUR
+  );
+  n(
+    'c01',
+    'job_done',
+    `${users.p02.name} marked the job as done`,
+    `Please confirm "${refs.ayeshaAssigned.doc.title}" is complete so you can leave a review.`,
+    `/requests/${refs.ayeshaAssigned.doc._id}`,
+    2 * HOUR,
+    false
+  );
+  n(
+    'c01',
+    'review',
+    'How did it go?',
+    `Rate your provider for "${refs.ayeshaToReview.doc.title}".`,
+    `/requests/${refs.ayeshaToReview.doc._id}#review`,
+    6 * DAY
+  );
   n('p01', 'new_request', 'New plumbing request in I-8', refs.nidaOpen.doc.title, `/requests/${refs.nidaOpen.doc._id}`, 38 * MIN, false);
   n('p01', 'message', `New message from ${users.c02.name}`, 'Coming down, thanks.', `/messages/${refs.tariqJob.conv_p01}`, 70 * MIN, false);
-  n('p01', 'offer_accepted', 'You got the job!', `${users.c02.name} accepted your offer for "${refs.tariqJob.doc.title}". The exact address is now visible.`, `/requests/${refs.tariqJob.doc._id}`, 3 * HOUR);
+  n(
+    'p01',
+    'offer_accepted',
+    'You got the job!',
+    `${users.c02.name} accepted your offer for "${refs.tariqJob.doc.title}". The exact address is now visible.`,
+    `/requests/${refs.tariqJob.doc._id}`,
+    3 * HOUR
+  );
   n('p01', 'new_request', 'New plumbing request in F-10', ao.title, `/requests/${ao._id}`, 5 * HOUR);
-  n('p14', 'verification', 'Documents received', 'Our team usually reviews documents within one working day.', '/provider/profile#verification', 3 * HOUR, false);
-  n('p16', 'system', 'Welcome to LocalFix', 'Complete your profile and upload your CNIC to get verified and start sending offers.', '/provider/profile#verification', 1 * DAY, false);
+  n(
+    'p14',
+    'verification',
+    'Documents received',
+    'Our team usually reviews documents within one working day.',
+    '/provider/profile#verification',
+    3 * HOUR,
+    false
+  );
+  n(
+    'p16',
+    'system',
+    'Welcome to LocalFix',
+    'Complete your profile and upload your CNIC to get verified and start sending offers.',
+    '/provider/profile#verification',
+    1 * DAY,
+    false
+  );
   n('admin', 'verification', 'Provider awaiting verification', `${users.p14.name} submitted ID documents.`, '/admin/verifications', 3 * HOUR, false);
   n('admin', 'report', 'New report submitted', `Request: ${refs.spam.doc.title}`, '/admin/reports', 7 * HOUR, false);
   n('admin', 'report', 'New report submitted', `Message: ${fraudMsg.text.slice(0, 100)}`, '/admin/reports', 2 * HOUR, false);
@@ -732,10 +880,24 @@ export async function seedDatabase({ log = false } = {}) {
     const day = new Date(NOW() - d * DAY);
     const views = int(60, 140) + (13 - d) * 4;
     for (let i = 0; i < views; i += 1) {
-      events.push({ type: 'page_view', path: pick(['/', '/requests', '/providers', '/post-request', '/tips', '/help']), query: '', role: pick(['guest', 'guest', 'customer', 'provider']), day: dayKey(day), createdAt: day });
+      events.push({
+        type: 'page_view',
+        path: pick(['/', '/requests', '/providers', '/post-request', '/tips', '/help']),
+        query: '',
+        role: pick(['guest', 'guest', 'customer', 'provider']),
+        day: dayKey(day),
+        createdAt: day,
+      });
     }
     for (let i = 0; i < int(4, 14); i += 1) {
-      events.push({ type: 'search', path: '/requests', query: pick(SEARCH_QUERIES), role: pick(['guest', 'customer', 'provider']), day: dayKey(day), createdAt: day });
+      events.push({
+        type: 'search',
+        path: '/requests',
+        query: pick(SEARCH_QUERIES),
+        role: pick(['guest', 'customer', 'provider']),
+        day: dayKey(day),
+        createdAt: day,
+      });
     }
   }
   await AnalyticsEvent.collection.insertMany(events);

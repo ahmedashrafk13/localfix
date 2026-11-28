@@ -102,8 +102,18 @@ export default function Register() {
           <h2 className="text-xl font-bold text-ink">{form.role === 'provider' ? 'What happens next for providers' : 'What happens next'}</h2>
           <ol className="mt-4 space-y-3 text-ink-2">
             {(form.role === 'provider'
-              ? ['Confirm your email address.', 'Complete your profile and upload your CNIC.', 'Our team verifies you, usually within one working day.', 'Get alerts for jobs in your trade and send offers.']
-              : ['Confirm your email address.', 'Post your first request in three short steps.', 'Compare offers from verified providers and chat.', 'Hire the one you trust, then leave a review.']
+              ? [
+                  'Confirm your email address.',
+                  'Complete your profile and upload your CNIC.',
+                  'Our team verifies you, usually within one working day.',
+                  'Get alerts for jobs in your trade and send offers.',
+                ]
+              : [
+                  'Confirm your email address.',
+                  'Post your first request in three short steps.',
+                  'Compare offers from verified providers and chat.',
+                  'Hire the one you trust, then leave a review.',
+                ]
             ).map((t) => (
               <li key={t} className="flex gap-3">
                 <CheckIcon size={20} weight="bold" className="mt-0.5 shrink-0 text-accent-text" aria-hidden="true" />
@@ -173,7 +183,10 @@ export default function Register() {
                 <div className="mt-2 flex items-center gap-2" aria-live="polite">
                   <div className="flex flex-1 gap-1" aria-hidden="true">
                     {[0, 1, 2].map((i) => (
-                      <span key={i} className={`h-1.5 flex-1 rounded-full ${i < strength ? (strength === 3 ? 'bg-success' : strength === 2 ? 'bg-warning' : 'bg-danger') : 'bg-line'}`} />
+                      <span
+                        key={i}
+                        className={`h-1.5 flex-1 rounded-full ${i < strength ? (strength === 3 ? 'bg-success' : strength === 2 ? 'bg-warning' : 'bg-danger') : 'bg-line'}`}
+                      />
                     ))}
                   </div>
                   <span className="text-xs font-semibold text-muted">Strength: {['too weak', 'weak', 'good', 'strong'][strength]}</span>
@@ -249,8 +262,22 @@ export default function Register() {
           </Link>
           .
         </p>
-        <Field label="Referral code" optional error={errors.referralCode} id="reg-referralCode" help="If a friend invited you, you both get a wallet bonus after your first completed job.">
-          {(p) => <Input {...p} maxLength={12} autoCapitalize="characters" value={form.referralCode} onChange={(e) => setForm((f) => ({ ...f, referralCode: e.target.value.toUpperCase() }))} />}
+        <Field
+          label="Referral code"
+          optional
+          error={errors.referralCode}
+          id="reg-referralCode"
+          help="If a friend invited you, you both get a wallet bonus after your first completed job."
+        >
+          {(p) => (
+            <Input
+              {...p}
+              maxLength={12}
+              autoCapitalize="characters"
+              value={form.referralCode}
+              onChange={(e) => setForm((f) => ({ ...f, referralCode: e.target.value.toUpperCase() }))}
+            />
+          )}
         </Field>
         <Button type="submit" block size="lg" loading={busy} icon={UserPlusIcon}>
           Create account

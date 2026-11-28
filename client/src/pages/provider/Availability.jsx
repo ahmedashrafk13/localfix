@@ -67,7 +67,12 @@ export default function Availability() {
               return (
                 <li key={d} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                   <label className="flex w-40 cursor-pointer items-center gap-3">
-                    <input type="checkbox" checked={day.enabled} onChange={(e) => setDay(d, { enabled: e.target.checked })} className="size-5 cursor-pointer accent-[var(--accent)]" />
+                    <input
+                      type="checkbox"
+                      checked={day.enabled}
+                      onChange={(e) => setDay(d, { enabled: e.target.checked })}
+                      className="size-5 cursor-pointer accent-[var(--accent)]"
+                    />
                     <span className="font-semibold text-ink">{DAYS[d]}</span>
                   </label>
                   {day.enabled ? (
@@ -94,7 +99,11 @@ export default function Availability() {
                         className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
                       />
                       {d === 1 && (
-                        <button type="button" onClick={() => copyToAll(1)} className="min-h-11 px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                        <button
+                          type="button"
+                          onClick={() => copyToAll(1)}
+                          className="min-h-11 px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                        >
                           Copy to Tuesday to Saturday
                         </button>
                       )}

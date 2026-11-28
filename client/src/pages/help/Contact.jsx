@@ -54,7 +54,9 @@ export default function Contact() {
     <div className="container-page py-10 sm:py-14">
       <header className="max-w-2xl">
         <h1 className="text-4xl font-bold text-ink sm:text-5xl">Contact support</h1>
-        <p className="mt-4 text-lg text-ink-2">Questions about a request, an offer or your account? Send us a message and we will reply within one working day.</p>
+        <p className="mt-4 text-lg text-ink-2">
+          Questions about a request, an offer or your account? Send us a message and we will reply within one working day.
+        </p>
       </header>
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="sm:p-8">
@@ -76,7 +78,11 @@ export default function Contact() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="space-y-5">
-              {serverError && <InlineAlert tone="danger" title="Could not send your message">{serverError}</InlineAlert>}
+              {serverError && (
+                <InlineAlert tone="danger" title="Could not send your message">
+                  {serverError}
+                </InlineAlert>
+              )}
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="Your name" required error={errors.name}>
                   {(p) => <Input {...p} autoComplete="name" value={form.name} onChange={set('name')} />}

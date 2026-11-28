@@ -223,7 +223,9 @@ export default function PostRequest() {
       };
       const res = await api.upload('/requests', { data, files: { images: files } });
       storage.remove(DRAFT_KEY);
-      toast.success(invitee ? `Your request is live. ${invitee.name} has been asked for a quote.` : 'Your request is live. Matching providers have been notified.');
+      toast.success(
+        invitee ? `Your request is live. ${invitee.name} has been asked for a quote.` : 'Your request is live. Matching providers have been notified.'
+      );
       navigate(`/requests/${res.request.id}`, { replace: true });
     } catch (err) {
       setServerError(err.message);
@@ -273,9 +275,17 @@ export default function PostRequest() {
         {step === 0 && (
           <div className="space-y-6">
             <AssistantPanel initialText={draft.description} onApply={applySuggestion} />
-            <fieldset role="radiogroup" tabIndex={-1} aria-invalid={errors.categoryId ? true : undefined} aria-describedby={errors.categoryId ? 'cat-error' : undefined}>
+            <fieldset
+              role="radiogroup"
+              tabIndex={-1}
+              aria-invalid={errors.categoryId ? true : undefined}
+              aria-describedby={errors.categoryId ? 'cat-error' : undefined}
+            >
               <legend className="mb-3 text-sm font-semibold text-ink">
-                What do you need? <span className="text-danger" aria-hidden="true">*</span>
+                What do you need?{' '}
+                <span className="text-danger" aria-hidden="true">
+                  *
+                </span>
               </legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 {categories.map((c) => {
@@ -373,7 +383,9 @@ export default function PostRequest() {
               </Field>
             </div>
             <Field label="House address" optional help="Only the provider you hire will see this. Others see your area only.">
-              {(p) => <Input {...p} autoComplete="street-address" maxLength={200} value={draft.address} onChange={set('address')} placeholder="House 12, Street 7" />}
+              {(p) => (
+                <Input {...p} autoComplete="street-address" maxLength={200} value={draft.address} onChange={set('address')} placeholder="House 12, Street 7" />
+              )}
             </Field>
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -408,7 +420,16 @@ export default function PostRequest() {
               options={Object.entries(URGENCY).map(([value, u]) => ({ value, label: u.label }))}
             />
             <Field label="Preferred date" optional error={errors.preferredDate}>
-              {(p) => <Input {...p} type="date" min={new Date().toISOString().slice(0, 10)} value={draft.preferredDate} onChange={set('preferredDate')} className="sm:max-w-xs" />}
+              {(p) => (
+                <Input
+                  {...p}
+                  type="date"
+                  min={new Date().toISOString().slice(0, 10)}
+                  value={draft.preferredDate}
+                  onChange={set('preferredDate')}
+                  className="sm:max-w-xs"
+                />
+              )}
             </Field>
             <WeatherHint lat={draft.lat} lng={draft.lng} date={draft.preferredDate} categorySlug={category?.slug} />
             <div>
@@ -421,10 +442,14 @@ export default function PostRequest() {
               </div>
               <div className="mt-2 grid gap-4 sm:grid-cols-2">
                 <Field label="Minimum" error={errors.budgetMin}>
-                  {(p) => <Input {...p} type="number" inputMode="numeric" min="0" step="100" value={draft.budgetMin} onChange={set('budgetMin')} placeholder="1000" />}
+                  {(p) => (
+                    <Input {...p} type="number" inputMode="numeric" min="0" step="100" value={draft.budgetMin} onChange={set('budgetMin')} placeholder="1000" />
+                  )}
                 </Field>
                 <Field label="Maximum" error={errors.budgetMax}>
-                  {(p) => <Input {...p} type="number" inputMode="numeric" min="0" step="100" value={draft.budgetMax} onChange={set('budgetMax')} placeholder="3000" />}
+                  {(p) => (
+                    <Input {...p} type="number" inputMode="numeric" min="0" step="100" value={draft.budgetMax} onChange={set('budgetMax')} placeholder="3000" />
+                  )}
                 </Field>
               </div>
             </div>

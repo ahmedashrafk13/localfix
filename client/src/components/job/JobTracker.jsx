@@ -19,7 +19,9 @@ const NEXT = {
 
 function RescheduleModal({ open, onClose, request, onDone }) {
   const toast = useToast();
-  const [date, setDate] = useState(() => toLocalInput(request.scheduledFor && new Date(request.scheduledFor) > new Date() ? request.scheduledFor : Date.now() + 24 * 3600_000));
+  const [date, setDate] = useState(() =>
+    toLocalInput(request.scheduledFor && new Date(request.scheduledFor) > new Date() ? request.scheduledFor : Date.now() + 24 * 3600_000)
+  );
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,7 +65,16 @@ function RescheduleModal({ open, onClose, request, onDone }) {
           {(p) => <Input {...p} type="datetime-local" min={toLocalInput(Date.now())} value={date} onChange={(e) => setDate(e.target.value)} />}
         </Field>
         <Field label="Reason" optional>
-          {(p) => <Textarea {...p} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: stuck on another job until 4 pm" />}
+          {(p) => (
+            <Textarea
+              {...p}
+              rows={2}
+              maxLength={300}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="For example: stuck on another job until 4 pm"
+            />
+          )}
         </Field>
       </div>
     </Modal>
@@ -127,7 +138,9 @@ export function JobTracker({ request: r, role, reload }) {
             return (
               <li key={step} className="min-w-0" aria-current={i === current ? 'step' : undefined}>
                 <span className={`block h-1 rounded-[1px] ${done ? 'bg-success' : 'bg-line'}`} aria-hidden="true" />
-                <span className={`mt-1.5 block text-[0.72rem] font-semibold leading-tight sm:text-xs ${i === current ? 'text-ink' : done ? 'text-ink-2' : 'text-muted'}`}>
+                <span
+                  className={`mt-1.5 block text-[0.72rem] font-semibold leading-tight sm:text-xs ${i === current ? 'text-ink' : done ? 'text-ink-2' : 'text-muted'}`}
+                >
                   {tr(PROGRESS[step])}
                   <span className="sr-only">{done ? ', done' : ', not yet'}</span>
                 </span>
@@ -149,7 +162,12 @@ export function JobTracker({ request: r, role, reload }) {
                   <Button size="sm" variant="success" loading={busy} onClick={() => act('reschedule/respond', { accept: true }, 'New time confirmed.')}>
                     Accept
                   </Button>
-                  <Button size="sm" variant="secondary" disabled={busy} onClick={() => act('reschedule/respond', { accept: false }, 'You kept the original time.')}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => act('reschedule/respond', { accept: false }, 'You kept the original time.')}
+                  >
                     Decline
                   </Button>
                 </span>
@@ -171,7 +189,10 @@ export function JobTracker({ request: r, role, reload }) {
       <ol className="space-y-3 border-l-2 border-line pl-4">
         {shown.map((e, i) => (
           <li key={`${e.type}-${e.at}-${i}`} className="relative text-sm">
-            <span className="absolute -left-[1.4rem] top-1 inline-flex size-3 items-center justify-center rounded-full bg-surface ring-2 ring-line-strong" aria-hidden="true">
+            <span
+              className="absolute -left-[1.4rem] top-1 inline-flex size-3 items-center justify-center rounded-full bg-surface ring-2 ring-line-strong"
+              aria-hidden="true"
+            >
               {i === 0 && <CheckIcon size={8} weight="bold" className="text-success" />}
             </span>
             <p className="font-semibold text-ink">{tr(TIMELINE_EVENT[e.type] || e.type)}</p>
@@ -185,7 +206,11 @@ export function JobTracker({ request: r, role, reload }) {
         ))}
       </ol>
       {events.length > 4 && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-3 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           {showAll ? 'Show less' : `Show all ${events.length} updates`}
         </button>
       )}

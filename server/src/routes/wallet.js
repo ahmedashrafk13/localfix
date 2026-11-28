@@ -29,7 +29,9 @@ export function serializePayout(p, { admin = false } = {}) {
     reference: p.reference || '',
     createdAt: p.createdAt,
     processedAt: p.processedAt || null,
-    ...(admin && p.provider?._id ? { provider: { id: p.provider._id.toString(), name: p.provider.name, avatar: p.provider.avatar || '', email: p.provider.email } } : {}),
+    ...(admin && p.provider?._id
+      ? { provider: { id: p.provider._id.toString(), name: p.provider.name, avatar: p.provider.avatar || '', email: p.provider.email } }
+      : {}),
   };
 }
 
@@ -51,8 +53,13 @@ router.get('/', async (req, res) => {
     getWallet(id),
     Transaction.find({ user: id }).sort({ createdAt: -1 }).limit(8).populate('request', 'title').lean(),
     isProvider
-      ? Payment.aggregate([{ $match: { provider: id, status: 'held' } }, { $group: { _id: null, total: { $sum: { $subtract: ['$amount', '$fee'] } } } }]).then((r) => r[0]?.total || 0)
-      : Payment.aggregate([{ $match: { customer: id, status: 'held' } }, { $group: { _id: null, total: { $sum: { $subtract: ['$amount', '$discount'] } } } }]).then((r) => r[0]?.total || 0),
+      ? Payment.aggregate([{ $match: { provider: id, status: 'held' } }, { $group: { _id: null, total: { $sum: { $subtract: ['$amount', '$fee'] } } } }]).then(
+          (r) => r[0]?.total || 0
+        )
+      : Payment.aggregate([
+          { $match: { customer: id, status: 'held' } },
+          { $group: { _id: null, total: { $sum: { $subtract: ['$amount', '$discount'] } } } },
+        ]).then((r) => r[0]?.total || 0),
     isProvider ? sum(Payout, { provider: id, status: 'requested' }) : 0,
     isProvider ? sum(Transaction, { user: id, type: { $in: ['earning', 'tip_received'] }, createdAt: { $gte: monthStart } }) : 0,
     isProvider ? sum(Transaction, { user: id, type: { $in: ['earning', 'tip_received'] } }) : 0,
@@ -101,16 +108,26 @@ router.post('/topup', writeLimiter, validate(topupSchema), async (req, res) => {
   res.status(201).json({ transaction: serializeTransaction(tx), balance: tx.balanceAfter });
 });
 
-router.post('/promo/check', validate(z.object({ code: z.string().trim().min(3).max(20), amount: z.coerce.number().int().min(1).max(5_000_000) })), async (req, res) => {
-  const { promo, discount } = await quotePromo(req.body.code, req.body.amount, req.user._id);
-  res.json({ code: promo.code, description: promo.description, discount, total: req.body.amount - discount });
-});
+router.post(
+  '/promo/check',
+  validate(z.object({ code: z.string().trim().min(3).max(20), amount: z.coerce.number().int().min(1).max(5_000_000) })),
+  async (req, res) => {
+    const { promo, discount } = await quotePromo(req.body.code, req.body.amount, req.user._id);
+    res.json({ code: promo.code, description: promo.description, discount, total: req.body.amount - discount });
+  }
+);
 
 router.get('/payouts', requireRole('provider'), async (req, res) => {
   const pg = paginate(req.query, { defaultLimit: 20 });
   const filter = { provider: req.user._id };
   const [docs, total] = await Promise.all([Payout.find(filter).sort({ createdAt: -1 }).skip(pg.skip).limit(pg.limit).lean(), Payout.countDocuments(filter)]);
-  res.json(pageResult(docs.map((p) => serializePayout(p)), total, pg));
+  res.json(
+    pageResult(
+      docs.map((p) => serializePayout(p)),
+      total,
+      pg
+    )
+  );
 });
 
 const payoutSchema = z.object({
@@ -135,7 +152,12 @@ router.post('/payouts', requireRole('provider'), writeLimiter, validate(payoutSc
   const payout = await Payout.create({ provider: req.user._id, ...d, accountLast4: d.accountNumber.slice(-4) });
   try {
     const tx = await move(req.user._id, -d.amount, 'payout', { payout: payout._id, note: `Withdrawal to ${d.method} ****${payout.accountLast4}` });
-    await notifyAdmins({ type: 'payout', title: 'Withdrawal requested', body: `${req.user.name} asked to withdraw ${formatPKR(d.amount)}.`, link: '/admin/finance' });
+    await notifyAdmins({
+      type: 'payout',
+      title: 'Withdrawal requested',
+      body: `${req.user.name} asked to withdraw ${formatPKR(d.amount)}.`,
+      link: '/admin/finance',
+    });
     res.status(201).json({ payout: serializePayout(payout), balance: tx.balanceAfter });
   } catch (err) {
     await Payout.deleteOne({ _id: payout._id });

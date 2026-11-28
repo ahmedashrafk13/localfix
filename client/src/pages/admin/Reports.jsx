@@ -34,12 +34,19 @@ function TargetPreview({ report }) {
       {report.targetType === 'user' && (
         <p className="mt-1 font-semibold text-ink">
           {t.name} <span className="font-normal text-muted">({t.email})</span>{' '}
-          <Badge tone={t.status === 'active' ? 'success' : 'danger'} className="ml-1 capitalize">{t.status}</Badge>
+          <Badge tone={t.status === 'active' ? 'success' : 'danger'} className="ml-1 capitalize">
+            {t.status}
+          </Badge>
         </p>
       )}
       {report.targetType === 'request' && (
         <p className="mt-1 font-semibold text-ink">
-          {t.title} {t.removed && <Badge tone="danger" className="ml-1">Removed</Badge>}
+          {t.title}{' '}
+          {t.removed && (
+            <Badge tone="danger" className="ml-1">
+              Removed
+            </Badge>
+          )}
         </p>
       )}
       {report.targetType === 'review' && (
@@ -49,11 +56,20 @@ function TargetPreview({ report }) {
       )}
       {report.targetType === 'message' && (
         <p className="mt-1 text-ink-2">
-          &ldquo;{t.text}&rdquo; {t.removed && <Badge tone="danger" className="ml-1">Deleted</Badge>}
+          &ldquo;{t.text}&rdquo;{' '}
+          {t.removed && (
+            <Badge tone="danger" className="ml-1">
+              Deleted
+            </Badge>
+          )}
         </p>
       )}
       {t.link && (
-        <Link to={t.link} target="_blank" className="mt-2 inline-flex items-center gap-1 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <Link
+          to={t.link}
+          target="_blank"
+          className="mt-2 inline-flex items-center gap-1 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           Open <ArrowSquareOutIcon size={14} aria-hidden="true" />
         </Link>
       )}
@@ -144,7 +160,11 @@ export default function Reports() {
       ) : loading && !data ? (
         <CardListSkeleton count={3} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={FlagIcon} title={status === 'open' ? 'No open reports' : 'Nothing here'} description="Reports from users appear here and in your notifications." />
+        <EmptyState
+          icon={FlagIcon}
+          title={status === 'open' ? 'No open reports' : 'Nothing here'}
+          description="Reports from users appear here and in your notifications."
+        />
       ) : (
         <ul className="grid gap-4">
           {data.items.map((r) => {
@@ -154,8 +174,12 @@ export default function Reports() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone="danger" icon={FlagIcon}>{REASONS[r.reason] || r.reason}</Badge>
-                      <span className="text-sm text-muted" title={formatDateTime(r.createdAt)}>{timeAgo(r.createdAt)}</span>
+                      <Badge tone="danger" icon={FlagIcon}>
+                        {REASONS[r.reason] || r.reason}
+                      </Badge>
+                      <span className="text-sm text-muted" title={formatDateTime(r.createdAt)}>
+                        {timeAgo(r.createdAt)}
+                      </span>
                     </div>
                     <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
                       <Avatar src={r.reporter.avatar} name={r.reporter.name} size="xs" />
@@ -164,7 +188,8 @@ export default function Reports() {
                   </div>
                   {r.status !== 'open' && (
                     <Badge tone={r.status === 'resolved' ? 'success' : 'neutral'} className="capitalize">
-                      {r.status}{r.handledBy ? ` by ${r.handledBy}` : ''}
+                      {r.status}
+                      {r.handledBy ? ` by ${r.handledBy}` : ''}
                     </Badge>
                   )}
                 </div>
@@ -176,12 +201,24 @@ export default function Reports() {
                 {r.status === 'open' && (
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                     {act?.show(r.target) && (
-                      <Button size="sm" variant="danger" icon={act.icon} onClick={() => { setAction({ report: r, kind: act.kind }); setReasonError(''); }}>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        icon={act.icon}
+                        onClick={() => {
+                          setAction({ report: r, kind: act.kind });
+                          setReasonError('');
+                        }}
+                      >
                         {act.label}
                       </Button>
                     )}
-                    <Button size="sm" variant="secondary" icon={CheckIcon} onClick={() => setClosing({ report: r, status: 'resolved' })}>Mark resolved</Button>
-                    <Button size="sm" variant="ghost" icon={XIcon} onClick={() => setClosing({ report: r, status: 'dismissed' })}>Dismiss</Button>
+                    <Button size="sm" variant="secondary" icon={CheckIcon} onClick={() => setClosing({ report: r, status: 'resolved' })}>
+                      Mark resolved
+                    </Button>
+                    <Button size="sm" variant="ghost" icon={XIcon} onClick={() => setClosing({ report: r, status: 'dismissed' })}>
+                      Dismiss
+                    </Button>
                   </div>
                 )}
               </li>
@@ -197,8 +234,12 @@ export default function Reports() {
         description="The reporter is notified of the outcome."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setClosing(null)}>Cancel</Button>
-            <Button loading={busy} onClick={close}>{closing?.status === 'resolved' ? 'Resolve' : 'Dismiss'}</Button>
+            <Button variant="ghost" onClick={() => setClosing(null)}>
+              Cancel
+            </Button>
+            <Button loading={busy} onClick={close}>
+              {closing?.status === 'resolved' ? 'Resolve' : 'Dismiss'}
+            </Button>
           </>
         }
       >
@@ -214,8 +255,12 @@ export default function Reports() {
         description="This takes effect immediately and resolves the report."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setAction(null)}>Cancel</Button>
-            <Button variant="danger" loading={busy} onClick={moderate}>Confirm</Button>
+            <Button variant="ghost" onClick={() => setAction(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={busy} onClick={moderate}>
+              Confirm
+            </Button>
           </>
         }
       >
@@ -225,7 +270,9 @@ export default function Reports() {
           </Field>
         ) : (
           <p className="text-sm text-ink-2">
-            {action?.kind === 'hide-review' ? 'The review will be hidden from the profile and removed from the rating.' : 'The message text will be replaced with a moderation notice for both people.'}
+            {action?.kind === 'hide-review'
+              ? 'The review will be hidden from the profile and removed from the rating.'
+              : 'The message text will be replaced with a moderation notice for both people.'}
           </p>
         )}
       </Modal>

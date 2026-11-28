@@ -136,7 +136,9 @@ function EditRequestModal({ open, onClose, request, onSaved }) {
           {(p) => <Input {...p} maxLength={100} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />}
         </Field>
         <Field label="Description" required error={errors.description}>
-          {(p) => <Textarea {...p} rows={5} maxLength={2000} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />}
+          {(p) => (
+            <Textarea {...p} rows={5} maxLength={2000} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+          )}
         </Field>
         <Field label="House address" optional help="Only shared with the provider you hire." error={errors.address}>
           {(p) => <Input {...p} maxLength={200} value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />}
@@ -194,7 +196,13 @@ function ReviewForm({ request, onDone }) {
       <Field label="Tell others about the job" optional help="Was the provider on time? Was the price fair? Was the work tidy?">
         {(p) => <Textarea {...p} rows={4} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />}
       </Field>
-      <ImagePicker files={photos} onChange={setPhotos} max={3} label="Add photos of the finished work" help="Optional. Up to 3 photos, shown with your review." />
+      <ImagePicker
+        files={photos}
+        onChange={setPhotos}
+        max={3}
+        label="Add photos of the finished work"
+        help="Optional. Up to 3 photos, shown with your review."
+      />
       {error && (
         <p className="text-sm font-medium text-danger" role="alert">
           {error}
@@ -230,7 +238,9 @@ function OwnerPanel({ r, reload, offersKey }) {
     setBusy(true);
     try {
       await api.post(`/requests/${r.id}/complete`);
-      toast.success(escrow && !r.payment.disputed ? 'Completed. The payment has been released to your provider.' : 'Marked as completed. Please leave a review.');
+      toast.success(
+        escrow && !r.payment.disputed ? 'Completed. The payment has been released to your provider.' : 'Marked as completed. Please leave a review.'
+      );
       setConfirmDone(false);
       reload();
     } catch (err) {
@@ -270,7 +280,10 @@ function OwnerPanel({ r, reload, offersKey }) {
           </InlineAlert>
         )}
         <Card>
-          <CardHeader title={r.status === 'completed' ? 'Completed by' : 'Your provider'} description={r.status === 'assigned' ? `Hired ${timeAgo(r.assignedAt)}` : `Completed ${formatDate(r.completedAt)}`} />
+          <CardHeader
+            title={r.status === 'completed' ? 'Completed by' : 'Your provider'}
+            description={r.status === 'assigned' ? `Hired ${timeAgo(r.assignedAt)}` : `Completed ${formatDate(r.completedAt)}`}
+          />
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <Avatar src={p.avatar} name={p.name} size="lg" />
@@ -283,7 +296,10 @@ function OwnerPanel({ r, reload, offersKey }) {
                 </p>
                 <Stars value={p.ratingAvg} showValue count={p.ratingCount} size={14} />
                 {p.phone && (
-                  <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                  <a
+                    href={`tel:${p.phone.replace(/\s/g, '')}`}
+                    className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
                     <PhoneIcon size={16} aria-hidden="true" />
                     {p.phone}
                   </a>
@@ -419,84 +435,89 @@ function ProviderPanel({ r, reload }) {
   if (hired) {
     return (
       <div className="space-y-6">
-      <DisputeBanner dispute={r.dispute} />
-      <Card className="border-success/40">
-        <div className="flex items-start gap-3">
-          <HandshakeIcon size={28} className="shrink-0 text-success" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-ink">{r.status === 'completed' ? 'Job completed' : 'You got this job'}</h2>
-            <p className="mt-1 text-sm text-ink-2">
-              Agreed price <strong>{pkr(offer?.price)}</strong>
-              {offer ? `, arrival within ${eta(offer.etaMinutes)}` : ''}.
-            </p>
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-muted">Customer</dt>
-                <dd className="font-semibold text-ink">{r.customer.name}</dd>
-              </div>
-              {r.customer.phone && (
+        <DisputeBanner dispute={r.dispute} />
+        <Card className="border-success/40">
+          <div className="flex items-start gap-3">
+            <HandshakeIcon size={28} className="shrink-0 text-success" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-bold text-ink">{r.status === 'completed' ? 'Job completed' : 'You got this job'}</h2>
+              <p className="mt-1 text-sm text-ink-2">
+                Agreed price <strong>{pkr(offer?.price)}</strong>
+                {offer ? `, arrival within ${eta(offer.etaMinutes)}` : ''}.
+              </p>
+              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted">Phone</dt>
-                  <dd>
-                    <a href={`tel:${r.customer.phone.replace(/\s/g, '')}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
-                      {r.customer.phone}
-                    </a>
+                  <dt className="text-muted">Customer</dt>
+                  <dd className="font-semibold text-ink">{r.customer.name}</dd>
+                </div>
+                {r.customer.phone && (
+                  <div>
+                    <dt className="text-muted">Phone</dt>
+                    <dd>
+                      <a
+                        href={`tel:${r.customer.phone.replace(/\s/g, '')}`}
+                        className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                      >
+                        {r.customer.phone}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                <div className="sm:col-span-2">
+                  <dt className="text-muted">Address</dt>
+                  <dd className="font-semibold text-ink">
+                    {r.location.address || `${r.location.area}, ${r.location.city} (ask the customer for the house number)`}
                   </dd>
                 </div>
-              )}
-              <div className="sm:col-span-2">
-                <dt className="text-muted">Address</dt>
-                <dd className="font-semibold text-ink">{r.location.address || `${r.location.area}, ${r.location.city} (ask the customer for the house number)`}</dd>
-              </div>
-            </dl>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button variant="secondary" icon={ChatCircleDotsIcon} onClick={openChat}>
-                Message customer
-              </Button>
-              {r.status === 'assigned' && <CalendarLink requestId={r.id} />}
-              {r.status === 'assigned' &&
-                (r.providerMarkedDoneAt ? (
-                  <p className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-success">
-                    <CheckCircleIcon size={18} weight="fill" aria-hidden="true" /> Marked done, waiting for the customer
-                  </p>
-                ) : (
-                  <Button variant="success" icon={CheckCircleIcon} onClick={() => setMarking(true)}>
-                    Mark job as done
+              </dl>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Button variant="secondary" icon={ChatCircleDotsIcon} onClick={openChat}>
+                  Message customer
+                </Button>
+                {r.status === 'assigned' && <CalendarLink requestId={r.id} />}
+                {r.status === 'assigned' &&
+                  (r.providerMarkedDoneAt ? (
+                    <p className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-success">
+                      <CheckCircleIcon size={18} weight="fill" aria-hidden="true" /> Marked done, waiting for the customer
+                    </p>
+                  ) : (
+                    <Button variant="success" icon={CheckCircleIcon} onClick={() => setMarking(true)}>
+                      Mark job as done
+                    </Button>
+                  ))}
+                {canDispute(r) && (
+                  <Button variant="ghost" icon={ScalesIcon} onClick={() => setDisputing(true)}>
+                    Report a problem
                   </Button>
-                ))}
-              {canDispute(r) && (
-                <Button variant="ghost" icon={ScalesIcon} onClick={() => setDisputing(true)}>
-                  Report a problem
-                </Button>
-              )}
-              {r.status === 'assigned' && !r.providerMarkedDoneAt && (
-                <Button variant="danger-ghost" onClick={() => setDropping(true)}>
-                  I cannot do this job
-                </Button>
-              )}
+                )}
+                {r.status === 'assigned' && !r.providerMarkedDoneAt && (
+                  <Button variant="danger-ghost" onClick={() => setDropping(true)}>
+                    I cannot do this job
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-        <ConfirmDialog
-          open={marking}
-          onClose={() => setMarking(false)}
-          onConfirm={markDone}
-          busy={busy}
-          tone="success"
-          title="Mark this job as done?"
-          description={
-            r.payment?.status === 'held'
-              ? 'The customer will be asked to confirm. When they do, the payment is released to your wallet.'
-              : 'The customer will be asked to confirm. Once they do, the job counts towards your record.'
-          }
-          confirmLabel="Mark as done"
-        />
-      </Card>
-      <PaymentCard request={r} payment={r.payment} price={r.agreedPrice} role="provider" reload={reload} />
-      <JobTracker request={r} role="provider" reload={reload} />
-      {r.status === 'completed' && <RateCustomerCard request={r} reload={reload} />}
-      {dropping && <ProviderWithdrawDialog open={dropping} onClose={() => setDropping(false)} request={r} onDone={() => navigate('/provider/offers')} />}
-      {disputing && <DisputeDialog open={disputing} onClose={() => setDisputing(false)} request={r} hasEscrow={r.payment?.status === 'held'} />}
+          <ConfirmDialog
+            open={marking}
+            onClose={() => setMarking(false)}
+            onConfirm={markDone}
+            busy={busy}
+            tone="success"
+            title="Mark this job as done?"
+            description={
+              r.payment?.status === 'held'
+                ? 'The customer will be asked to confirm. When they do, the payment is released to your wallet.'
+                : 'The customer will be asked to confirm. Once they do, the job counts towards your record.'
+            }
+            confirmLabel="Mark as done"
+          />
+        </Card>
+        <PaymentCard request={r} payment={r.payment} price={r.agreedPrice} role="provider" reload={reload} />
+        <JobTracker request={r} role="provider" reload={reload} />
+        {r.status === 'completed' && <RateCustomerCard request={r} reload={reload} />}
+        {dropping && <ProviderWithdrawDialog open={dropping} onClose={() => setDropping(false)} request={r} onDone={() => navigate('/provider/offers')} />}
+        {disputing && <DisputeDialog open={disputing} onClose={() => setDisputing(false)} request={r} hasEscrow={r.payment?.status === 'held'} />}
       </div>
     );
   }
@@ -529,7 +550,9 @@ function ProviderPanel({ r, reload }) {
             </Button>
           </div>
         )}
-        {offer.status === 'rejected' && <p className="mt-4 text-sm text-muted">The customer chose another provider for this job. New requests are waiting in Find work.</p>}
+        {offer.status === 'rejected' && (
+          <p className="mt-4 text-sm text-muted">The customer chose another provider for this job. New requests are waiting in Find work.</p>
+        )}
         <ConfirmDialog
           open={withdrawing}
           onClose={() => setWithdrawing(false)}
@@ -545,7 +568,14 @@ function ProviderPanel({ r, reload }) {
   }
 
   if (r.status !== 'open') {
-    return <EmptyState icon={ClockIcon} title="This request is closed" description="It is no longer accepting offers." action={<ButtonLink to="/provider/requests">Find other work</ButtonLink>} />;
+    return (
+      <EmptyState
+        icon={ClockIcon}
+        title="This request is closed"
+        description="It is no longer accepting offers."
+        action={<ButtonLink to="/provider/requests">Find other work</ButtonLink>}
+      />
+    );
   }
 
   return (
@@ -569,9 +599,25 @@ function ProviderPanel({ r, reload }) {
         </div>
       )}
       {verified ? (
-        <OfferForm categorySlug={r.category?.slug} initial={editing ? offer : undefined} onSubmit={send} onCancel={editing ? () => setEditing(false) : undefined} submitLabel={editing ? 'Save changes' : 'Send offer'} busy={busy} />
+        <OfferForm
+          categorySlug={r.category?.slug}
+          initial={editing ? offer : undefined}
+          onSubmit={send}
+          onCancel={editing ? () => setEditing(false) : undefined}
+          submitLabel={editing ? 'Save changes' : 'Send offer'}
+          busy={busy}
+        />
       ) : (
-        <InlineAlert tone="warning" icon={ShieldCheckIcon} title="Verification required" action={<ButtonLink to="/provider/profile#verification" size="sm" variant="secondary">Verify now</ButtonLink>}>
+        <InlineAlert
+          tone="warning"
+          icon={ShieldCheckIcon}
+          title="Verification required"
+          action={
+            <ButtonLink to="/provider/profile#verification" size="sm" variant="secondary">
+              Verify now
+            </ButtonLink>
+          }
+        >
           {user.provider?.verification?.status === 'pending'
             ? 'Your documents are being reviewed. You can send offers as soon as you are verified.'
             : 'Upload your CNIC so our team can verify you. Then you can send offers.'}
@@ -627,7 +673,11 @@ export default function RequestDetails() {
 
   // Web Share API on phones, clipboard everywhere else.
   const share = async () => {
-    const payload = { title: `LocalFix: ${r.title}`, text: `${r.category?.name || 'Repair'} job in ${r.location.area}, ${r.location.city}`, url: window.location.href };
+    const payload = {
+      title: `LocalFix: ${r.title}`,
+      text: `${r.category?.name || 'Repair'} job in ${r.location.area}, ${r.location.city}`,
+      url: window.location.href,
+    };
     try {
       if (navigator.share) await navigator.share(payload);
       else {
@@ -670,7 +720,12 @@ export default function RequestDetails() {
     return (
       <div className="container-page py-12">
         {error.status === 404 ? (
-          <EmptyState icon={WarningIcon} title="Request not found" description="It may have been cancelled, completed or removed." action={<ButtonLink to="/requests">Browse open requests</ButtonLink>} />
+          <EmptyState
+            icon={WarningIcon}
+            title="Request not found"
+            description="It may have been cancelled, completed or removed."
+            action={<ButtonLink to="/requests">Browse open requests</ButtonLink>}
+          />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
@@ -685,7 +740,10 @@ export default function RequestDetails() {
 
   return (
     <div className="container-page py-6 sm:py-8">
-      <Link to={isOwner ? '/customer/requests' : isProvider ? '/provider/requests' : '/requests'} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+      <Link
+        to={isOwner ? '/customer/requests' : isProvider ? '/provider/requests' : '/requests'}
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"
+      >
         <ArrowLeftIcon size={16} aria-hidden="true" />
         {isOwner ? 'My requests' : isProvider ? 'Find work' : 'All requests'}
       </Link>
@@ -790,7 +848,15 @@ export default function RequestDetails() {
             </InlineAlert>
           )}
           {user?.role === 'customer' && !isOwner && (
-            <InlineAlert tone="info" title="Need something similar?" action={<ButtonLink to={`/post-request?category=${r.category?.slug}`} size="sm" variant="secondary">Post your own request</ButtonLink>}>
+            <InlineAlert
+              tone="info"
+              title="Need something similar?"
+              action={
+                <ButtonLink to={`/post-request?category=${r.category?.slug}`} size="sm" variant="secondary">
+                  Post your own request
+                </ButtonLink>
+              }
+            >
               Only providers can send offers on other people's requests.
             </InlineAlert>
           )}
@@ -815,7 +881,9 @@ export default function RequestDetails() {
                   {r.location.area}, {r.location.city}
                 </p>
               )}
-              {r.location.approximate && <p className="mt-2 text-xs text-muted">The circle shows the area only. The exact address is shared with the hired provider.</p>}
+              {r.location.approximate && (
+                <p className="mt-2 text-xs text-muted">The circle shows the area only. The exact address is shared with the hired provider.</p>
+              )}
             </div>
           </Card>
 
@@ -855,7 +923,10 @@ export default function RequestDetails() {
               <li>Never send a large advance payment.</li>
               <li>Report anything that does not feel right.</li>
             </ul>
-            <Link to="/safety" className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+            <Link
+              to="/safety"
+              className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+            >
               Safety guide
             </Link>
           </Card>
@@ -863,7 +934,12 @@ export default function RequestDetails() {
       </div>
 
       {isOwner && r.status === 'open' && editOpen && (
-        <EditRequestModal open={editOpen} onClose={() => setEditOpen(false)} request={r} onSaved={(req) => setData((d) => ({ ...d, request: { ...d.request, ...req } }))} />
+        <EditRequestModal
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          request={r}
+          onSaved={(req) => setData((d) => ({ ...d, request: { ...d.request, ...req } }))}
+        />
       )}
       <ConfirmDialog
         open={cancelOpen}
@@ -876,7 +952,9 @@ export default function RequestDetails() {
         confirmLabel="Cancel request"
       >
         <Field label="Reason" optional help="Shared with providers who made an offer.">
-          {(p) => <Input {...p} maxLength={300} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="For example: fixed it myself" />}
+          {(p) => (
+            <Input {...p} maxLength={300} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="For example: fixed it myself" />
+          )}
         </Field>
       </ConfirmDialog>
     </div>

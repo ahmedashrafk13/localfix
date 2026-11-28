@@ -98,10 +98,7 @@ export function defaultNotificationPrefs() {
     push: { offers: true, messages: true, jobs: true, payments: true, account: true },
   };
 }
-const channelSchema = new Schema(
-  Object.fromEntries(NOTIFICATION_GROUPS.map((g) => [g, { type: Boolean, default: true }])),
-  { _id: false }
-);
+const channelSchema = new Schema(Object.fromEntries(NOTIFICATION_GROUPS.map((g) => [g, { type: Boolean, default: true }])), { _id: false });
 
 const userSchema = new Schema(
   {

@@ -55,7 +55,13 @@ export function ImageGallery({ images = [], alt = 'Photo', className = '', thumb
         createPortal(
           // Escape closes the viewer (document keydown listener above); the backdrop click is a mouse convenience.
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={close}>
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo viewer"
+            onClick={close}
+          >
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
             <img
               src={current.url}
@@ -63,8 +69,16 @@ export function ImageGallery({ images = [], alt = 'Photo', className = '', thumb
               className="max-h-[85dvh] max-w-full rounded-2xl object-contain"
               onClick={(e) => e.stopPropagation()}
             />
-            {current.caption && <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-md bg-zinc-900/80 px-4 py-1.5 text-sm text-white">{current.caption}</p>}
-            <button type="button" onClick={close} className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Close viewer" autoFocus>
+            {current.caption && (
+              <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-md bg-zinc-900/80 px-4 py-1.5 text-sm text-white">{current.caption}</p>
+            )}
+            <button
+              type="button"
+              onClick={close}
+              className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              aria-label="Close viewer"
+              autoFocus
+            >
               <XIcon size={20} />
             </button>
             {items.length > 1 && (

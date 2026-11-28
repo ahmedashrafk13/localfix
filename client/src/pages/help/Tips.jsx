@@ -41,7 +41,14 @@ export default function Tips() {
             <Link to={`/tips/${first.slug}`} className="group grid overflow-hidden rounded-[1.75rem] border border-line bg-surface md:grid-cols-[1.3fr_1fr]">
               <div className="aspect-[16/10] overflow-hidden bg-surface-3 md:aspect-auto">
                 {first.cover && (
-                  <img src={first.cover} alt="" width="1400" height="800" decoding="async" className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]" />
+                  <img
+                    src={first.cover}
+                    alt=""
+                    width="1400"
+                    height="800"
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                  />
                 )}
               </div>
               <div className="flex flex-col justify-center p-6 sm:p-10">
@@ -59,7 +66,15 @@ export default function Tips() {
                   <Link to={`/tips/${t.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
                     <div className="aspect-[16/9] overflow-hidden bg-surface-3">
                       {t.cover && (
-                        <img src={t.cover} alt="" width="800" height="450" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]" />
+                        <img
+                          src={t.cover}
+                          alt=""
+                          width="800"
+                          height="450"
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                        />
                       )}
                     </div>
                     <div className="flex flex-1 flex-col p-5">

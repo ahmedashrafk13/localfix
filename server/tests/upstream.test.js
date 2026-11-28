@@ -47,7 +47,10 @@ describe('upstream client', () => {
   });
 
   test('times out a hanging upstream', async () => {
-    setUpstreamFetch((url, { signal }) => new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))));
+    setUpstreamFetch(
+      (url, { signal }) =>
+        new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))))
+    );
     const up = make({ timeoutMs: 20, retries: 0 });
     await assert.rejects(up.getJson('/slow'), (err) => err.code === 'timeout');
   });

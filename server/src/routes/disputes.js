@@ -45,7 +45,13 @@ export function serializeDispute(d, viewer, { detail = false } = {}) {
       ? {
           // Evidence is private: it is streamed through an endpoint that checks who is asking.
           evidence: (d.evidence || []).map((_, i) => `/api/disputes/${d._id}/evidence/${i}`),
-          comments: (d.comments || []).map((c) => ({ id: c._id.toString(), role: c.role, text: c.text, mine: sameId(c.author, viewer._id), createdAt: c.createdAt })),
+          comments: (d.comments || []).map((c) => ({
+            id: c._id.toString(),
+            role: c.role,
+            text: c.text,
+            mine: sameId(c.author, viewer._id),
+            createdAt: c.createdAt,
+          })),
           payment: d.payment?._id ? serializePayment(d.payment, viewer) : null,
         }
       : {}),
@@ -64,8 +70,17 @@ async function loadDispute(req) {
 router.get('/', async (req, res) => {
   const filter = { $or: [{ customer: req.user._id }, { provider: req.user._id }] };
   const pg = paginate(req.query, { defaultLimit: 20 });
-  const [docs, total] = await Promise.all([Dispute.find(filter).sort({ createdAt: -1 }).skip(pg.skip).limit(pg.limit).populate(POPULATE), Dispute.countDocuments(filter)]);
-  res.json(pageResult(docs.map((d) => serializeDispute(d, req.user)), total, pg));
+  const [docs, total] = await Promise.all([
+    Dispute.find(filter).sort({ createdAt: -1 }).skip(pg.skip).limit(pg.limit).populate(POPULATE),
+    Dispute.countDocuments(filter),
+  ]);
+  res.json(
+    pageResult(
+      docs.map((d) => serializeDispute(d, req.user)),
+      total,
+      pg
+    )
+  );
 });
 
 router.get('/:id', async (req, res) => {
@@ -100,7 +115,13 @@ router.post('/:id/comments', writeLimiter, validate(z.object({ text: z.string().
     body: req.body.text.slice(0, 140),
     link: `/disputes/${d._id}`,
   });
-  if (role !== 'admin') await notifyAdmins({ type: 'dispute', title: 'New message in a dispute', body: `${req.user.name}: ${req.body.text.slice(0, 120)}`, link: '/admin/disputes' });
+  if (role !== 'admin')
+    await notifyAdmins({
+      type: 'dispute',
+      title: 'New message in a dispute',
+      body: `${req.user.name}: ${req.body.text.slice(0, 120)}`,
+      link: '/admin/disputes',
+    });
   res.status(201).json({ dispute: serializeDispute(d, req.user, { detail: true }) });
 });
 

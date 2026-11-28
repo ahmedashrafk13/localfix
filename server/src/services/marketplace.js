@@ -42,7 +42,12 @@ export async function refreshProviderRating(providerId) {
 
 /** Median minutes between a request being posted and this provider's offer, over their last 30 offers. */
 export async function refreshResponseTime(providerId) {
-  const offers = await Offer.find({ provider: providerId }).sort({ createdAt: -1 }).limit(30).select('createdAt request').populate('request', 'createdAt').lean();
+  const offers = await Offer.find({ provider: providerId })
+    .sort({ createdAt: -1 })
+    .limit(30)
+    .select('createdAt request')
+    .populate('request', 'createdAt')
+    .lean();
   const mins = offers
     .filter((o) => o.request)
     .map((o) => (new Date(o.createdAt) - new Date(o.request.createdAt)) / 60_000)

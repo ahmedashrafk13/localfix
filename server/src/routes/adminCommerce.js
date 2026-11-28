@@ -28,10 +28,21 @@ router.get('/finance', async (req, res) => {
   const settled = { status: { $in: ['released', 'cash_paid', 'partially_refunded'] } };
 
   const [totals, byMethod, escrow, liabilities, pendingPayouts, paidOut, daily, topEarners, openDisputes] = await Promise.all([
-    Payment.aggregate([{ $match: settled }, { $group: { _id: null, gmv: { $sum: '$amount' }, fees: { $sum: '$fee' }, discounts: { $sum: '$discount' }, tips: { $sum: '$tip' }, jobs: { $sum: 1 } } }]),
+    Payment.aggregate([
+      { $match: settled },
+      { $group: { _id: null, gmv: { $sum: '$amount' }, fees: { $sum: '$fee' }, discounts: { $sum: '$discount' }, tips: { $sum: '$tip' }, jobs: { $sum: 1 } } },
+    ]),
     Payment.aggregate([{ $match: settled }, { $group: { _id: '$method', amount: { $sum: '$amount' }, n: { $sum: 1 } } }]),
     Payment.aggregate([{ $match: { status: 'held' } }, { $group: { _id: null, total: { $sum: '$amount' }, n: { $sum: 1 } } }]),
-    Wallet.aggregate([{ $group: { _id: null, positive: { $sum: { $cond: [{ $gt: ['$balance', 0] }, '$balance', 0] } }, owed: { $sum: { $cond: [{ $lt: ['$balance', 0] }, '$balance', 0] } } } }]),
+    Wallet.aggregate([
+      {
+        $group: {
+          _id: null,
+          positive: { $sum: { $cond: [{ $gt: ['$balance', 0] }, '$balance', 0] } },
+          owed: { $sum: { $cond: [{ $lt: ['$balance', 0] }, '$balance', 0] } },
+        },
+      },
+    ]),
     Payout.aggregate([{ $match: { status: 'requested' } }, { $group: { _id: null, total: { $sum: '$amount' }, n: { $sum: 1 } } }]),
     Payout.aggregate([{ $match: { status: 'paid' } }, { $group: { _id: null, total: { $sum: '$amount' } } }]),
     Payment.aggregate([
@@ -84,7 +95,10 @@ router.get('/transactions', async (req, res) => {
   ]);
   res.json(
     pageResult(
-      docs.map((d) => ({ ...serializeTransaction(d), user: d.user ? { id: d.user._id.toString(), name: d.user.name, avatar: d.user.avatar || '', role: d.user.role } : null })),
+      docs.map((d) => ({
+        ...serializeTransaction(d),
+        user: d.user ? { id: d.user._id.toString(), name: d.user.name, avatar: d.user.avatar || '', role: d.user.role } : null,
+      })),
       total,
       pg
     )
@@ -94,14 +108,29 @@ router.get('/transactions', async (req, res) => {
 /** Manual correction of a wallet (goodwill credit, fixing a mistake). Always audited. */
 router.post(
   '/wallets/:userId/adjust',
-  validate(z.object({ amount: z.coerce.number().int().min(-1_000_000).max(1_000_000).refine((n) => n !== 0, 'Enter an amount.'), note: z.string().trim().min(5, 'Say why, for the audit log.').max(200) })),
+  validate(
+    z.object({
+      amount: z.coerce
+        .number()
+        .int()
+        .min(-1_000_000)
+        .max(1_000_000)
+        .refine((n) => n !== 0, 'Enter an amount.'),
+      note: z.string().trim().min(5, 'Say why, for the audit log.').max(200),
+    })
+  ),
   async (req, res) => {
     assertObjectId(req.params.userId, 'User');
     const user = await User.findById(req.params.userId).select('name role');
     if (!user || user.role === 'admin') throw notFound('User not found.');
     const tx = await move(user._id, req.body.amount, 'adjustment', { note: req.body.note, allowNegative: true });
     audit(req, 'wallet.adjust', { targetType: 'user', targetId: user._id, summary: `${formatPKR(req.body.amount)} for ${user.name}: ${req.body.note}` });
-    await notify(user._id, { type: 'payment', title: `Wallet ${req.body.amount > 0 ? 'credit' : 'correction'}: ${formatPKR(Math.abs(req.body.amount))}`, body: req.body.note, link: '/wallet' });
+    await notify(user._id, {
+      type: 'payment',
+      title: `Wallet ${req.body.amount > 0 ? 'credit' : 'correction'}: ${formatPKR(Math.abs(req.body.amount))}`,
+      body: req.body.note,
+      link: '/wallet',
+    });
     res.status(201).json({ transaction: serializeTransaction(tx), balance: tx.balanceAfter });
   }
 );
@@ -116,7 +145,13 @@ router.get('/payouts', async (req, res) => {
     Payout.find(filter).sort({ status: -1, createdAt: -1 }).skip(pg.skip).limit(pg.limit).populate('provider', 'name avatar email'),
     Payout.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((p) => serializePayout(p, { admin: true })), total, pg));
+  res.json(
+    pageResult(
+      docs.map((p) => serializePayout(p, { admin: true })),
+      total,
+      pg
+    )
+  );
 });
 
 /** The full account number is shown only on request, and every look is recorded in the audit log. */
@@ -124,7 +159,11 @@ router.get('/payouts/:id/account', async (req, res) => {
   assertObjectId(req.params.id, 'Withdrawal');
   const payout = await Payout.findById(req.params.id).select('+accountNumber');
   if (!payout) throw notFound('Withdrawal not found.');
-  audit(req, 'payout.view_account', { targetType: 'payout', targetId: payout._id, summary: `Viewed the account number for a ${formatPKR(payout.amount)} withdrawal` });
+  audit(req, 'payout.view_account', {
+    targetType: 'payout',
+    targetId: payout._id,
+    summary: `Viewed the account number for a ${formatPKR(payout.amount)} withdrawal`,
+  });
   res.json({ accountNumber: payout.accountNumber, accountTitle: payout.accountTitle, method: payout.method });
 });
 
@@ -148,11 +187,18 @@ router.patch('/payouts/:id', validate(payoutDecision), async (req, res) => {
   if (status === 'rejected') {
     await move(payout.provider._id, payout.amount, 'payout_reversal', { payout: payout._id, note: `Withdrawal rejected: ${note}` });
   }
-  audit(req, `payout.${status}`, { targetType: 'payout', targetId: payout._id, summary: `${formatPKR(payout.amount)} to ${payout.provider.name}${reference ? ` (ref ${reference})` : ''}` });
+  audit(req, `payout.${status}`, {
+    targetType: 'payout',
+    targetId: payout._id,
+    summary: `${formatPKR(payout.amount)} to ${payout.provider.name}${reference ? ` (ref ${reference})` : ''}`,
+  });
   await notify(payout.provider._id, {
     type: 'payout',
     title: status === 'paid' ? `${formatPKR(payout.amount)} sent to your account` : 'Withdrawal rejected',
-    body: status === 'paid' ? `Paid to ${payout.method} ****${payout.accountLast4}.${reference ? ` Reference ${reference}.` : ''}` : `${note} The money is back in your wallet.`,
+    body:
+      status === 'paid'
+        ? `Paid to ${payout.method} ****${payout.accountLast4}.${reference ? ` Reference ${reference}.` : ''}`
+        : `${note} The money is back in your wallet.`,
     link: '/wallet',
   });
   res.json({ payout: serializePayout(payout, { admin: true }) });
@@ -176,7 +222,14 @@ router.get('/disputes', async (req, res) => {
     Dispute.countDocuments(filter),
     Dispute.countDocuments({ status: 'open' }),
   ]);
-  res.json({ ...pageResult(docs.map((d) => serializeDispute(d, req.user, { detail: true })), total, pg), open });
+  res.json({
+    ...pageResult(
+      docs.map((d) => serializeDispute(d, req.user, { detail: true })),
+      total,
+      pg
+    ),
+    open,
+  });
 });
 
 const resolveSchema = z.object({
@@ -213,7 +266,11 @@ router.post('/disputes/:id/resolve', validate(resolveSchema), async (req, res) =
     await request.save();
     await systemNote(request._id, dispute.provider, `The dispute was resolved by LocalFix with ${RESOLUTION_TEXT[resolution]}.`);
   }
-  audit(req, 'dispute.resolve', { targetType: 'dispute', targetId: dispute._id, summary: `${resolution}${refunded ? ` (${formatPKR(refunded)} refunded)` : ''}: ${note.slice(0, 120)}` });
+  audit(req, 'dispute.resolve', {
+    targetType: 'dispute',
+    targetId: dispute._id,
+    summary: `${resolution}${refunded ? ` (${formatPKR(refunded)} refunded)` : ''}: ${note.slice(0, 120)}`,
+  });
   await notify([dispute.customer, dispute.provider], {
     type: 'dispute',
     title: 'Your dispute has been resolved',
@@ -244,7 +301,11 @@ const serializePromo = (p) => ({
 
 const promoSchema = z
   .object({
-    code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'Use 3 to 20 letters and numbers.'),
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{3,20}$/, 'Use 3 to 20 letters and numbers.'),
     description: z.string().trim().max(140).optional().default(''),
     kind: z.enum(['percent', 'fixed']),
     value: z.coerce.number().int().min(1),
@@ -265,19 +326,35 @@ router.get('/promos', async (req, res) => {
 router.post('/promos', validate(promoSchema), async (req, res) => {
   if (await Promo.exists({ code: req.body.code })) throw conflict('A promo code with this name already exists.');
   const d = req.body;
-  const promo = await Promo.create({ ...d, maxDiscount: d.maxDiscount ?? undefined, usageLimit: d.usageLimit ?? undefined, expiresAt: d.expiresAt ?? undefined });
+  const promo = await Promo.create({
+    ...d,
+    maxDiscount: d.maxDiscount ?? undefined,
+    usageLimit: d.usageLimit ?? undefined,
+    expiresAt: d.expiresAt ?? undefined,
+  });
   res.status(201).json({ promo: serializePromo(promo) });
 });
 
-router.patch('/promos/:id', validate(z.object({ active: z.boolean().optional(), description: z.string().trim().max(140).optional(), usageLimit: z.coerce.number().int().min(1).nullable().optional(), expiresAt: z.coerce.date().nullable().optional() })), async (req, res) => {
-  assertObjectId(req.params.id, 'Promo code');
-  const promo = await Promo.findById(req.params.id);
-  if (!promo) throw notFound('Promo code not found.');
-  for (const key of ['active', 'description']) if (req.body[key] !== undefined) promo[key] = req.body[key];
-  for (const key of ['usageLimit', 'expiresAt']) if (req.body[key] !== undefined) promo[key] = req.body[key] ?? undefined;
-  await promo.save();
-  res.json({ promo: serializePromo(promo) });
-});
+router.patch(
+  '/promos/:id',
+  validate(
+    z.object({
+      active: z.boolean().optional(),
+      description: z.string().trim().max(140).optional(),
+      usageLimit: z.coerce.number().int().min(1).nullable().optional(),
+      expiresAt: z.coerce.date().nullable().optional(),
+    })
+  ),
+  async (req, res) => {
+    assertObjectId(req.params.id, 'Promo code');
+    const promo = await Promo.findById(req.params.id);
+    if (!promo) throw notFound('Promo code not found.');
+    for (const key of ['active', 'description']) if (req.body[key] !== undefined) promo[key] = req.body[key];
+    for (const key of ['usageLimit', 'expiresAt']) if (req.body[key] !== undefined) promo[key] = req.body[key] ?? undefined;
+    await promo.save();
+    res.json({ promo: serializePromo(promo) });
+  }
+);
 
 router.delete('/promos/:id', async (req, res) => {
   assertObjectId(req.params.id, 'Promo code');
@@ -300,7 +377,9 @@ const settingsSchema = z.object({
   minPayout: z.coerce.number().int().min(100).max(100_000).optional(),
   referralBonus: z.coerce.number().int().min(0).max(5000).optional(),
   maxTopup: z.coerce.number().int().min(1000).max(1_000_000).optional(),
-  announcement: z.object({ active: z.boolean().optional(), text: z.string().trim().max(200).optional(), tone: z.enum(['info', 'success', 'warning']).optional() }).optional(),
+  announcement: z
+    .object({ active: z.boolean().optional(), text: z.string().trim().max(200).optional(), tone: z.enum(['info', 'success', 'warning']).optional() })
+    .optional(),
 });
 
 router.get('/settings', async (req, res) => {
@@ -322,10 +401,21 @@ router.get('/audit', async (req, res) => {
     filter.$or = [{ action: rx }, { summary: rx }, { actorName: rx }];
   }
   const pg = paginate(req.query, { defaultLimit: 30 });
-  const [docs, total] = await Promise.all([AuditLog.find(filter).sort({ createdAt: -1 }).skip(pg.skip).limit(pg.limit).lean(), AuditLog.countDocuments(filter)]);
+  const [docs, total] = await Promise.all([
+    AuditLog.find(filter).sort({ createdAt: -1 }).skip(pg.skip).limit(pg.limit).lean(),
+    AuditLog.countDocuments(filter),
+  ]);
   res.json(
     pageResult(
-      docs.map((a) => ({ id: a._id.toString(), actor: a.actorName || 'System', action: a.action, targetType: a.targetType, targetId: a.targetId, summary: a.summary, createdAt: a.createdAt })),
+      docs.map((a) => ({
+        id: a._id.toString(),
+        actor: a.actorName || 'System',
+        action: a.action,
+        targetType: a.targetType,
+        targetId: a.targetId,
+        summary: a.summary,
+        createdAt: a.createdAt,
+      })),
       total,
       pg
     )
@@ -348,28 +438,79 @@ function csv(rows) {
 
 const EXPORTS = {
   users: async () => {
-    const users = await User.find().sort({ createdAt: -1 }).limit(5000).select('name email phone role status city area emailVerified createdAt provider.verification.status provider.ratingAvg provider.jobsCompleted').lean();
+    const users = await User.find()
+      .sort({ createdAt: -1 })
+      .limit(5000)
+      .select('name email phone role status city area emailVerified createdAt provider.verification.status provider.ratingAvg provider.jobsCompleted')
+      .lean();
     return [
       ['Name', 'Email', 'Phone', 'Role', 'Status', 'City', 'Area', 'Email verified', 'Provider verification', 'Rating', 'Jobs completed', 'Joined'],
-      ...users.map((u) => [u.name, u.email, u.phone, u.role, u.status, u.city, u.area, u.emailVerified ? 'yes' : 'no', u.provider?.verification?.status || '', u.provider?.ratingAvg || '', u.provider?.jobsCompleted || '', u.createdAt]),
+      ...users.map((u) => [
+        u.name,
+        u.email,
+        u.phone,
+        u.role,
+        u.status,
+        u.city,
+        u.area,
+        u.emailVerified ? 'yes' : 'no',
+        u.provider?.verification?.status || '',
+        u.provider?.ratingAvg || '',
+        u.provider?.jobsCompleted || '',
+        u.createdAt,
+      ]),
     ];
   },
   payments: async () => {
     const payments = await Payment.find().sort({ createdAt: -1 }).limit(5000).populate('customer provider', 'name').populate('request', 'title').lean();
     return [
       ['Invoice', 'Job', 'Customer', 'Provider', 'Method', 'Status', 'Amount', 'Discount', 'Commission', 'Tip', 'Refunded', 'Created'],
-      ...payments.map((p) => [p.invoiceNo, p.request?.title || '', p.customer?.name || '', p.provider?.name || '', p.method, p.status, p.amount, p.discount, p.fee, p.tip, p.refundAmount, p.createdAt]),
+      ...payments.map((p) => [
+        p.invoiceNo,
+        p.request?.title || '',
+        p.customer?.name || '',
+        p.provider?.name || '',
+        p.method,
+        p.status,
+        p.amount,
+        p.discount,
+        p.fee,
+        p.tip,
+        p.refundAmount,
+        p.createdAt,
+      ]),
     ];
   },
   transactions: async () => {
     const txs = await Transaction.find().sort({ createdAt: -1 }).limit(10_000).populate('user', 'name email').lean();
-    return [['Date', 'User', 'Email', 'Type', 'Amount', 'Balance after', 'Note', 'Reference'], ...txs.map((t) => [t.createdAt, t.user?.name || '', t.user?.email || '', t.type, t.amount, t.balanceAfter, t.note, t.reference])];
+    return [
+      ['Date', 'User', 'Email', 'Type', 'Amount', 'Balance after', 'Note', 'Reference'],
+      ...txs.map((t) => [t.createdAt, t.user?.name || '', t.user?.email || '', t.type, t.amount, t.balanceAfter, t.note, t.reference]),
+    ];
   },
   requests: async () => {
-    const requests = await ServiceRequest.find().sort({ createdAt: -1 }).limit(5000).populate('category', 'name').populate('customer assignedProvider', 'name').lean();
+    const requests = await ServiceRequest.find()
+      .sort({ createdAt: -1 })
+      .limit(5000)
+      .populate('category', 'name')
+      .populate('customer assignedProvider', 'name')
+      .lean();
     return [
       ['Title', 'Category', 'Customer', 'Provider', 'City', 'Area', 'Urgency', 'Status', 'Offers', 'Payment', 'Posted', 'Completed'],
-      ...requests.map((r) => [r.title, r.category?.name || '', r.customer?.name || '', r.assignedProvider?.name || '', r.location.city, r.location.area, r.urgency, r.status, r.offerCount, r.paymentStatus, r.createdAt, r.completedAt || '']),
+      ...requests.map((r) => [
+        r.title,
+        r.category?.name || '',
+        r.customer?.name || '',
+        r.assignedProvider?.name || '',
+        r.location.city,
+        r.location.area,
+        r.urgency,
+        r.status,
+        r.offerCount,
+        r.paymentStatus,
+        r.createdAt,
+        r.completedAt || '',
+      ]),
     ];
   },
 };

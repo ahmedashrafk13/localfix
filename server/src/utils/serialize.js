@@ -114,8 +114,22 @@ export function selfUser(u) {
     twoFactorEnabled: Boolean(u.twoFactor?.enabled),
     referralCode: u.referralCode || '',
     notificationPrefs: {
-      email: { offers: true, messages: false, jobs: true, payments: true, account: true, ...(u.notificationPrefs?.email?.toObject?.() || u.notificationPrefs?.email || {}) },
-      push: { offers: true, messages: true, jobs: true, payments: true, account: true, ...(u.notificationPrefs?.push?.toObject?.() || u.notificationPrefs?.push || {}) },
+      email: {
+        offers: true,
+        messages: false,
+        jobs: true,
+        payments: true,
+        account: true,
+        ...(u.notificationPrefs?.email?.toObject?.() || u.notificationPrefs?.email || {}),
+      },
+      push: {
+        offers: true,
+        messages: true,
+        jobs: true,
+        payments: true,
+        account: true,
+        ...(u.notificationPrefs?.push?.toObject?.() || u.notificationPrefs?.push || {}),
+      },
     },
     ...(u.role === 'customer' ? { customerRating: { avg: Math.round((u.customerRatingAvg || 0) * 10) / 10, count: u.customerRatingCount || 0 } } : {}),
     ...(u.role === 'provider' ? { provider: providerProfile(u, { includePrivate: true }) } : {}),
@@ -135,16 +149,17 @@ export function serializeRequest(r, viewer, { viewerPoint, myOffer } = {}) {
   const [lng, lat] = r.location?.point?.coordinates || [0, 0];
   const round = (n) => Math.round(n * 100) / 100;
 
-  const customer = r.customer && r.customer._id
-    ? {
-        ...userSummary(r.customer, { fullName: privileged }),
-        memberSince: r.customer.createdAt,
-        rating: { avg: Math.round((r.customer.customerRatingAvg || 0) * 10) / 10, count: r.customer.customerRatingCount || 0 },
-        ...(isAssigned || isAdmin ? { phone: r.customer.phone || '' } : {}),
-      }
-    : r.customer
-      ? { id: r.customer.toString() }
-      : DELETED;
+  const customer =
+    r.customer && r.customer._id
+      ? {
+          ...userSummary(r.customer, { fullName: privileged }),
+          memberSince: r.customer.createdAt,
+          rating: { avg: Math.round((r.customer.customerRatingAvg || 0) * 10) / 10, count: r.customer.customerRatingCount || 0 },
+          ...(isAssigned || isAdmin ? { phone: r.customer.phone || '' } : {}),
+        }
+      : r.customer
+        ? { id: r.customer.toString() }
+        : DELETED;
 
   let assignedProvider = null;
   if (r.assignedProvider) {
@@ -189,10 +204,18 @@ export function serializeRequest(r, viewer, { viewerPoint, myOffer } = {}) {
     ...(privileged
       ? {
           reschedule: r.reschedule?.status
-            ? { date: r.reschedule.date, note: r.reschedule.note || '', status: r.reschedule.status, at: r.reschedule.at, byMe: sameId(r.reschedule.proposedBy, viewer._id) }
+            ? {
+                date: r.reschedule.date,
+                note: r.reschedule.note || '',
+                status: r.reschedule.status,
+                at: r.reschedule.at,
+                byMe: sameId(r.reschedule.proposedBy, viewer._id),
+              }
             : null,
           timeline: (r.timeline || []).map((t) => ({ type: t.type, note: t.note || '', at: t.at, by: t.by ? t.by.toString() : null })),
-          customerRating: r.customerRating?.rating ? { rating: r.customerRating.rating, comment: isOwner ? '' : r.customerRating.comment || '', at: r.customerRating.at } : null,
+          customerRating: r.customerRating?.rating
+            ? { rating: r.customerRating.rating, comment: isOwner ? '' : r.customerRating.comment || '', at: r.customerRating.at }
+            : null,
           invitedCount: (r.invitedProviders || []).length,
         }
       : {}),

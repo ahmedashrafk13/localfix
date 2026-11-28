@@ -48,7 +48,14 @@ export const Button = forwardRef(function Button(
   ref
 ) {
   return (
-    <button ref={ref} type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={classes({ variant, size, block, className })} {...props}>
+    <button
+      ref={ref}
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={classes({ variant, size, block, className })}
+      {...props}
+    >
       {loading ? <CircleNotchIcon size={17} className="animate-spin" aria-hidden="true" /> : Icon ? <Icon size={17} weight="bold" aria-hidden="true" /> : null}
       {tr(children)}
       {trailingIcon && !loading && <Trailing icon={trailingIcon} />}

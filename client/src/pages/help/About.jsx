@@ -6,9 +6,21 @@ import { initials } from '../../lib/format.js';
 import { useApi, useDocumentTitle } from '../../lib/hooks.js';
 
 const PROBLEMS = [
-  { icon: UsersThreeIcon, title: 'Word of mouth is slow', text: 'Finding a reliable plumber or electrician still means calling friends, scrolling Facebook groups and hoping someone answers.' },
-  { icon: ScalesIcon, title: 'Prices are a guess', text: 'Without competing quotes, customers cannot tell a fair price from an inflated one at the moment they need help.' },
-  { icon: StorefrontIcon, title: 'Good tradespeople stay invisible', text: 'Skilled independent providers have no simple way to find steady work or prove their track record.' },
+  {
+    icon: UsersThreeIcon,
+    title: 'Word of mouth is slow',
+    text: 'Finding a reliable plumber or electrician still means calling friends, scrolling Facebook groups and hoping someone answers.',
+  },
+  {
+    icon: ScalesIcon,
+    title: 'Prices are a guess',
+    text: 'Without competing quotes, customers cannot tell a fair price from an inflated one at the moment they need help.',
+  },
+  {
+    icon: StorefrontIcon,
+    title: 'Good tradespeople stay invisible',
+    text: 'Skilled independent providers have no simple way to find steady work or prove their track record.',
+  },
 ];
 
 const DIFFERENT = [
@@ -57,11 +69,20 @@ export default function About() {
         <div>
           <h1 className="text-4xl font-bold text-ink sm:text-5xl">Fair prices and trusted help, close to home</h1>
           <p className="mt-5 max-w-[52ch] text-lg text-ink-2">
-            LocalFix is a marketplace for home and vehicle services in Islamabad and Rawalpindi. You describe the problem once, and verified local providers compete to fix it.
+            LocalFix is a marketplace for home and vehicle services in Islamabad and Rawalpindi. You describe the problem once, and verified local providers
+            compete to fix it.
           </p>
         </div>
         <div className="bezel">
-          <img src="/uploads/seed/about.webp" alt="Tools laid out on a workbench" width="1400" height="900" loading="lazy" decoding="async" className="aspect-[14/9] w-full object-cover" />
+          <img
+            src="/uploads/seed/about.webp"
+            alt="Tools laid out on a workbench"
+            width="1400"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[14/9] w-full object-cover"
+          />
         </div>
       </section>
 
@@ -114,11 +135,16 @@ export default function About() {
         <h2 id="team-h" className="text-3xl font-bold text-ink">
           The team
         </h2>
-        <p className="mt-3 max-w-[60ch] text-ink-2">LocalFix was designed and built as a group project for CS 313 Web Engineering, using MongoDB, Express, React and Node.js.</p>
+        <p className="mt-3 max-w-[60ch] text-ink-2">
+          LocalFix was designed and built as a group project for CS 313 Web Engineering, using MongoDB, Express, React and Node.js.
+        </p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-3">
           {TEAM.map((m) => (
             <li key={m.name} className="rounded-card border border-line bg-surface p-6">
-              <span className="inline-flex size-14 items-center justify-center rounded-full bg-accent-soft font-display text-lg font-bold text-accent-text" aria-hidden="true">
+              <span
+                className="inline-flex size-14 items-center justify-center rounded-full bg-accent-soft font-display text-lg font-bold text-accent-text"
+                aria-hidden="true"
+              >
                 {initials(m.name)}
               </span>
               <h3 className="mt-4 text-lg font-bold text-ink">{m.name}</h3>

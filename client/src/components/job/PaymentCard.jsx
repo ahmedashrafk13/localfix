@@ -81,7 +81,14 @@ function ChoosePayment({ request, price, onPaid }) {
     <label
       className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-colors ${method === value ? 'border-accent bg-accent-soft/50' : 'border-line hover:bg-surface-2'}`}
     >
-      <input type="radio" name="pay-method" value={value} checked={method === value} onChange={() => setMethod(value)} className="mt-1 size-4 accent-[var(--accent)]" />
+      <input
+        type="radio"
+        name="pay-method"
+        value={value}
+        checked={method === value}
+        onChange={() => setMethod(value)}
+        className="mt-1 size-4 accent-[var(--accent)]"
+      />
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 font-semibold text-ink">
           <Icon size={18} aria-hidden="true" />
@@ -97,7 +104,12 @@ function ChoosePayment({ request, price, onPaid }) {
       <CardHeader title="How would you like to pay?" description={`Agreed price ${pkr(price)}. You can decide now or any time before the job is finished.`} />
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">Payment method</legend>
-        {option('wallet', ShieldCheckIcon, 'Pay safely through LocalFix', 'Your money is held in escrow and only released to the provider when you confirm the job is done. Refunded in full if the job is cancelled.')}
+        {option(
+          'wallet',
+          ShieldCheckIcon,
+          'Pay safely through LocalFix',
+          'Your money is held in escrow and only released to the provider when you confirm the job is done. Refunded in full if the job is cancelled.'
+        )}
         {option('cash', MoneyIcon, 'Cash on completion', 'Pay the provider in person when the work is finished. LocalFix cannot refund cash payments.')}
       </fieldset>
 
@@ -148,7 +160,12 @@ function ChoosePayment({ request, price, onPaid }) {
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button icon={method === 'wallet' ? LockKeyIcon : MoneyIcon} loading={busy} disabled={method === 'wallet' && (balance === null || short > 0)} onClick={() => pay(method)}>
+        <Button
+          icon={method === 'wallet' ? LockKeyIcon : MoneyIcon}
+          loading={busy}
+          disabled={method === 'wallet' && (balance === null || short > 0)}
+          onClick={() => pay(method)}
+        >
           {method === 'wallet' ? `Pay ${pkr(total)} into escrow` : 'Choose cash on completion'}
         </Button>
         {meta?.paymentGateway === 'sandbox' && <span className="text-xs text-muted">Sandbox payments: no real money moves.</span>}
@@ -262,7 +279,9 @@ export function PaymentCard({ request: r, payment, price, role, reload }) {
         )}
       </dl>
       {!isCustomer && payment.method === 'cash' && payment.status === 'cash_due' && (
-        <p className="mt-3 text-sm text-muted">Collect {pkr(payment.amount)} in cash from the customer. The service fee is taken from your wallet when the job is confirmed.</p>
+        <p className="mt-3 text-sm text-muted">
+          Collect {pkr(payment.amount)} in cash from the customer. The service fee is taken from your wallet when the job is confirmed.
+        </p>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
         <ButtonLink to={`/requests/${r.id}/invoice`} variant="secondary" size="sm" icon={ReceiptIcon}>
@@ -274,7 +293,10 @@ export function PaymentCard({ request: r, payment, price, role, reload }) {
             Add a tip
           </Button>
         )}
-        <Link to="/wallet" className="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <Link
+          to="/wallet"
+          className="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           Open wallet
         </Link>
       </div>

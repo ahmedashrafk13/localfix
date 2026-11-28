@@ -17,7 +17,10 @@ export function generateSecret(bytes = 20) {
 
 function base32Decode(secret) {
   let bits = '';
-  for (const ch of String(secret).toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += ALPHABET.indexOf(ch).toString(2).padStart(5, '0');
+  for (const ch of String(secret)
+    .toUpperCase()
+    .replace(/[^A-Z2-7]/g, ''))
+    bits += ALPHABET.indexOf(ch).toString(2).padStart(5, '0');
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
   return Buffer.from(bytes);

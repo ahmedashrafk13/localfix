@@ -63,7 +63,12 @@ function SettingsCard() {
           <Field label="Minimum withdrawal (Rs)" required error={errors.minPayout}>
             {(p) => <Input {...p} type="number" min="100" value={form.minPayout} onChange={num('minPayout')} />}
           </Field>
-          <Field label="Referral bonus (Rs)" required error={errors.referralBonus} help="Paid to both people after the invited person's first job. 0 turns it off.">
+          <Field
+            label="Referral bonus (Rs)"
+            required
+            error={errors.referralBonus}
+            help="Paid to both people after the invited person's first job. 0 turns it off."
+          >
             {(p) => <Input {...p} type="number" min="0" value={form.referralBonus} onChange={num('referralBonus')} />}
           </Field>
           <Field label="Largest single top-up (Rs)" required error={errors.maxTopup}>
@@ -72,9 +77,22 @@ function SettingsCard() {
         </div>
         <fieldset className="space-y-4 rounded-2xl border border-line p-4">
           <legend className="px-1 text-sm font-bold text-ink">Site-wide announcement</legend>
-          <Toggle label="Show the announcement bar" description="Appears at the top of every page for everyone." checked={Boolean(form.announcement.active)} onChange={(v) => ann({ active: v })} />
+          <Toggle
+            label="Show the announcement bar"
+            description="Appears at the top of every page for everyone."
+            checked={Boolean(form.announcement.active)}
+            onChange={(v) => ann({ active: v })}
+          />
           <Field label="Message" error={errors['announcement.text']}>
-            {(p) => <Input {...p} maxLength={200} value={form.announcement.text || ''} onChange={(e) => ann({ text: e.target.value })} placeholder="For example: Eid holidays, support replies within 24 hours." />}
+            {(p) => (
+              <Input
+                {...p}
+                maxLength={200}
+                value={form.announcement.text || ''}
+                onChange={(e) => ann({ text: e.target.value })}
+                placeholder="For example: Eid holidays, support replies within 24 hours."
+              />
+            )}
           </Field>
           <ChoiceChips
             legend="Style"
@@ -96,7 +114,17 @@ function SettingsCard() {
   );
 }
 
-const EMPTY_PROMO = { code: '', description: '', kind: 'percent', value: '', maxDiscount: '', minAmount: '', usageLimit: '', expiresAt: '', firstJobOnly: false };
+const EMPTY_PROMO = {
+  code: '',
+  description: '',
+  kind: 'percent',
+  value: '',
+  maxDiscount: '',
+  minAmount: '',
+  usageLimit: '',
+  expiresAt: '',
+  firstJobOnly: false,
+};
 
 function PromoModal({ onClose, onSaved }) {
   const toast = useToast();
@@ -151,7 +179,16 @@ function PromoModal({ onClose, onSaved }) {
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Code" required error={errors.code} help="3 to 20 letters and numbers.">
-          {(p) => <Input {...p} maxLength={20} autoCapitalize="characters" value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }))} data-autofocus />}
+          {(p) => (
+            <Input
+              {...p}
+              maxLength={20}
+              autoCapitalize="characters"
+              value={form.code}
+              onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }))}
+              data-autofocus
+            />
+          )}
         </Field>
         <Field label="Type" required>
           {(p) => (
@@ -179,9 +216,17 @@ function PromoModal({ onClose, onSaved }) {
           {(p) => <Input {...p} type="date" value={form.expiresAt} onChange={set('expiresAt')} />}
         </Field>
         <Field label="Description" optional className="sm:col-span-2">
-          {(p) => <Input {...p} maxLength={140} value={form.description} onChange={set('description')} placeholder="Shown to the customer when the code is applied" />}
+          {(p) => (
+            <Input {...p} maxLength={140} value={form.description} onChange={set('description')} placeholder="Shown to the customer when the code is applied" />
+          )}
         </Field>
-        <Checkbox className="sm:col-span-2" label="First job only" description="Works only for customers who have not completed a paid job yet." checked={form.firstJobOnly} onChange={(e) => setForm((f) => ({ ...f, firstJobOnly: e.target.checked }))} />
+        <Checkbox
+          className="sm:col-span-2"
+          label="First job only"
+          description="Works only for customers who have not completed a paid job yet."
+          checked={form.firstJobOnly}
+          onChange={(e) => setForm((f) => ({ ...f, firstJobOnly: e.target.checked }))}
+        />
       </div>
     </Modal>
   );

@@ -71,9 +71,7 @@ export function WeatherCard({ requestId }) {
           <h2 id="weather-h" className="font-bold text-ink">
             Weather at the job
           </h2>
-          <p className="text-sm text-muted">
-            {data.focusIsPreferredDate ? `Preferred date, ${longDay(focus.date)}` : isToday ? 'Today' : longDay(focus.date)}
-          </p>
+          <p className="text-sm text-muted">{data.focusIsPreferredDate ? `Preferred date, ${longDay(focus.date)}` : isToday ? 'Today' : longDay(focus.date)}</p>
         </div>
         <WeatherIcon icon={focus.icon} size={36} className="shrink-0 text-accent-text" />
       </div>

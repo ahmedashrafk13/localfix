@@ -38,7 +38,11 @@ export function StarInput({ value, onChange, name = 'rating' }) {
       <legend className="sr-only">Rating</legend>
       <div className="flex items-center gap-1" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="cursor-pointer rounded-md p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent-ring)]" onMouseEnter={() => setHover(n)}>
+          <label
+            key={n}
+            className="cursor-pointer rounded-md p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent-ring)]"
+            onMouseEnter={() => setHover(n)}
+          >
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only" />
             <StarIcon size={34} weight={shown >= n ? 'fill' : 'regular'} className={shown >= n ? 'text-ink' : 'text-line-strong'} aria-hidden="true" />
             <span className="sr-only">

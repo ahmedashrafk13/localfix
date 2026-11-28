@@ -20,18 +20,58 @@ import { useDocumentTitle } from '../../lib/hooks.js';
 
 const JOURNEYS = {
   customer: [
-    { icon: ClipboardTextIcon, title: 'Post a request', text: 'Choose a service, describe the problem, add photos and pin your area on the map. It takes about two minutes and is free.' },
-    { icon: TagIcon, title: 'Compare offers', text: 'Verified providers nearby send a price, an arrival time, a warranty and what is included. Sort by price, rating, experience or arrival.' },
-    { icon: ChatsCircleIcon, title: 'Chat and agree', text: 'Ask questions and negotiate in the built-in chat. When a provider changes their price, you see the old and the new amount.' },
-    { icon: HandshakeIcon, title: 'Hire one provider', text: 'Accept the offer you like. Only now does that provider see your exact address and phone number. The others are told politely.' },
-    { icon: StarIcon, title: 'Review the job', text: 'Once you confirm the work is done, rate the provider. Reviews can only come from completed jobs, so they stay honest.' },
+    {
+      icon: ClipboardTextIcon,
+      title: 'Post a request',
+      text: 'Choose a service, describe the problem, add photos and pin your area on the map. It takes about two minutes and is free.',
+    },
+    {
+      icon: TagIcon,
+      title: 'Compare offers',
+      text: 'Verified providers nearby send a price, an arrival time, a warranty and what is included. Sort by price, rating, experience or arrival.',
+    },
+    {
+      icon: ChatsCircleIcon,
+      title: 'Chat and agree',
+      text: 'Ask questions and negotiate in the built-in chat. When a provider changes their price, you see the old and the new amount.',
+    },
+    {
+      icon: HandshakeIcon,
+      title: 'Hire one provider',
+      text: 'Accept the offer you like. Only now does that provider see your exact address and phone number. The others are told politely.',
+    },
+    {
+      icon: StarIcon,
+      title: 'Review the job',
+      text: 'Once you confirm the work is done, rate the provider. Reviews can only come from completed jobs, so they stay honest.',
+    },
   ],
   provider: [
-    { icon: IdentificationCardIcon, title: 'Sign up and get verified', text: 'Create a free provider account, choose your services and areas, and upload your CNIC. Our team usually verifies you within a working day.' },
-    { icon: ListMagnifyingGlassIcon, title: 'Find matching requests', text: 'You get an alert when someone in your area posts a job in your trade. Browse with filters by service, area, distance and date.' },
-    { icon: PaperPlaneTiltIcon, title: 'Send an offer', text: 'Set your own price and arrival time, say what is included and any warranty. You can edit or withdraw it while the request is open.' },
-    { icon: TrophyIcon, title: 'Win the job', text: 'When the customer accepts, you get their address and phone number. Do the work, then mark the job as done.' },
-    { icon: MedalIcon, title: 'Build your reputation', text: 'Every completed job adds to your record. Good reviews and a strong gallery move you up in the provider directory.' },
+    {
+      icon: IdentificationCardIcon,
+      title: 'Sign up and get verified',
+      text: 'Create a free provider account, choose your services and areas, and upload your CNIC. Our team usually verifies you within a working day.',
+    },
+    {
+      icon: ListMagnifyingGlassIcon,
+      title: 'Find matching requests',
+      text: 'You get an alert when someone in your area posts a job in your trade. Browse with filters by service, area, distance and date.',
+    },
+    {
+      icon: PaperPlaneTiltIcon,
+      title: 'Send an offer',
+      text: 'Set your own price and arrival time, say what is included and any warranty. You can edit or withdraw it while the request is open.',
+    },
+    {
+      icon: TrophyIcon,
+      title: 'Win the job',
+      text: 'When the customer accepts, you get their address and phone number. Do the work, then mark the job as done.',
+    },
+    {
+      icon: MedalIcon,
+      title: 'Build your reputation',
+      text: 'Every completed job adds to your record. Good reviews and a strong gallery move you up in the provider directory.',
+    },
   ],
 };
 
@@ -44,7 +84,9 @@ export default function HowItWorks() {
     <div className="container-page py-10 sm:py-14">
       <header className="max-w-2xl">
         <h1 className="text-4xl font-bold text-ink sm:text-5xl">How LocalFix works</h1>
-        <p className="mt-4 text-lg text-ink-2">Customers post the job once. Local providers compete with offers. Everyone sees the price, the reviews and the record before they commit.</p>
+        <p className="mt-4 text-lg text-ink-2">
+          Customers post the job once. Local providers compete with offers. Everyone sees the price, the reviews and the record before they commit.
+        </p>
       </header>
 
       <Tabs

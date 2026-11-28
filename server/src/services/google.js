@@ -53,5 +53,10 @@ export async function verifyGoogleToken(idToken) {
   if (!googleEnabled()) throw serviceUnavailable('Google sign-in is not set up on this server.');
   const claims = await verifier(idToken);
   if (!claims?.sub || !claims.email || claims.email_verified === false) throw unauthorized('Your Google account has no verified email address.');
-  return { googleId: String(claims.sub), email: String(claims.email).toLowerCase(), name: claims.name || claims.email.split('@')[0], picture: claims.picture || '' };
+  return {
+    googleId: String(claims.sub),
+    email: String(claims.email).toLowerCase(),
+    name: claims.name || claims.email.split('@')[0],
+    picture: claims.picture || '',
+  };
 }

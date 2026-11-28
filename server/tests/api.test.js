@@ -83,7 +83,10 @@ describe('public endpoints', () => {
     const res = await request(app).get('/api/requests?lat=33.6955&lng=73.013&radiusKm=10&sort=nearest');
     assert.equal(res.status, 200);
     const d = res.body.items.map((r) => r.distanceKm);
-    assert.deepEqual(d, [...d].sort((a, b) => a - b));
+    assert.deepEqual(
+      d,
+      [...d].sort((a, b) => a - b)
+    );
     assert.ok(d.every((x) => x <= 10.5));
     const q = await request(app).get('/api/requests?q=leak');
     assert.equal(q.status, 200);
@@ -116,7 +119,10 @@ describe('security', () => {
   });
 
   test('NoSQL operator injection in login is neutralised', async () => {
-    const res = await request(app).post('/api/auth/login').set(H).send({ email: { $ne: null }, password: { $ne: null } });
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set(H)
+      .send({ email: { $ne: null }, password: { $ne: null } });
     assert.equal(res.status, 400);
   });
 
@@ -143,11 +149,25 @@ describe('security', () => {
 
 describe('customer and provider flow', () => {
   test('registration requires a strong password and creates an unverified account', async () => {
-    const weak = await request(app).post('/api/auth/register').set(H).send({ name: 'Test User', email: 'weak@localfix.test', phone: '0300 1112223', password: 'short', role: 'customer', city: 'Islamabad' });
+    const weak = await request(app)
+      .post('/api/auth/register')
+      .set(H)
+      .send({ name: 'Test User', email: 'weak@localfix.test', phone: '0300 1112223', password: 'short', role: 'customer', city: 'Islamabad' });
     assert.equal(weak.status, 400);
 
     const agent = request.agent(app);
-    const res = await agent.post('/api/auth/register').set(H).send({ name: 'Zara Malik', email: 'zara@localfix.test', phone: '0300 1112223', password: 'Secure123', role: 'customer', city: 'Islamabad', area: 'F-7' });
+    const res = await agent
+      .post('/api/auth/register')
+      .set(H)
+      .send({
+        name: 'Zara Malik',
+        email: 'zara@localfix.test',
+        phone: '0300 1112223',
+        password: 'Secure123',
+        role: 'customer',
+        city: 'Islamabad',
+        area: 'F-7',
+      });
     assert.equal(res.status, 201);
     assert.equal(res.body.user.emailVerified, false);
     assert.ok(res.body.devLink);
@@ -172,7 +192,19 @@ describe('customer and provider flow', () => {
       .set(H)
       .field(
         'data',
-        JSON.stringify({ categoryId: plumbing.id, title: 'Toilet flush keeps running', description: 'The toilet cistern keeps refilling every few minutes and wastes water.', city: 'Islamabad', area: 'E-11', address: 'House 9, Street 4, E-11/2', lat: 33.699, lng: 72.974, urgency: 'today', budgetMin: 800, budgetMax: 2000 })
+        JSON.stringify({
+          categoryId: plumbing.id,
+          title: 'Toilet flush keeps running',
+          description: 'The toilet cistern keeps refilling every few minutes and wastes water.',
+          city: 'Islamabad',
+          area: 'E-11',
+          address: 'House 9, Street 4, E-11/2',
+          lat: 33.699,
+          lng: 72.974,
+          urgency: 'today',
+          budgetMin: 800,
+          budgetMax: 2000,
+        })
       );
     assert.equal(created.status, 201, JSON.stringify(created.body));
     const reqId = created.body.request.id;
@@ -180,16 +212,28 @@ describe('customer and provider flow', () => {
 
     // Unverified provider cannot bid.
     const unverified = await login('samina@localfix.test');
-    assert.equal((await unverified.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1000, etaMinutes: 60, details: 'I can fix this quickly today.' })).status, 403);
+    assert.equal(
+      (await unverified.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1000, etaMinutes: 60, details: 'I can fix this quickly today.' })).status,
+      403
+    );
 
     // Two verified plumbers bid.
     const tariq = await login('tariq@localfix.test');
     const mohsin = await login('mohsin@localfix.test');
-    const o1 = await tariq.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1500, etaMinutes: 45, details: 'New flush valve and float, includes labour.' });
+    const o1 = await tariq
+      .post(`/api/requests/${reqId}/offers`)
+      .set(H)
+      .send({ price: 1500, etaMinutes: 45, details: 'New flush valve and float, includes labour.' });
     assert.equal(o1.status, 201, JSON.stringify(o1.body));
-    const o2 = await mohsin.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1200, etaMinutes: 120, details: 'Will repair the existing fill valve.' });
+    const o2 = await mohsin
+      .post(`/api/requests/${reqId}/offers`)
+      .set(H)
+      .send({ price: 1200, etaMinutes: 120, details: 'Will repair the existing fill valve.' });
     assert.equal(o2.status, 201);
-    assert.equal((await tariq.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1400, etaMinutes: 45, details: 'Duplicate offer attempt.' })).status, 409);
+    assert.equal(
+      (await tariq.post(`/api/requests/${reqId}/offers`).set(H).send({ price: 1400, etaMinutes: 45, details: 'Duplicate offer attempt.' })).status,
+      409
+    );
 
     // Provider sees the request, but not the exact address before being hired.
     const asProvider = await tariq.get(`/api/requests/${reqId}`);
@@ -199,7 +243,10 @@ describe('customer and provider flow', () => {
     // Customer compares offers.
     const offers = await customer.get(`/api/requests/${reqId}/offers?sort=price`);
     assert.equal(offers.status, 200);
-    assert.deepEqual(offers.body.items.map((o) => o.price), [1200, 1500]);
+    assert.deepEqual(
+      offers.body.items.map((o) => o.price),
+      [1200, 1500]
+    );
     assert.equal(offers.body.highlights.lowestPrice, o2.body.offer.id);
     assert.equal(offers.body.highlights.fastest, o1.body.offer.id);
 

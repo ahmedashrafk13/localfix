@@ -37,7 +37,8 @@ async function respond(res, r, user, status = 200) {
   res.status(status).json({ request: serializeRequest(full, user) });
 }
 
-const when = (date) => new Date(date).toLocaleString('en-PK', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' });
+const when = (date) =>
+  new Date(date).toLocaleString('en-PK', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' });
 
 /* ---------- Payment ---------- */
 
@@ -70,12 +71,18 @@ router.post('/:id/payment', requireRole('customer'), writeLimiter, validate(paym
   res.status(201).json({ payment: serializePayment(payment, req.user), walletBalance: await getBalance(req.user._id) });
 });
 
-router.post('/:id/tip', requireRole('customer'), writeLimiter, validate(z.object({ amount: z.coerce.number().int().min(50, 'The minimum tip is Rs 50.').max(50_000) })), async (req, res) => {
-  const { r, isCustomer } = await loadParty(req);
-  if (!isCustomer) throw forbidden();
-  const payment = await sendTip(r, req.user, req.body.amount);
-  res.status(201).json({ payment: serializePayment(payment, req.user), walletBalance: await getBalance(req.user._id) });
-});
+router.post(
+  '/:id/tip',
+  requireRole('customer'),
+  writeLimiter,
+  validate(z.object({ amount: z.coerce.number().int().min(50, 'The minimum tip is Rs 50.').max(50_000) })),
+  async (req, res) => {
+    const { r, isCustomer } = await loadParty(req);
+    if (!isCustomer) throw forbidden();
+    const payment = await sendTip(r, req.user, req.body.amount);
+    res.status(201).json({ payment: serializePayment(payment, req.user), walletBalance: await getBalance(req.user._id) });
+  }
+);
 
 /** Everything needed to print a receipt: the two parties, the line items and the totals. */
 router.get('/:id/invoice', async (req, res) => {
@@ -95,9 +102,18 @@ router.get('/:id/invoice', async (req, res) => {
       issuedAt: payment.releasedAt || payment.heldAt || payment.createdAt,
       status: payment.status,
       method: payment.method,
-      request: { id: r._id.toString(), title: r.title, category: full.category?.name || '', area: r.location.area, city: r.location.city, completedAt: r.completedAt || null },
+      request: {
+        id: r._id.toString(),
+        title: r.title,
+        category: full.category?.name || '',
+        area: r.location.area,
+        city: r.location.city,
+        completedAt: r.completedAt || null,
+      },
       customer: customer ? { name: customer.name, email: customer.email, phone: customer.phone, city: customer.city } : { name: 'Deleted user' },
-      provider: provider ? { name: provider.name, email: provider.email, phone: provider.phone, city: provider.city, headline: provider.provider?.headline || '' } : { name: 'Deleted user' },
+      provider: provider
+        ? { name: provider.name, email: provider.email, phone: provider.phone, city: provider.city, headline: provider.provider?.headline || '' }
+        : { name: 'Deleted user' },
       lines: [
         { label: r.title, detail: offer?.details || '', amount: payment.amount },
         ...(payment.discount ? [{ label: `Promo code ${payment.promoCode}`, detail: 'Discount paid by LocalFix', amount: -payment.discount }] : []),
@@ -179,7 +195,9 @@ router.post('/:id/reschedule/respond', validate(z.object({ accept: z.boolean() }
   await notify(otherId, {
     type: 'schedule',
     title: accept ? 'New time confirmed' : 'New time declined',
-    body: accept ? `"${r.title}" is now booked for ${when(r.scheduledFor)}.` : `${req.user.name} could not make ${when(r.reschedule.date)}. The original time stands.`,
+    body: accept
+      ? `"${r.title}" is now booked for ${when(r.scheduledFor)}.`
+      : `${req.user.name} could not make ${when(r.reschedule.date)}. The original time stands.`,
     link: `/requests/${r._id}`,
   });
   await systemNote(r._id, r.assignedProvider, accept ? `The visit is now booked for ${when(r.scheduledFor)}.` : `${req.user.name} declined the proposed time.`);
@@ -193,72 +211,96 @@ router.post('/:id/reschedule/respond', validate(z.object({ accept: z.boolean() }
  * The hired provider cannot do the job after all. The request re-opens, the offers that lost out
  * come back so the customer can pick another one, and any money in escrow is refunded at once.
  */
-router.post('/:id/provider-cancel', requireRole('provider'), validate(z.object({ reason: z.string().trim().min(5, 'Tell the customer why.').max(300) })), async (req, res) => {
-  const { r, isProvider } = await loadParty(req);
-  if (!isProvider) throw forbidden('Only the selected provider can do this.');
-  if (r.status !== 'assigned') throw conflict('This job is not in progress.');
-  if (r.providerMarkedDoneAt) throw conflict('You already marked this job as done. Ask the customer to cancel instead.');
+router.post(
+  '/:id/provider-cancel',
+  requireRole('provider'),
+  validate(z.object({ reason: z.string().trim().min(5, 'Tell the customer why.').max(300) })),
+  async (req, res) => {
+    const { r, isProvider } = await loadParty(req);
+    if (!isProvider) throw forbidden('Only the selected provider can do this.');
+    if (r.status !== 'assigned') throw conflict('This job is not in progress.');
+    if (r.providerMarkedDoneAt) throw conflict('You already marked this job as done. Ask the customer to cancel instead.');
 
-  await refundOnCancel(r, 'Provider withdrew');
-  await Payment.deleteOne({ request: r._id, status: { $in: ['refunded', 'cancelled'] }, disputed: false }); // a fresh payment for the next hire
-  await Offer.updateOne({ _id: r.acceptedOffer }, { $set: { status: 'withdrawn', withdrawnAt: new Date() }, $unset: { acceptedAt: 1 } });
-  const revived = await Offer.find({ request: r._id, status: 'rejected' }).select('provider').lean();
-  await Offer.updateMany({ request: r._id, status: 'rejected' }, { $set: { status: 'pending' } });
+    await refundOnCancel(r, 'Provider withdrew');
+    await Payment.deleteOne({ request: r._id, status: { $in: ['refunded', 'cancelled'] }, disputed: false }); // a fresh payment for the next hire
+    await Offer.updateOne({ _id: r.acceptedOffer }, { $set: { status: 'withdrawn', withdrawnAt: new Date() }, $unset: { acceptedAt: 1 } });
+    const revived = await Offer.find({ request: r._id, status: 'rejected' }).select('provider').lean();
+    await Offer.updateMany({ request: r._id, status: 'rejected' }, { $set: { status: 'pending' } });
 
-  r.status = 'open';
-  r.acceptedOffer = undefined;
-  r.assignedProvider = undefined;
-  r.assignedAt = undefined;
-  r.scheduledFor = undefined;
-  r.reschedule = undefined;
-  r.progress = undefined;
-  r.paymentStatus = '';
-  r.timeline.push({ type: 'provider_withdrew', by: req.user._id, note: req.body.reason });
-  await r.save();
-  await refreshOfferStats(r._id);
+    r.status = 'open';
+    r.acceptedOffer = undefined;
+    r.assignedProvider = undefined;
+    r.assignedAt = undefined;
+    r.scheduledFor = undefined;
+    r.reschedule = undefined;
+    r.progress = undefined;
+    r.paymentStatus = '';
+    r.timeline.push({ type: 'provider_withdrew', by: req.user._id, note: req.body.reason });
+    await r.save();
+    await refreshOfferStats(r._id);
 
-  await notify(r.customer, {
-    type: 'request_cancelled',
-    title: `${req.user.name} can no longer do the job`,
-    body: `"${r.title}" is open again${revived.length ? ` with ${revived.length} other offer${revived.length === 1 ? '' : 's'} to choose from` : ''}. Reason: ${req.body.reason}`,
-    link: `/requests/${r._id}`,
-  });
-  await notify(revived.map((o) => o.provider), { type: 'new_request', title: 'A job is open again', body: `"${r.title}" needs a provider. Your offer is back in the running.`, link: `/requests/${r._id}` });
-  await systemNote(r._id, req.user._id, `${req.user.name} withdrew from this job: ${req.body.reason}`);
-  emitToUsers([r.customer, ...revived.map((o) => o.provider)], 'request:updated', { id: r._id.toString(), status: 'open' });
-  res.json({ ok: true, requestId: r._id.toString() });
-});
+    await notify(r.customer, {
+      type: 'request_cancelled',
+      title: `${req.user.name} can no longer do the job`,
+      body: `"${r.title}" is open again${revived.length ? ` with ${revived.length} other offer${revived.length === 1 ? '' : 's'} to choose from` : ''}. Reason: ${req.body.reason}`,
+      link: `/requests/${r._id}`,
+    });
+    await notify(
+      revived.map((o) => o.provider),
+      {
+        type: 'new_request',
+        title: 'A job is open again',
+        body: `"${r.title}" needs a provider. Your offer is back in the running.`,
+        link: `/requests/${r._id}`,
+      }
+    );
+    await systemNote(r._id, req.user._id, `${req.user.name} withdrew from this job: ${req.body.reason}`);
+    emitToUsers([r.customer, ...revived.map((o) => o.provider)], 'request:updated', { id: r._id.toString(), status: 'open' });
+    res.json({ ok: true, requestId: r._id.toString() });
+  }
+);
 
 /* ---------- Invite a provider to quote ---------- */
 
-router.post('/:id/invite', requireRole('customer'), writeLimiter, validate(z.object({ providerId: z.string().refine(isObjectId, 'Invalid provider.') })), async (req, res) => {
-  assertObjectId(req.params.id, 'Request');
-  const r = await ServiceRequest.findById(req.params.id);
-  if (!r || r.removed) throw notFound('Request not found.');
-  if (!sameId(r.customer, req.user._id)) throw forbidden();
-  if (r.status !== 'open') throw conflict('Only open requests can receive new offers.');
-  if (r.invitedProviders.some((id) => sameId(id, req.body.providerId))) return res.json({ ok: true, alreadyInvited: true });
-  if (r.invitedProviders.length >= 5) throw conflict('You can invite up to 5 providers per request.');
-  const provider = await User.findOne({ _id: req.body.providerId, role: 'provider', status: 'active', 'provider.verification.status': 'verified' }).select('name blocked');
-  if (!provider) throw notFound('That provider is not available.');
-  if ((provider.blocked || []).some((id) => sameId(id, req.user._id)) || (req.user.blocked || []).some((id) => sameId(id, provider._id))) {
-    throw forbidden('You cannot invite this provider.');
+router.post(
+  '/:id/invite',
+  requireRole('customer'),
+  writeLimiter,
+  validate(z.object({ providerId: z.string().refine(isObjectId, 'Invalid provider.') })),
+  async (req, res) => {
+    assertObjectId(req.params.id, 'Request');
+    const r = await ServiceRequest.findById(req.params.id);
+    if (!r || r.removed) throw notFound('Request not found.');
+    if (!sameId(r.customer, req.user._id)) throw forbidden();
+    if (r.status !== 'open') throw conflict('Only open requests can receive new offers.');
+    if (r.invitedProviders.some((id) => sameId(id, req.body.providerId))) return res.json({ ok: true, alreadyInvited: true });
+    if (r.invitedProviders.length >= 5) throw conflict('You can invite up to 5 providers per request.');
+    const provider = await User.findOne({ _id: req.body.providerId, role: 'provider', status: 'active', 'provider.verification.status': 'verified' }).select(
+      'name blocked'
+    );
+    if (!provider) throw notFound('That provider is not available.');
+    if ((provider.blocked || []).some((id) => sameId(id, req.user._id)) || (req.user.blocked || []).some((id) => sameId(id, provider._id))) {
+      throw forbidden('You cannot invite this provider.');
+    }
+    r.invitedProviders.push(provider._id);
+    await r.save();
+    await notify(provider._id, {
+      type: 'invite',
+      title: `${req.user.name.split(' ')[0]} asked you for a quote`,
+      body: `"${r.title}" in ${r.location.area}. You were invited by name, so reply soon.`,
+      link: `/requests/${r._id}`,
+    });
+    emitToUser(provider._id, 'request:new', { id: r._id.toString(), title: r.title, area: r.location.area });
+    res.status(201).json({ ok: true, invited: r.invitedProviders.length });
   }
-  r.invitedProviders.push(provider._id);
-  await r.save();
-  await notify(provider._id, {
-    type: 'invite',
-    title: `${req.user.name.split(' ')[0]} asked you for a quote`,
-    body: `"${r.title}" in ${r.location.area}. You were invited by name, so reply soon.`,
-    link: `/requests/${r._id}`,
-  });
-  emitToUser(provider._id, 'request:new', { id: r._id.toString(), title: r.title, area: r.location.area });
-  res.status(201).json({ ok: true, invited: r.invitedProviders.length });
-});
+);
 
 /* ---------- The provider rates the customer ---------- */
 
-const rateSchema = z.object({ rating: z.coerce.number().int().min(1, 'Choose a rating from 1 to 5 stars.').max(5), comment: z.string().trim().max(500).optional().default('') });
+const rateSchema = z.object({
+  rating: z.coerce.number().int().min(1, 'Choose a rating from 1 to 5 stars.').max(5),
+  comment: z.string().trim().max(500).optional().default(''),
+});
 
 router.post('/:id/rate-customer', requireRole('provider'), validate(rateSchema), async (req, res) => {
   const { r, isProvider } = await loadParty(req);

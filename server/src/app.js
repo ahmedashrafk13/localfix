@@ -30,7 +30,14 @@ export function createApp() {
           frameSrc: ["'self'", ...google.map((g) => `${g}/gsi/`)],
           // Leaflet and Motion set inline style attributes.
           styleSrc: ["'self'", "'unsafe-inline'", ...google.map((g) => `${g}/gsi/style`)],
-          imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', ...(google.length ? ['https://*.googleusercontent.com'] : [])],
+          imgSrc: [
+            "'self'",
+            'data:',
+            'blob:',
+            'https://tile.openstreetmap.org',
+            'https://*.tile.openstreetmap.org',
+            ...(google.length ? ['https://*.googleusercontent.com'] : []),
+          ],
           fontSrc: ["'self'", 'data:'],
           connectSrc: ["'self'", 'ws:', 'wss:', ...google.map((g) => `${g}/gsi/`)],
           objectSrc: ["'none'"],

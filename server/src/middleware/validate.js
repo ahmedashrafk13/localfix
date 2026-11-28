@@ -7,7 +7,7 @@ import { stripDangerousKeys } from './security.js';
  */
 export function validate(schema, source = 'body') {
   return (req, res, next) => {
-    const parsed = schema.parse(source === 'query' ? req.query : req[source] ?? {});
+    const parsed = schema.parse(source === 'query' ? req.query : (req[source] ?? {}));
     if (source === 'query') req.q = parsed;
     else req[source] = parsed;
     next();

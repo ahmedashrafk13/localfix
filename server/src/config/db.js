@@ -52,7 +52,10 @@ export async function connectDB(uriOverride) {
 export async function disconnectDB() {
   if (embedded && mongoose.connection.readyState === 1) {
     // On Windows the embedded mongod is stopped with a hard kill, so flush data files first.
-    await mongoose.connection.db.admin().command({ fsync: 1 }).catch(() => {});
+    await mongoose.connection.db
+      .admin()
+      .command({ fsync: 1 })
+      .catch(() => {});
   }
   await mongoose.disconnect();
   if (embedded) {

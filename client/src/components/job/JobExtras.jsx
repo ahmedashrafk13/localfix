@@ -79,10 +79,21 @@ export function DisputeDialog({ open, onClose, request, hasEscrow }) {
             </Select>
           )}
         </Field>
-        <Field label="What happened?" required error={errors.description} help="Say what was agreed, what was done and what you would like to happen. The other person will see this.">
+        <Field
+          label="What happened?"
+          required
+          error={errors.description}
+          help="Say what was agreed, what was done and what you would like to happen. The other person will see this."
+        >
           {(p) => <Textarea {...p} rows={5} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />}
         </Field>
-        <ImagePicker files={files} onChange={setFiles} max={4} label="Add photos as evidence" help="Up to 4 photos. Only you, the other person and the LocalFix team can see them." />
+        <ImagePicker
+          files={files}
+          onChange={setFiles}
+          max={4}
+          label="Add photos as evidence"
+          help="Up to 4 photos. Only you, the other person and the LocalFix team can see them."
+        />
         {errors._ && (
           <p className="text-sm font-medium text-danger" role="alert">
             {errors._}
@@ -108,7 +119,9 @@ export function DisputeBanner({ dispute }) {
         </ButtonLink>
       }
     >
-      {open ? `Opened ${formatDate(dispute.createdAt)}: ${DISPUTE_REASON[dispute.reason] || ''}. The LocalFix team is reviewing it.` : 'You can read the decision and the full conversation.'}
+      {open
+        ? `Opened ${formatDate(dispute.createdAt)}: ${DISPUTE_REASON[dispute.reason] || ''}. The LocalFix team is reviewing it.`
+        : 'You can read the decision and the full conversation.'}
     </InlineAlert>
   );
 }
@@ -154,7 +167,16 @@ export function ProviderWithdrawDialog({ open, onClose, request, onDone }) {
       }
     >
       <Field label="Reason" required error={error} help="Shared with the customer.">
-        {(p) => <Textarea {...p} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: my vehicle broke down" />}
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={2}
+            maxLength={300}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="For example: my vehicle broke down"
+          />
+        )}
       </Field>
     </Modal>
   );
@@ -196,7 +218,10 @@ export function RateCustomerCard({ request: r, reload }) {
 
   return (
     <Card>
-      <CardHeader title={`How was working with ${r.customer.name.split(' ')[0]}?`} description="Only the average is shown to other providers. The customer does not see your comment." />
+      <CardHeader
+        title={`How was working with ${r.customer.name.split(' ')[0]}?`}
+        description="Only the average is shown to other providers. The customer does not see your comment."
+      />
       <form onSubmit={submit} className="space-y-4">
         <StarInput value={rating} onChange={setRating} name="customer-rating" />
         <Field label="Comment" optional help="Were they clear about the job? Did they pay on time?">

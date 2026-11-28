@@ -48,7 +48,10 @@ router.get('/reverse', validate(z.object(point), 'query'), async (req, res) => {
 
 const weatherSchema = z.object({
   ...point,
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD.').optional(),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD.')
+    .optional(),
   category: z.string().trim().max(60).optional(),
 });
 

@@ -43,7 +43,11 @@ export default function Audit() {
       ) : loading && !data ? (
         <Skeleton className="h-96 w-full rounded-card" />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={ListMagnifyingGlassIcon} title="Nothing found" description={query ? 'Try a different search.' : 'Admin actions will be listed here.'} />
+        <EmptyState
+          icon={ListMagnifyingGlassIcon}
+          title="Nothing found"
+          description={query ? 'Try a different search.' : 'Admin actions will be listed here.'}
+        />
       ) : (
         <Card padded={false}>
           <div className="overflow-x-auto">

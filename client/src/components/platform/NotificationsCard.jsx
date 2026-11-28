@@ -20,7 +20,9 @@ export function NotificationsCard() {
   const [testing, setTesting] = useState(false);
 
   useEffect(() => {
-    pushState().then(setState).catch(() => setState('unsupported'));
+    pushState()
+      .then(setState)
+      .catch(() => setState('unsupported'));
   }, []);
 
   const toggle = async (next) => {

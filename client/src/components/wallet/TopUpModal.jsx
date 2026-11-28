@@ -74,7 +74,9 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
     >
       <form onSubmit={submit} noValidate className="space-y-5">
         <Field label="Amount (Rs)" required error={error}>
-          {(p) => <Input {...p} type="number" inputMode="numeric" min="100" step="100" value={amount} onChange={(e) => setAmount(e.target.value)} data-autofocus />}
+          {(p) => (
+            <Input {...p} type="number" inputMode="numeric" min="100" step="100" value={amount} onChange={(e) => setAmount(e.target.value)} data-autofocus />
+          )}
         </Field>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Quick amounts">
           {PRESETS.map((n) => (
@@ -92,7 +94,12 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
         <InlineAlert tone="info" icon={FlaskIcon} title="Sandbox payments">
           This is a demonstration gateway. It approves the payment straight away and no real money is charged, so there are no card details to enter.
         </InlineAlert>
-        <Checkbox label="Test a declined payment" description="Shows what happens when the bank refuses the charge." checked={decline} onChange={(e) => setDecline(e.target.checked)} />
+        <Checkbox
+          label="Test a declined payment"
+          description="Shows what happens when the bank refuses the charge."
+          checked={decline}
+          onChange={(e) => setDecline(e.target.checked)}
+        />
       </form>
     </Modal>
   );

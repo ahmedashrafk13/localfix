@@ -48,14 +48,17 @@ export async function notify(userIds, { type = 'system', title, body = '', link 
 
     // In-app notifications always arrive. Push and email follow each person's own preferences.
     const group = notificationGroup(type);
-    const users = await User.find({ _id: { $in: ids } }).select('email name notificationPrefs').lean();
+    const users = await User.find({ _id: { $in: ids } })
+      .select('email name notificationPrefs')
+      .lean();
     const allows = (u, channel, fallback) => u.notificationPrefs?.[channel]?.[group] ?? fallback;
     const pushIds = users.filter((u) => allows(u, 'push', true)).map((u) => u._id.toString());
     // Users without LocalFix open get the same notification as a Web Push message (not awaited).
     if (pushIds.length) sendPush(pushIds, { title, body, link, tag: type }, { skipOnline: true });
     if (env.hasSmtp) {
       for (const u of users) {
-        if (allows(u, 'email', group !== 'messages')) sendMail(notificationEmail(u, { title, body, link: link ? `${env.APP_URL}${link}` : '' })).catch(() => {});
+        if (allows(u, 'email', group !== 'messages'))
+          sendMail(notificationEmail(u, { title, body, link: link ? `${env.APP_URL}${link}` : '' })).catch(() => {});
       }
     }
   } catch (err) {
@@ -65,7 +68,10 @@ export async function notify(userIds, { type = 'system', title, body = '', link 
 
 export async function notifyAdmins(payload) {
   const admins = await User.find({ role: 'admin', status: 'active' }).select('_id').lean();
-  await notify(admins.map((a) => a._id), payload);
+  await notify(
+    admins.map((a) => a._id),
+    payload
+  );
 }
 
 export function track(type, { path = '', query = '', role = 'guest' } = {}) {

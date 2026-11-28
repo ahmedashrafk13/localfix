@@ -103,10 +103,28 @@ function ProfileForm() {
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Years of experience" error={errors.experienceYears}>
-              {(pr) => <Input {...pr} type="number" min="0" max="60" value={form.experienceYears} onChange={(e) => setForm((f) => ({ ...f, experienceYears: e.target.value }))} />}
+              {(pr) => (
+                <Input
+                  {...pr}
+                  type="number"
+                  min="0"
+                  max="60"
+                  value={form.experienceYears}
+                  onChange={(e) => setForm((f) => ({ ...f, experienceYears: e.target.value }))}
+                />
+              )}
             </Field>
             <Field label="Visit charge or starting price (Rs)" optional error={errors.startingPrice}>
-              {(pr) => <Input {...pr} type="number" min="0" step="50" value={form.startingPrice} onChange={(e) => setForm((f) => ({ ...f, startingPrice: e.target.value }))} />}
+              {(pr) => (
+                <Input
+                  {...pr}
+                  type="number"
+                  min="0"
+                  step="50"
+                  value={form.startingPrice}
+                  onChange={(e) => setForm((f) => ({ ...f, startingPrice: e.target.value }))}
+                />
+              )}
             </Field>
           </div>
         </div>
@@ -169,7 +187,12 @@ function ProfileForm() {
           description="Training certificates and licences build trust. Up to 10."
           action={
             form.certifications.length < 10 ? (
-              <Button variant="ghost" size="sm" icon={PlusIcon} onClick={() => setForm((f) => ({ ...f, certifications: [...f.certifications, { title: '', issuer: '', year: '' }] }))}>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={PlusIcon}
+                onClick={() => setForm((f) => ({ ...f, certifications: [...f.certifications, { title: '', issuer: '', year: '' }] }))}
+              >
                 Add
               </Button>
             ) : null
@@ -182,9 +205,18 @@ function ProfileForm() {
             {form.certifications.map((c, i) => (
               <li key={i} className="grid gap-3 rounded-2xl bg-surface-2 p-4 sm:grid-cols-[1.4fr_1fr_6rem_auto] sm:items-end">
                 <Field label="Title">{(pr) => <Input {...pr} value={c.title} maxLength={120} onChange={(e) => setCert(i, { title: e.target.value })} />}</Field>
-                <Field label="Issued by">{(pr) => <Input {...pr} value={c.issuer} maxLength={120} onChange={(e) => setCert(i, { issuer: e.target.value })} />}</Field>
-                <Field label="Year">{(pr) => <Input {...pr} type="number" min="1970" max="2100" value={c.year} onChange={(e) => setCert(i, { year: e.target.value })} />}</Field>
-                <IconButton icon={TrashIcon} label={`Remove certification ${i + 1}`} className="text-danger" onClick={() => setForm((f) => ({ ...f, certifications: f.certifications.filter((_, j) => j !== i) }))} />
+                <Field label="Issued by">
+                  {(pr) => <Input {...pr} value={c.issuer} maxLength={120} onChange={(e) => setCert(i, { issuer: e.target.value })} />}
+                </Field>
+                <Field label="Year">
+                  {(pr) => <Input {...pr} type="number" min="1970" max="2100" value={c.year} onChange={(e) => setCert(i, { year: e.target.value })} />}
+                </Field>
+                <IconButton
+                  icon={TrashIcon}
+                  label={`Remove certification ${i + 1}`}
+                  className="text-danger"
+                  onClick={() => setForm((f) => ({ ...f, certifications: f.certifications.filter((_, j) => j !== i) }))}
+                />
               </li>
             ))}
           </ul>
@@ -293,7 +325,9 @@ function Gallery() {
         {files.length > 0 && (
           <>
             <Field label="Caption" optional>
-              {(pr) => <Input {...pr} maxLength={140} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="New bathroom mixer fitted in G-10" />}
+              {(pr) => (
+                <Input {...pr} maxLength={140} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="New bathroom mixer fitted in G-10" />
+              )}
             </Field>
             <ChoiceChips
               legend="Photo type"
@@ -312,7 +346,15 @@ function Gallery() {
           </>
         )}
       </div>
-      <ConfirmDialog open={Boolean(removing)} onClose={() => setRemoving(null)} onConfirm={remove} busy={busy} tone="danger" title="Delete this photo?" confirmLabel="Delete" />
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onClose={() => setRemoving(null)}
+        onConfirm={remove}
+        busy={busy}
+        tone="danger"
+        title="Delete this photo?"
+        confirmLabel="Delete"
+      />
     </Card>
   );
 }
@@ -351,10 +393,25 @@ function Verification() {
   };
 
   const status = {
-    verified: { tone: 'success', icon: CheckCircleIcon, label: 'Verified', text: `Your identity was confirmed${v.reviewedAt ? ` on ${formatDate(v.reviewedAt)}` : ''}. The Verified badge shows on your profile and offers.` },
-    pending: { tone: 'info', icon: HourglassMediumIcon, label: 'Under review', text: `Submitted ${v.submittedAt ? formatDate(v.submittedAt) : 'recently'} (CNIC ending ${v.idLast4}). Reviews usually take one working day.` },
+    verified: {
+      tone: 'success',
+      icon: CheckCircleIcon,
+      label: 'Verified',
+      text: `Your identity was confirmed${v.reviewedAt ? ` on ${formatDate(v.reviewedAt)}` : ''}. The Verified badge shows on your profile and offers.`,
+    },
+    pending: {
+      tone: 'info',
+      icon: HourglassMediumIcon,
+      label: 'Under review',
+      text: `Submitted ${v.submittedAt ? formatDate(v.submittedAt) : 'recently'} (CNIC ending ${v.idLast4}). Reviews usually take one working day.`,
+    },
     rejected: { tone: 'danger', icon: WarningCircleIcon, label: 'Needs attention', text: v.note ? `Reason: ${v.note}` : 'Please upload a clearer photo.' },
-    unverified: { tone: 'warning', icon: IdentificationCardIcon, label: 'Not verified', text: 'Customers can only receive offers from verified providers. Upload your CNIC to get started.' },
+    unverified: {
+      tone: 'warning',
+      icon: IdentificationCardIcon,
+      label: 'Not verified',
+      text: 'Customers can only receive offers from verified providers. Upload your CNIC to get started.',
+    },
   }[v.status];
 
   const showForm = v.status === 'unverified' || v.status === 'rejected' || resubmit;
@@ -366,20 +423,49 @@ function Verification() {
         {status.text}
       </InlineAlert>
       {v.status === 'pending' && !resubmit && (
-        <button type="button" onClick={() => setResubmit(true)} className="mt-3 min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <button
+          type="button"
+          onClick={() => setResubmit(true)}
+          className="mt-3 min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           Upload a different document
         </button>
       )}
       {showForm && (
         <form onSubmit={submit} noValidate className="mt-5 space-y-5">
-          <Field label="CNIC number" required error={errors.idNumber} help="We store only the last 4 digits on your profile. The document is visible to admins only.">
-            {(pr) => <Input {...pr} inputMode="numeric" autoComplete="off" placeholder="61101-1234567-1" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} className="sm:max-w-xs" />}
+          <Field
+            label="CNIC number"
+            required
+            error={errors.idNumber}
+            help="We store only the last 4 digits on your profile. The document is visible to admins only."
+          >
+            {(pr) => (
+              <Input
+                {...pr}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="61101-1234567-1"
+                value={idNumber}
+                onChange={(e) => setIdNumber(e.target.value)}
+                className="sm:max-w-xs"
+              />
+            )}
           </Field>
           <div>
             <p className="mb-2 text-sm font-semibold text-ink">
-              Photo of your CNIC <span className="text-danger" aria-hidden="true">*</span>
+              Photo of your CNIC{' '}
+              <span className="text-danger" aria-hidden="true">
+                *
+              </span>
             </p>
-            <ImagePicker files={files} onChange={setFiles} max={1} label="Add CNIC photo" help="A clear, well-lit photo of the front. JPG, PNG or WebP up to 5 MB." error={errors.document} />
+            <ImagePicker
+              files={files}
+              onChange={setFiles}
+              max={1}
+              label="Add CNIC photo"
+              help="A clear, well-lit photo of the front. JPG, PNG or WebP up to 5 MB."
+              error={errors.document}
+            />
           </div>
           <Button type="submit" loading={busy} icon={UploadSimpleIcon}>
             Submit for verification

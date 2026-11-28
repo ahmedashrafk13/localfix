@@ -20,7 +20,10 @@ router.get('/', async (req, res) => {
     assistant: {
       engine: assistantEngine(),
       model: assistantEngine() === 'claude' ? env.AI_MODEL : null,
-      note: assistantEngine() === 'claude' ? 'Claude API with a built-in rule engine as fallback.' : 'Built-in rule engine. Set ANTHROPIC_API_KEY to use the Claude API.',
+      note:
+        assistantEngine() === 'claude'
+          ? 'Claude API with a built-in rule engine as fallback.'
+          : 'Built-in rule engine. Set ANTHROPIC_API_KEY to use the Claude API.',
     },
     push: {
       devices,

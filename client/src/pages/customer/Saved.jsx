@@ -17,7 +17,12 @@ export default function Saved() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={HeartIcon} title="No saved providers yet" description="Tap Save on a provider's profile to keep them here." action={<ButtonLink to="/providers">Find providers</ButtonLink>} />
+        <EmptyState
+          icon={HeartIcon}
+          title="No saved providers yet"
+          description="Tap Save on a provider's profile to keep them here."
+          action={<ButtonLink to="/providers">Find providers</ButtonLink>}
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((p) => (

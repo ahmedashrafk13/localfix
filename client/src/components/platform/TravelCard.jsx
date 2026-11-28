@@ -77,7 +77,11 @@ export function TravelCard({ request, hasProfileLocation, onRoute }) {
         <CarIcon size={20} className="text-accent-text" aria-hidden="true" />
         Getting there
       </h2>
-      {state.status === 'loading' && !data && <p className="mt-2 text-sm text-muted" role="status">Working out the route…</p>}
+      {state.status === 'loading' && !data && (
+        <p className="mt-2 text-sm text-muted" role="status">
+          Working out the route…
+        </p>
+      )}
       {data && (
         <div aria-live="polite">
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3">

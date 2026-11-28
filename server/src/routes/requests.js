@@ -47,11 +47,17 @@ const listSchema = z.object({
 /** Accepts one category (slug or id) or several separated by commas. Returns a Mongo filter value. */
 async function resolveCategoryId(value) {
   if (!value) return null;
-  const parts = value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 10);
+  const parts = value
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 10);
   const ids = parts.filter(isObjectId).map((id) => new mongoose.Types.ObjectId(id));
   const slugs = parts.filter((p) => !isObjectId(p));
   if (slugs.length) {
-    const cats = await Category.find({ slug: { $in: slugs } }).select('_id').lean();
+    const cats = await Category.find({ slug: { $in: slugs } })
+      .select('_id')
+      .lean();
     ids.push(...cats.map((c) => c._id));
   }
   if (!ids.length) return new mongoose.Types.ObjectId(); // unknown slug: match nothing
@@ -128,18 +134,28 @@ router.get('/', validate(listSchema, 'query'), async (req, res) => {
       nearest: { createdAt: -1 },
     }[q.sort];
     [ids, total] = await Promise.all([
-      ServiceRequest.find(filter).sort(sort).skip(pg.skip).limit(pg.limit).select('_id').lean().then((d) => d.map((x) => x._id)),
+      ServiceRequest.find(filter)
+        .sort(sort)
+        .skip(pg.skip)
+        .limit(pg.limit)
+        .select('_id')
+        .lean()
+        .then((d) => d.map((x) => x._id)),
       ServiceRequest.countDocuments(filter),
     ]);
   }
 
-  const docs = await ServiceRequest.find({ _id: { $in: ids } }).populate('category').populate('customer', CUSTOMER_FIELDS);
+  const docs = await ServiceRequest.find({ _id: { $in: ids } })
+    .populate('category')
+    .populate('customer', CUSTOMER_FIELDS);
   const order = new Map(ids.map((id, i) => [id.toString(), i]));
   docs.sort((a, b) => order.get(a._id.toString()) - order.get(b._id.toString()));
 
   let myOffers = new Map();
   if (req.user?.role === 'provider' && docs.length) {
-    const offers = await Offer.find({ provider: req.user._id, request: { $in: ids } }).select('request status price').lean();
+    const offers = await Offer.find({ provider: req.user._id, request: { $in: ids } })
+      .select('request status price')
+      .lean();
     myOffers = new Map(offers.map((o) => [o.request.toString(), { id: o._id.toString(), status: o.status, price: o.price }]));
   }
 
@@ -174,15 +190,18 @@ router.get('/mine', requireRole('customer'), async (req, res) => {
       .populate('assignedProvider', PROVIDER_FIELDS),
     ServiceRequest.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((d) => serializeRequest(d, req.user)), total, pg));
+  res.json(
+    pageResult(
+      docs.map((d) => serializeRequest(d, req.user)),
+      total,
+      pg
+    )
+  );
 });
 
 export async function loadRequest(id, { lean = false } = {}) {
   assertObjectId(id, 'Request');
-  const query = ServiceRequest.findById(id)
-    .populate('category')
-    .populate('customer', CUSTOMER_FIELDS)
-    .populate('assignedProvider', PROVIDER_FIELDS);
+  const query = ServiceRequest.findById(id).populate('category').populate('customer', CUSTOMER_FIELDS).populate('assignedProvider', PROVIDER_FIELDS);
   const doc = lean ? await query.lean() : await query;
   if (!doc) throw notFound('Request not found.');
   return doc;
@@ -211,7 +230,8 @@ router.get('/:id', async (req, res) => {
     extra.conversationId = conv?._id.toString() || null;
     if (!sameId(r.customer, req.user._id)) ServiceRequest.updateOne({ _id: r._id }, { $inc: { views: 1 } }).catch(() => {});
   }
-  const privileged = req.user && (req.user.role === 'admin' || sameId(r.customer, req.user._id) || (r.assignedProvider && sameId(r.assignedProvider, req.user._id)));
+  const privileged =
+    req.user && (req.user.role === 'admin' || sameId(r.customer, req.user._id) || (r.assignedProvider && sameId(r.assignedProvider, req.user._id)));
   if (privileged) {
     const [payment, dispute] = await Promise.all([
       Payment.findOne({ request: r._id }),
@@ -219,7 +239,9 @@ router.get('/:id', async (req, res) => {
     ]);
     extra.payment = serializePayment(payment, req.user);
     if (r.acceptedOffer) extra.agreedPrice = payment?.amount ?? (await Offer.findById(r.acceptedOffer).select('price').lean())?.price ?? null;
-    extra.dispute = dispute ? { id: dispute._id.toString(), status: dispute.status, reason: dispute.reason, resolution: dispute.resolution || null, createdAt: dispute.createdAt } : null;
+    extra.dispute = dispute
+      ? { id: dispute._id.toString(), status: dispute.status, reason: dispute.reason, resolution: dispute.resolution || null, createdAt: dispute.createdAt }
+      : null;
   }
   if (req.user && sameId(r.customer, req.user._id) && r.reviewed) {
     const review = await Review.findOne({ request: r._id }).populate('customer', 'name avatar city').populate('provider', 'name avatar role');
@@ -275,7 +297,9 @@ router.post(
     const hidden = await blockedIdsFor(req.user);
     let invited = null;
     if (d.inviteProviderId && !hidden.some((id) => sameId(id, d.inviteProviderId))) {
-      invited = await User.findOne({ _id: d.inviteProviderId, role: 'provider', status: 'active', 'provider.verification.status': 'verified' }).select('_id name');
+      invited = await User.findOne({ _id: d.inviteProviderId, role: 'provider', status: 'active', 'provider.verification.status': 'verified' }).select(
+        '_id name'
+      );
     }
 
     const request = await ServiceRequest.create({
@@ -368,7 +392,9 @@ router.post('/:id/cancel', requireAuth, validate(z.object({ reason: z.string().t
   if (!sameId(r.customer, req.user._id)) throw forbidden();
   if (!['open', 'assigned'].includes(r.status)) throw conflict('This request can no longer be cancelled.');
 
-  const affected = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } }).select('provider').lean();
+  const affected = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } })
+    .select('provider')
+    .lean();
   await Offer.updateMany({ request: r._id, status: 'pending' }, { $set: { status: 'rejected' } });
   const wasAssigned = r.status === 'assigned';
   r.status = 'cancelled';

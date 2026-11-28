@@ -64,7 +64,11 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
       r.timeline.push({ type: 'done', by: r.assignedProvider, note: '', at: r.providerMarkedDoneAt || new Date(r.completedAt.getTime() - 20 * MIN) });
       r.timeline.push({ type: 'completed', by: r.customer, note: '', at: r.completedAt });
       if (rnd.rand() < 0.7) {
-        r.customerRating = { rating: pick([5, 5, 5, 4, 4, 3]), comment: pick(['Clear about the problem and paid on time.', 'Friendly and easy to work with.', 'Had everything ready when I arrived.', '']), at: new Date(r.completedAt.getTime() + int(1, 30) * HOUR) };
+        r.customerRating = {
+          rating: pick([5, 5, 5, 4, 4, 3]),
+          comment: pick(['Clear about the problem and paid on time.', 'Friendly and easy to work with.', 'Had everything ready when I arrived.', '']),
+          at: new Date(r.completedAt.getTime() + int(1, 30) * HOUR),
+        };
       }
     } else if (r.providerMarkedDoneAt) {
       r.progress = 'done';
@@ -110,10 +114,22 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
     const link = { request: r._id, payment: payment._id };
     if (method === 'wallet') {
       const topup = Math.ceil((amount + tip) / 1000) * 1000;
-      entry(r.customer, { type: 'topup', amount: topup, at: new Date(paidAt.getTime() - 3 * MIN), note: `Added by ${pick(['card', 'jazzcash', 'easypaisa'])}`, reference: `SBX-${int(100000, 999999)}` });
+      entry(r.customer, {
+        type: 'topup',
+        amount: topup,
+        at: new Date(paidAt.getTime() - 3 * MIN),
+        note: `Added by ${pick(['card', 'jazzcash', 'easypaisa'])}`,
+        reference: `SBX-${int(100000, 999999)}`,
+      });
       entry(r.customer, { type: 'escrow_hold', amount: -amount, at: paidAt, note: `Held for "${r.title}"`, ...link });
       if (r.status === 'completed') {
-        entry(r.assignedProvider, { type: 'earning', amount: amount - fee, at: r.completedAt, note: `"${r.title}" (Rs ${amount.toLocaleString('en-PK')} less ${FEE_PERCENT}% service fee)`, ...link });
+        entry(r.assignedProvider, {
+          type: 'earning',
+          amount: amount - fee,
+          at: r.completedAt,
+          note: `"${r.title}" (Rs ${amount.toLocaleString('en-PK')} less ${FEE_PERCENT}% service fee)`,
+          ...link,
+        });
         if (tip) {
           const tipAt = new Date(r.completedAt.getTime() + 20 * MIN);
           entry(r.customer, { type: 'tip_sent', amount: -tip, at: tipAt, note: `Tip for "${r.title}"`, ...link });
@@ -140,17 +156,30 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
       provider: r.assignedProvider,
       openedBy: r.customer,
       reason: 'no_show',
-      description: 'The provider confirmed the visit for this morning but did not arrive and stopped answering messages. I took the day off work for this and would like my money back.',
+      description:
+        'The provider confirmed the visit for this morning but did not arrive and stopped answering messages. I took the day off work for this and would like my money back.',
       comments: [
-        { author: r.assignedProvider, role: 'provider', text: 'My motorbike broke down on the way and my phone battery died. I am sorry. I can come tomorrow morning at no extra charge.', createdAt: new Date(now - 3 * HOUR) },
-        { author: r.customer, role: 'customer', text: 'I understand, but I had already arranged someone else by then. Please refund the payment.', createdAt: new Date(now - 2 * HOUR) },
+        {
+          author: r.assignedProvider,
+          role: 'provider',
+          text: 'My motorbike broke down on the way and my phone battery died. I am sorry. I can come tomorrow morning at no extra charge.',
+          createdAt: new Date(now - 3 * HOUR),
+        },
+        {
+          author: r.customer,
+          role: 'customer',
+          text: 'I understand, but I had already arranged someone else by then. Please refund the payment.',
+          createdAt: new Date(now - 2 * HOUR),
+        },
       ],
       status: 'open',
       createdAt: openedAt,
       updatedAt: new Date(now - 2 * HOUR),
     });
   }
-  const decided = payments.find((p) => p.status === 'released' && p.amount >= 3000 && now - p.releasedAt.getTime() > 6 * DAY && keyOf.get(p.customer.toString()) !== 'c01');
+  const decided = payments.find(
+    (p) => p.status === 'released' && p.amount >= 3000 && now - p.releasedAt.getTime() > 6 * DAY && keyOf.get(p.customer.toString()) !== 'c01'
+  );
   if (decided) {
     const r = requestDocs.find((x) => x._id.equals(decided.request));
     const refund = Math.round((decided.amount * 0.3) / 50) * 50;
@@ -163,7 +192,14 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
     r.timeline.push({ type: 'dispute_opened', by: r.customer, note: '', at: openedAt });
     r.timeline.push({ type: 'dispute_resolved', by: users.admin._id, note: 'a partial refund to the customer', at: resolvedAt });
     entry(r.customer, { type: 'dispute_refund', amount: refund, at: resolvedAt, note: `Dispute refund: "${r.title}"`, request: r._id, payment: decided._id });
-    entry(r.assignedProvider, { type: 'dispute_clawback', amount: -refund, at: resolvedAt, note: `Dispute decision: "${r.title}"`, request: r._id, payment: decided._id });
+    entry(r.assignedProvider, {
+      type: 'dispute_clawback',
+      amount: -refund,
+      at: resolvedAt,
+      note: `Dispute decision: "${r.title}"`,
+      request: r._id,
+      payment: decided._id,
+    });
     disputes.push({
       request: r._id,
       payment: decided._id,
@@ -171,10 +207,21 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
       provider: r.assignedProvider,
       openedBy: r.customer,
       reason: 'poor_quality',
-      description: 'The work looked fine on the day but the same fault came back within 24 hours. The provider says it is a different problem and wants to charge again.',
+      description:
+        'The work looked fine on the day but the same fault came back within 24 hours. The provider says it is a different problem and wants to charge again.',
       comments: [
-        { author: r.assignedProvider, role: 'provider', text: 'The original fault was repaired. The new issue is a worn part I pointed out during the visit and offered to replace.', createdAt: new Date(openedAt.getTime() + 4 * HOUR) },
-        { author: users.admin._id, role: 'admin', text: 'Thank you both. We have read the chat history and looked at the photos.', createdAt: new Date(openedAt.getTime() + 22 * HOUR) },
+        {
+          author: r.assignedProvider,
+          role: 'provider',
+          text: 'The original fault was repaired. The new issue is a worn part I pointed out during the visit and offered to replace.',
+          createdAt: new Date(openedAt.getTime() + 4 * HOUR),
+        },
+        {
+          author: users.admin._id,
+          role: 'admin',
+          text: 'Thank you both. We have read the chat history and looked at the photos.',
+          createdAt: new Date(openedAt.getTime() + 22 * HOUR),
+        },
       ],
       status: 'resolved',
       resolution: 'refund_partial',
@@ -201,16 +248,38 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
       balance += owed;
     }
     const accountNumber = `03${int(10, 49)}${int(1000000, 9999999)}`;
-    const account = { provider: u._id, method: pick(['jazzcash', 'easypaisa', 'bank']), accountTitle: u.name, accountNumber, accountLast4: accountNumber.slice(-4) };
+    const account = {
+      provider: u._id,
+      method: pick(['jazzcash', 'easypaisa', 'bank']),
+      accountTitle: u.name,
+      accountNumber,
+      accountLast4: accountNumber.slice(-4),
+    };
     if (balance >= 8000) {
       const amount = Math.floor((balance * between(0.5, 0.7)) / 500) * 500;
       const requestedAt = new Date(now - int(6, 20) * DAY);
-      const payout = { _id: new mongoose.Types.ObjectId(), ...account, amount, status: 'paid', reference: `TRX${int(10000000, 99999999)}`, processedBy: users.admin._id, processedAt: new Date(requestedAt.getTime() + int(3, 30) * HOUR), createdAt: requestedAt, updatedAt: requestedAt };
+      const payout = {
+        _id: new mongoose.Types.ObjectId(),
+        ...account,
+        amount,
+        status: 'paid',
+        reference: `TRX${int(10000000, 99999999)}`,
+        processedBy: users.admin._id,
+        processedAt: new Date(requestedAt.getTime() + int(3, 30) * HOUR),
+        createdAt: requestedAt,
+        updatedAt: requestedAt,
+      };
       // Only money that had already been earned by then can have been withdrawn.
       const earnedBefore = (ledgers.get(id) || []).filter((e) => e.at <= requestedAt).reduce((n, e) => n + e.amount, 0);
       if (earnedBefore >= amount) {
         payouts.push(payout);
-        entry(u._id, { type: 'payout', amount: -amount, at: requestedAt, note: `Withdrawal to ${account.method} ****${account.accountLast4}`, payout: payout._id });
+        entry(u._id, {
+          type: 'payout',
+          amount: -amount,
+          at: requestedAt,
+          note: `Withdrawal to ${account.method} ****${account.accountLast4}`,
+          payout: payout._id,
+        });
         balance -= amount;
       }
     }
@@ -219,14 +288,27 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
       const requestedAt = new Date(now - 90 * MIN);
       const payout = { _id: new mongoose.Types.ObjectId(), ...account, amount, status: 'requested', createdAt: requestedAt, updatedAt: requestedAt };
       payouts.push(payout);
-      entry(u._id, { type: 'payout', amount: -amount, at: requestedAt, note: `Withdrawal to ${account.method} ****${account.accountLast4}`, payout: payout._id });
+      entry(u._id, {
+        type: 'payout',
+        amount: -amount,
+        at: requestedAt,
+        note: `Withdrawal to ${account.method} ****${account.accountLast4}`,
+        payout: payout._id,
+      });
     }
   }
 
   // The demo customer always has enough to pay for a new job from the wallet.
   const ayesha = users.c01;
   const short = 15_000 - running(ayesha._id.toString());
-  if (short > 0) entry(ayesha._id, { type: 'topup', amount: Math.ceil(short / 1000) * 1000, at: new Date(now - 2 * HOUR), note: 'Added by card', reference: `SBX-${int(100000, 999999)}` });
+  if (short > 0)
+    entry(ayesha._id, {
+      type: 'topup',
+      amount: Math.ceil(short / 1000) * 1000,
+      at: new Date(now - 2 * HOUR),
+      note: 'Added by card',
+      reference: `SBX-${int(100000, 999999)}`,
+    });
 
   /* Turn the ledgers into transactions with running balances, and wallets with the final balance. */
   const transactions = [];
@@ -254,7 +336,16 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
     [
       { code: 'WELCOME10', description: '10% off your first job (up to Rs 500)', kind: 'percent', value: 10, maxDiscount: 500, firstJobOnly: true, used: 14 },
       { code: 'FIX200', description: 'Rs 200 off any job of Rs 2,000 or more', kind: 'fixed', value: 200, minAmount: 2000, usageLimit: 500, used: 61 },
-      { code: 'EID2025', description: 'Eid offer: 15% off', kind: 'percent', value: 15, maxDiscount: 750, used: 132, expiresAt: new Date(now - 120 * DAY), active: false },
+      {
+        code: 'EID2025',
+        description: 'Eid offer: 15% off',
+        kind: 'percent',
+        value: 15,
+        maxDiscount: 750,
+        used: 132,
+        expiresAt: new Date(now - 120 * DAY),
+        active: false,
+      },
     ].map((p) => build(Promo, { ...p, createdAt: new Date(now - 200 * DAY) }))
   );
 
@@ -275,7 +366,12 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
     return {
       updateOne: {
         filter: { _id: u._id },
-        update: { $set: { referralCode: code, ...(rating ? { customerRatingAvg: Math.round((rating.sum / rating.n) * 100) / 100, customerRatingCount: rating.n } : {}) } },
+        update: {
+          $set: {
+            referralCode: code,
+            ...(rating ? { customerRatingAvg: Math.round((rating.sum / rating.n) * 100) / 100, customerRatingCount: rating.n } : {}),
+          },
+        },
       },
     };
   });
@@ -287,15 +383,34 @@ export async function seedCommerce({ users, requestDocs, offerDocs, rnd, build }
         $set: {
           favorites: hiredByAyesha.map((id) => new mongoose.Types.ObjectId(id)),
           addresses: [
-            { _id: new mongoose.Types.ObjectId(), label: 'Home', city: ayesha.city, area: ayesha.area, address: 'House 14, Street 12', lat: 33.6938, lng: 73.0652 },
-            { _id: new mongoose.Types.ObjectId(), label: 'Office', city: 'Islamabad', area: 'Blue Area', address: 'Office 5, Floor 3, Jinnah Avenue', lat: 33.7104, lng: 73.0561 },
+            {
+              _id: new mongoose.Types.ObjectId(),
+              label: 'Home',
+              city: ayesha.city,
+              area: ayesha.area,
+              address: 'House 14, Street 12',
+              lat: 33.6938,
+              lng: 73.0652,
+            },
+            {
+              _id: new mongoose.Types.ObjectId(),
+              label: 'Office',
+              city: 'Islamabad',
+              area: 'Blue Area',
+              address: 'Office 5, Floor 3, Jinnah Avenue',
+              lat: 33.7104,
+              lng: 73.0561,
+            },
           ],
         },
       },
     },
   });
   // Two people joined with the demo customer's code; one has completed a first job.
-  for (const [key, rewarded] of [['c05', true], ['c07', false]]) {
+  for (const [key, rewarded] of [
+    ['c05', true],
+    ['c07', false],
+  ]) {
     if (users[key]) ops.push({ updateOne: { filter: { _id: users[key]._id }, update: { $set: { referredBy: ayesha._id, referralRewarded: rewarded } } } });
   }
   await User.bulkWrite(ops);

@@ -64,13 +64,34 @@ export default function Requests() {
       <PageHeader title="Requests" description="Every request on the platform, including removed ones." />
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_auto] lg:items-center">
         <div className="relative">
-          <label htmlFor="ar-q" className="sr-only">Search requests</label>
+          <label htmlFor="ar-q" className="sr-only">
+            Search requests
+          </label>
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input id="ar-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Title or description…" className="rounded-md pl-10" />
+          <Input
+            id="ar-q"
+            type="search"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Title or description…"
+            className="rounded-md pl-10"
+          />
         </div>
         <div>
-          <label htmlFor="ar-status" className="sr-only">Status</label>
-          <Select id="ar-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} >
+          <label htmlFor="ar-status" className="sr-only">
+            Status
+          </label>
+          <Select
+            id="ar-status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">All statuses</option>
             <option value="open">Open</option>
             <option value="assigned">In progress</option>
@@ -78,7 +99,15 @@ export default function Requests() {
             <option value="cancelled">Cancelled</option>
           </Select>
         </div>
-        <Checkbox label="Removed only" checked={removedOnly} onChange={(e) => { setRemovedOnly(e.target.checked); setPage(1); }} className="px-2" />
+        <Checkbox
+          label="Removed only"
+          checked={removedOnly}
+          onChange={(e) => {
+            setRemovedOnly(e.target.checked);
+            setPage(1);
+          }}
+          className="px-2"
+        />
       </div>
 
       {error ? (
@@ -96,13 +125,16 @@ export default function Requests() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent-text">
-                      <CategoryIcon name={r.category?.icon} size={13} />{r.category?.name}
+                      <CategoryIcon name={r.category?.icon} size={13} />
+                      {r.category?.name}
                     </span>
                     <RequestStatusBadge status={r.status} short />
                     {r.removed && <Badge tone="danger">Removed</Badge>}
                   </div>
                   <p className="mt-1 truncate font-semibold text-ink">
-                    <Link to={`/requests/${r.id}`} className="hover:underline">{r.title}</Link>
+                    <Link to={`/requests/${r.id}`} className="hover:underline">
+                      {r.title}
+                    </Link>
                   </p>
                   <p className="text-xs text-muted">
                     {r.customer?.name}, {r.location.area}, {r.location.city}. Posted {formatDate(r.createdAt)}. {plural(r.offerCount, 'offer')}.
@@ -110,9 +142,21 @@ export default function Requests() {
                 </div>
                 <div className="shrink-0">
                   {r.removed ? (
-                    <Button size="sm" variant="secondary" icon={ArrowCounterClockwiseIcon} loading={busy === r.id} onClick={() => restore(r)}>Restore</Button>
+                    <Button size="sm" variant="secondary" icon={ArrowCounterClockwiseIcon} loading={busy === r.id} onClick={() => restore(r)}>
+                      Restore
+                    </Button>
                   ) : (
-                    <Button size="sm" variant="danger-ghost" icon={TrashIcon} onClick={() => { setRemoving(r); setReasonError(''); }}>Remove</Button>
+                    <Button
+                      size="sm"
+                      variant="danger-ghost"
+                      icon={TrashIcon}
+                      onClick={() => {
+                        setRemoving(r);
+                        setReasonError('');
+                      }}
+                    >
+                      Remove
+                    </Button>
                   )}
                 </div>
               </li>
@@ -129,8 +173,12 @@ export default function Requests() {
         description={removing?.title}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>Cancel</Button>
-            <Button variant="danger" loading={busy === removing?.id} onClick={remove}>Remove request</Button>
+            <Button variant="ghost" onClick={() => setRemoving(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={busy === removing?.id} onClick={remove}>
+              Remove request
+            </Button>
           </>
         }
       >

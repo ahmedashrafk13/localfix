@@ -25,12 +25,17 @@ function ResolveModal({ dispute, onClose, onDone }) {
   const submit = async () => {
     const v = {};
     if (note.trim().length < 10) v.note = 'Explain the decision to both sides (at least 10 characters).';
-    if (resolution === 'refund_partial' && !(Number(refundAmount) >= 1 && Number(refundAmount) < (p?.customerPays ?? Infinity))) v.refundAmount = `Enter an amount below ${pkr(p?.customerPays)}.`;
+    if (resolution === 'refund_partial' && !(Number(refundAmount) >= 1 && Number(refundAmount) < (p?.customerPays ?? Infinity)))
+      v.refundAmount = `Enter an amount below ${pkr(p?.customerPays)}.`;
     setErrors(v);
     if (Object.keys(v).length) return;
     setBusy(true);
     try {
-      const res = await api.post(`/admin/disputes/${dispute.id}/resolve`, { resolution, note, ...(resolution === 'refund_partial' ? { refundAmount: Number(refundAmount) } : {}) });
+      const res = await api.post(`/admin/disputes/${dispute.id}/resolve`, {
+        resolution,
+        note,
+        ...(resolution === 'refund_partial' ? { refundAmount: Number(refundAmount) } : {}),
+      });
       toast.success('Dispute resolved. Both sides have been told.');
       onDone(res.dispute);
       onClose();
@@ -46,7 +51,11 @@ function ResolveModal({ dispute, onClose, onDone }) {
       open
       onClose={onClose}
       title="Decide this dispute"
-      description={p ? `Payment: ${pkr(p.amount)} by ${p.method === 'wallet' ? 'escrow' : 'cash'}, currently ${p.status.replace('_', ' ')}.` : 'No payment is recorded for this job.'}
+      description={
+        p
+          ? `Payment: ${pkr(p.amount)} by ${p.method === 'wallet' ? 'escrow' : 'cash'}, currently ${p.status.replace('_', ' ')}.`
+          : 'No payment is recorded for this job.'
+      }
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -59,7 +68,11 @@ function ResolveModal({ dispute, onClose, onDone }) {
       }
     >
       <div className="space-y-5">
-        <Field label="Decision" required help={moneyMoves ? 'The money moves as soon as you confirm.' : 'No money is held by LocalFix for this job, so the decision is recorded only.'}>
+        <Field
+          label="Decision"
+          required
+          help={moneyMoves ? 'The money moves as soon as you confirm.' : 'No money is held by LocalFix for this job, so the decision is recorded only.'}
+        >
           {(f) => (
             <Select {...f} value={resolution} onChange={(e) => setResolution(e.target.value)}>
               {Object.entries(DISPUTE_RESOLUTION).map(([value, label]) => (
@@ -116,7 +129,11 @@ export default function AdminDisputes() {
       ) : loading && !data ? (
         <CardListSkeleton count={3} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={ScalesIcon} title={status === 'open' ? 'No disputes waiting' : 'No resolved disputes'} description="Disputes opened by customers or providers appear here." />
+        <EmptyState
+          icon={ScalesIcon}
+          title={status === 'open' ? 'No disputes waiting' : 'No resolved disputes'}
+          description="Disputes opened by customers or providers appear here."
+        />
       ) : (
         <>
           <ul className="grid gap-4">
@@ -124,7 +141,12 @@ export default function AdminDisputes() {
               const expanded = openId === d.id;
               return (
                 <li key={d.id} className="rounded-card border border-line bg-surface">
-                  <button type="button" aria-expanded={expanded} onClick={() => setOpenId(expanded ? null : d.id)} className="flex w-full items-start justify-between gap-3 p-5 text-left">
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenId(expanded ? null : d.id)}
+                    className="flex w-full items-start justify-between gap-3 p-5 text-left"
+                  >
                     <span className="min-w-0">
                       <span className="block font-bold text-ink">{d.request.title}</span>
                       <span className="mt-0.5 block text-sm text-ink-2">

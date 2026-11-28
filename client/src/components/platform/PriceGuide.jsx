@@ -34,10 +34,16 @@ export function PriceGuide({ categorySlug, audience = 'customer', onUse }) {
       <p className="mt-2.5 text-[0.82rem] text-muted">
         Most jobs land in this range; the middle price is <span className="font-semibold text-ink-2">{pkr(insight.median)}</span>. Based on {source} on LocalFix
         {insight.typicalEtaMinutes ? `, with providers usually arriving within ${eta(insight.typicalEtaMinutes)}` : ''}.
-        {audience === 'provider' && insight.avgOffersPerRequest ? ` You are usually competing with about ${Math.max(1, Math.round(insight.avgOffersPerRequest) - 1)} other offers.` : ''}
+        {audience === 'provider' && insight.avgOffersPerRequest
+          ? ` You are usually competing with about ${Math.max(1, Math.round(insight.avgOffersPerRequest) - 1)} other offers.`
+          : ''}
       </p>
       {onUse && (
-        <button type="button" onClick={() => onUse(insight.low, insight.high)} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4-offset-2 hover:underline">
+        <button
+          type="button"
+          onClick={() => onUse(insight.low, insight.high)}
+          className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4-offset-2 hover:underline"
+        >
           Use this range as my budget
         </button>
       )}

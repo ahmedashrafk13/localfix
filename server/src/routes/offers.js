@@ -25,13 +25,18 @@ router.get('/mine', requireRole('provider'), async (req, res) => {
       .sort({ updatedAt: -1 })
       .skip(pg.skip)
       .limit(pg.limit)
-      .populate({ path: 'request', populate: [{ path: 'category' }, { path: 'customer', select: 'name avatar role createdAt phone city' }, { path: 'assignedProvider', select: PROVIDER_FIELDS }] }),
+      .populate({
+        path: 'request',
+        populate: [
+          { path: 'category' },
+          { path: 'customer', select: 'name avatar role createdAt phone city' },
+          { path: 'assignedProvider', select: PROVIDER_FIELDS },
+        ],
+      }),
     Offer.countDocuments(filter),
     Offer.aggregate([{ $match: { provider: req.user._id } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
   ]);
-  const items = offers
-    .filter((o) => o.request)
-    .map((o) => ({ ...serializeOffer(o, { withProvider: false }), request: serializeRequest(o.request, req.user) }));
+  const items = offers.filter((o) => o.request).map((o) => ({ ...serializeOffer(o, { withProvider: false }), request: serializeRequest(o.request, req.user) }));
   res.json({ ...pageResult(items, total, pg), counts: Object.fromEntries(counts.map((c) => [c._id, c.n])) });
 });
 
@@ -141,7 +146,9 @@ router.post('/:id/accept', requireRole('customer'), async (req, res) => {
   offer.acceptedAt = new Date();
   await offer.save();
 
-  const others = await Offer.find({ request: r._id, status: 'pending', _id: { $ne: offer._id } }).select('provider').lean();
+  const others = await Offer.find({ request: r._id, status: 'pending', _id: { $ne: offer._id } })
+    .select('provider')
+    .lean();
   await Offer.updateMany({ request: r._id, status: 'pending', _id: { $ne: offer._id } }, { $set: { status: 'rejected' } });
   await refreshOfferStats(r._id);
   track('offer_accepted', { role: 'customer' });

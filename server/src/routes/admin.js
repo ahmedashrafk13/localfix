@@ -25,18 +25,7 @@ import { auditAdmin } from '../services/audit.js';
 import { refreshOfferStats, refreshProviderRating } from '../services/marketplace.js';
 import { notify } from '../services/notify.js';
 import { disconnectUser, emitToUser } from '../socket/index.js';
-import {
-  assertObjectId,
-  badRequest,
-  conflict,
-  dayKey,
-  escapeRegex,
-  isObjectId,
-  notFound,
-  pageResult,
-  paginate,
-  slugify,
-} from '../utils/http.js';
+import { assertObjectId, badRequest, conflict, dayKey, escapeRegex, isObjectId, notFound, pageResult, paginate, slugify } from '../utils/http.js';
 import { providerProfile, serializeCategory, serializeRequest, serializeReview, userSummary } from '../utils/serialize.js';
 
 const router = Router();
@@ -183,8 +172,22 @@ router.get('/stats', async (req, res) => {
         target: '30 min or less',
         met: median !== null && median <= 30,
       },
-      { key: 'conversion', label: 'Requests converted to a hire', value: conversionPct, display: `${conversionPct}%`, target: '50% or more', met: conversionPct >= 50 },
-      { key: 'rating', label: 'Average provider rating', value: avgRating, display: avgRating ? `${avgRating.toFixed(2)} / 5` : 'No data', target: '4.0 or higher', met: avgRating >= 4 },
+      {
+        key: 'conversion',
+        label: 'Requests converted to a hire',
+        value: conversionPct,
+        display: `${conversionPct}%`,
+        target: '50% or more',
+        met: conversionPct >= 50,
+      },
+      {
+        key: 'rating',
+        label: 'Average provider rating',
+        value: avgRating,
+        display: avgRating ? `${avgRating.toFixed(2)} / 5` : 'No data',
+        target: '4.0 or higher',
+        met: avgRating >= 4,
+      },
       { key: 'reviews', label: 'Completed jobs reviewed', value: reviewPct, display: `${reviewPct}%`, target: '40% or more', met: reviewPct >= 40 },
       {
         key: 'growth',
@@ -358,14 +361,22 @@ router.get('/requests', async (req, res) => {
       .populate('assignedProvider', PROVIDER_FIELDS),
     ServiceRequest.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((d) => serializeRequest(d, req.user)), total, pg));
+  res.json(
+    pageResult(
+      docs.map((d) => serializeRequest(d, req.user)),
+      total,
+      pg
+    )
+  );
 });
 
 router.delete('/requests/:id', validate(z.object({ reason: z.string().trim().min(3, 'Give a reason.').max(300) })), async (req, res) => {
   assertObjectId(req.params.id, 'Request');
   const r = await ServiceRequest.findById(req.params.id);
   if (!r) throw notFound('Request not found.');
-  const bidders = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } }).select('provider').lean();
+  const bidders = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } })
+    .select('provider')
+    .lean();
   await Offer.updateMany({ request: r._id, status: 'pending' }, { $set: { status: 'rejected' } });
   r.removed = true;
   r.removedReason = req.body.reason;
@@ -382,7 +393,10 @@ router.delete('/requests/:id', validate(z.object({ reason: z.string().trim().min
     body: `"${r.title}" was removed by our moderators: ${req.body.reason}`,
     link: '/terms',
   });
-  await notify(bidders.map((b) => b.provider), { type: 'request_cancelled', title: 'A request was removed', body: `"${r.title}" is no longer available.`, link: '/provider/offers' });
+  await notify(
+    bidders.map((b) => b.provider),
+    { type: 'request_cancelled', title: 'A request was removed', body: `"${r.title}" is no longer available.`, link: '/provider/offers' }
+  );
   res.json({ ok: true });
 });
 
@@ -412,7 +426,13 @@ router.get('/reviews', async (req, res) => {
       .populate({ path: 'request', select: 'title category', populate: { path: 'category' } }),
     Review.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((r) => serializeReview(r, { showHidden: true })), total, pg));
+  res.json(
+    pageResult(
+      docs.map((r) => serializeReview(r, { showHidden: true })),
+      total,
+      pg
+    )
+  );
 });
 
 router.patch('/reviews/:id', validate(z.object({ hidden: z.boolean() })), async (req, res) => {
@@ -443,7 +463,9 @@ async function reportTarget(rep) {
   }
   if (rep.targetType === 'request') {
     const r = await ServiceRequest.findById(rep.targetId).select('title status removed customer');
-    return r ? { id: r._id.toString(), title: r.title, status: r.status, removed: r.removed, ownerId: r.customer?.toString(), link: `/requests/${r._id}` } : null;
+    return r
+      ? { id: r._id.toString(), title: r.title, status: r.status, removed: r.removed, ownerId: r.customer?.toString(), link: `/requests/${r._id}` }
+      : null;
   }
   if (rep.targetType === 'review') {
     const rv = await Review.findById(rep.targetId).select('rating comment hidden provider customer');
@@ -508,7 +530,13 @@ router.patch(
 
 const categorySchema = z.object({
   name: z.string().trim().min(2).max(60),
-  icon: z.string().trim().regex(/^[A-Za-z]+$/, 'Icon must be a Phosphor icon name, e.g. Wrench.').max(40).optional().default('Wrench'),
+  icon: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]+$/, 'Icon must be a Phosphor icon name, e.g. Wrench.')
+    .max(40)
+    .optional()
+    .default('Wrench'),
   description: z.string().trim().max(300).optional().default(''),
   active: z.boolean().optional().default(true),
   order: z.coerce.number().int().min(0).max(999).optional().default(0),

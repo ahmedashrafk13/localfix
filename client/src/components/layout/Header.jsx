@@ -66,13 +66,22 @@ export function Header() {
         <HeaderSearch className="ml-auto hidden w-full max-w-xs md:block lg:hidden xl:block xl:max-w-sm" />
 
         <div className="ml-auto flex items-center gap-0.5 md:ml-0">
-          <IconButton icon={MagnifyingGlassIcon} label="Search" className="md:hidden lg:inline-flex xl:hidden" onClick={() => setSearchOpen((s) => !s)} aria-expanded={searchOpen} />
+          <IconButton
+            icon={MagnifyingGlassIcon}
+            label="Search"
+            className="md:hidden lg:inline-flex xl:hidden"
+            onClick={() => setSearchOpen((s) => !s)}
+            aria-expanded={searchOpen}
+          />
           <LanguageSwitch className="max-lg:hidden" />
           <ThemeToggle className="max-sm:hidden" />
           {ready && user && <NotificationBell />}
           {ready && user && <UserMenu />}
           {ready && !user && (
-            <Link to="/login" className="hidden h-10 items-center whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium text-ink-2 hover:text-ink sm:inline-flex">
+            <Link
+              to="/login"
+              className="hidden h-10 items-center whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium text-ink-2 hover:text-ink sm:inline-flex"
+            >
               {tr('Log in')}
             </Link>
           )}
@@ -81,7 +90,14 @@ export function Header() {
               Post a request
             </ButtonLink>
           )}
-          <IconButton icon={menuOpen ? XIcon : ListIcon} label={menuOpen ? 'Close menu' : 'Open menu'} className="lg:hidden" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-controls="mobile-menu" />
+          <IconButton
+            icon={menuOpen ? XIcon : ListIcon}
+            label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="lg:hidden"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          />
         </div>
       </div>
 
@@ -104,14 +120,23 @@ export function Header() {
             <nav aria-label="Mobile">
               <ul>
                 {links.map((l, i) => (
-                  <m.li key={l.to} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, duration: 0.3 }}>
+                  <m.li
+                    key={l.to}
+                    initial={reduce ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.04 * i, duration: 0.3 }}
+                  >
                     <NavLink
                       to={l.to}
                       end={l.end}
-                      className={({ isActive }) => `flex min-h-12 items-center justify-between border-l-2 px-4 text-base font-medium ${isActive ? 'border-accent bg-surface-2 text-ink' : 'border-transparent text-ink-2'}`}
+                      className={({ isActive }) =>
+                        `flex min-h-12 items-center justify-between border-l-2 px-4 text-base font-medium ${isActive ? 'border-accent bg-surface-2 text-ink' : 'border-transparent text-ink-2'}`
+                      }
                     >
                       {l.label}
-                      {l.badge === 'messages' && unreadMessages > 0 && <span className="rounded-[3px] bg-accent px-1.5 font-mono text-xs font-bold leading-5 text-on-accent">{unreadMessages}</span>}
+                      {l.badge === 'messages' && unreadMessages > 0 && (
+                        <span className="rounded-[3px] bg-accent px-1.5 font-mono text-xs font-bold leading-5 text-on-accent">{unreadMessages}</span>
+                      )}
                     </NavLink>
                   </m.li>
                 ))}

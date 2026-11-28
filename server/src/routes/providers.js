@@ -50,7 +50,13 @@ router.get('/', validate(directorySchema, 'query'), async (req, res) => {
     User.find(filter).sort(sort).skip(pg.skip).limit(pg.limit).populate('provider.categories'),
     User.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((d) => ({ ...providerCard(d), online: isOnline(d._id) })), total, pg));
+  res.json(
+    pageResult(
+      docs.map((d) => ({ ...providerCard(d), online: isOnline(d._id) })),
+      total,
+      pg
+    )
+  );
 });
 
 /* ---------- The signed-in provider's own profile ---------- */
@@ -125,19 +131,27 @@ const gallerySchema = z.object({
   kind: z.enum(['before', 'after', 'work']).optional().default('work'),
 });
 
-router.post('/me/gallery', requireRole('provider'), writeLimiter, imageUpload.array('images', 6), parseMultipartJson, validate(gallerySchema), async (req, res) => {
-  if (!req.files?.length) throw badRequest('Choose at least one photo.');
-  const gallery = req.user.provider.gallery || [];
-  if (gallery.length + req.files.length > 24) throw conflict('Your gallery can hold up to 24 photos. Remove some first.');
-  for (const file of req.files) {
-    const url = await saveImage(file, 'gallery');
-    gallery.push({ url, caption: req.body.caption, kind: req.body.kind });
+router.post(
+  '/me/gallery',
+  requireRole('provider'),
+  writeLimiter,
+  imageUpload.array('images', 6),
+  parseMultipartJson,
+  validate(gallerySchema),
+  async (req, res) => {
+    if (!req.files?.length) throw badRequest('Choose at least one photo.');
+    const gallery = req.user.provider.gallery || [];
+    if (gallery.length + req.files.length > 24) throw conflict('Your gallery can hold up to 24 photos. Remove some first.');
+    for (const file of req.files) {
+      const url = await saveImage(file, 'gallery');
+      gallery.push({ url, caption: req.body.caption, kind: req.body.kind });
+    }
+    req.user.provider.gallery = gallery;
+    await req.user.save();
+    await req.user.populate('provider.categories');
+    res.status(201).json({ user: selfUser(req.user) });
   }
-  req.user.provider.gallery = gallery;
-  await req.user.save();
-  await req.user.populate('provider.categories');
-  res.status(201).json({ user: selfUser(req.user) });
-});
+);
 
 router.delete('/me/gallery/:itemId', requireRole('provider'), async (req, res) => {
   const item = req.user.provider.gallery.id(req.params.itemId);
@@ -157,7 +171,14 @@ router.post(
   writeLimiter,
   imageUpload.single('document'),
   parseMultipartJson,
-  validate(z.object({ idNumber: z.string().trim().regex(/^\d{5}-?\d{7}-?\d$/, 'Enter your 13-digit CNIC number, e.g. 61101-1234567-1.') })),
+  validate(
+    z.object({
+      idNumber: z
+        .string()
+        .trim()
+        .regex(/^\d{5}-?\d{7}-?\d$/, 'Enter your 13-digit CNIC number, e.g. 61101-1234567-1.'),
+    })
+  ),
   async (req, res) => {
     const status = req.user.provider.verification?.status;
     if (status === 'verified') throw conflict('Your account is already verified.');
@@ -228,7 +249,13 @@ router.get('/:id/reviews', async (req, res) => {
       .populate({ path: 'request', select: 'title category', populate: { path: 'category' } }),
     Review.countDocuments(filter),
   ]);
-  res.json(pageResult(docs.map((r) => serializeReview(r)), total, pg));
+  res.json(
+    pageResult(
+      docs.map((r) => serializeReview(r)),
+      total,
+      pg
+    )
+  );
 });
 
 export default router;

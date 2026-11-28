@@ -13,13 +13,21 @@ export function ProviderCard({ provider: p }) {
         <Avatar src={p.avatar} name={p.name} size="lg" online={p.online} />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-start gap-1.5 font-sans text-[0.98rem] font-semibold leading-snug text-ink">
-            <Link to={`/providers/${p.id}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent-ring)]">
+            <Link
+              to={`/providers/${p.id}`}
+              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent-ring)]"
+            >
               {p.name}
             </Link>
             {p.verified && <VerifiedBadge compact />}
           </h3>
           <Stars value={p.ratingAvg} showValue count={p.ratingCount} size={14} className="mt-0.5" />
-          {p.availableNow && <span className="mt-1 inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-success"><span className="size-1.5 rounded-full bg-success" aria-hidden="true" />Available now</span>}
+          {p.availableNow && (
+            <span className="mt-1 inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-success">
+              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+              Available now
+            </span>
+          )}
           <p className="mt-1 flex items-center gap-1 text-[0.82rem] text-muted">
             <MapPinIcon size={14} aria-hidden="true" />
             {p.area ? `${p.area}, ` : ''}

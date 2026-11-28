@@ -50,7 +50,10 @@ export function verificationEmail(user, link) {
     to: user.email,
     subject: 'Confirm your LocalFix email address',
     text: `Hi ${user.name},\n\nConfirm your email address to start using LocalFix:\n${link}\n\nThe link is valid for 24 hours.`,
-    html: layout('Confirm your email', `<p>Hi ${esc(user.name)},</p><p>Confirm your email address to start using LocalFix. The link is valid for 24 hours.</p>${button(link, 'Confirm email')}`),
+    html: layout(
+      'Confirm your email',
+      `<p>Hi ${esc(user.name)},</p><p>Confirm your email address to start using LocalFix. The link is valid for 24 hours.</p>${button(link, 'Confirm email')}`
+    ),
   };
 }
 
@@ -59,7 +62,10 @@ export function resetEmail(user, link) {
     to: user.email,
     subject: 'Reset your LocalFix password',
     text: `Hi ${user.name},\n\nUse this link to choose a new password:\n${link}\n\nThe link is valid for 1 hour. If you did not ask for this, ignore this email.`,
-    html: layout('Reset your password', `<p>Hi ${esc(user.name)},</p><p>Use the button below to choose a new password. The link is valid for 1 hour.</p>${button(link, 'Choose a new password')}`),
+    html: layout(
+      'Reset your password',
+      `<p>Hi ${esc(user.name)},</p><p>Use the button below to choose a new password. The link is valid for 1 hour.</p>${button(link, 'Choose a new password')}`
+    ),
   };
 }
 
@@ -72,10 +78,17 @@ export function notificationEmail(user, { title, body, link }) {
 
 ${title}
 ${body}
-${link ? `
+${
+  link
+    ? `
 Open: ${link}
-` : ''}
+`
+    : ''
+}
 You can change which emails you get in Settings > Notifications.`,
-    html: layout(esc(title), `<p>Hi ${esc(user.name)},</p><p>${esc(body)}</p>${link ? button(link, 'Open LocalFix') : ''}<p style="font-size:13px;color:#52525b">You can change which emails you get in Settings, under Notifications.</p>`),
+    html: layout(
+      esc(title),
+      `<p>Hi ${esc(user.name)},</p><p>${esc(body)}</p>${link ? button(link, 'Open LocalFix') : ''}<p style="font-size:13px;color:#52525b">You can change which emails you get in Settings, under Notifications.</p>`
+    ),
   };
 }

@@ -104,7 +104,11 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
         />
       </form>
       {open && suggestions.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-lift"
+        >
           {suggestions.map((s, i) => (
             <li
               key={s.key}
@@ -126,7 +130,9 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
                 <MagnifyingGlassIcon size={18} className="text-muted" aria-hidden="true" />
               )}
               <span className="truncate">{s.label}</span>
-              {s.type === 'category' && <span className="ml-auto text-xs text-muted">{forWork ? `${s.category.openRequests} open` : `${s.category.providers} pros`}</span>}
+              {s.type === 'category' && (
+                <span className="ml-auto text-xs text-muted">{forWork ? `${s.category.openRequests} open` : `${s.category.providers} pros`}</span>
+              )}
             </li>
           ))}
         </ul>

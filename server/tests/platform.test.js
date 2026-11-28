@@ -52,7 +52,10 @@ describe('API platform basics', () => {
   test('the API is also served under /api/v1', async () => {
     const [v1, alias] = await Promise.all([request(app).get('/api/v1/categories'), request(app).get('/api/categories')]);
     assert.equal(v1.status, 200);
-    assert.deepEqual(v1.body.items.map((c) => c.slug), alias.body.items.map((c) => c.slug));
+    assert.deepEqual(
+      v1.body.items.map((c) => c.slug),
+      alias.body.items.map((c) => c.slug)
+    );
     const missing = await request(app).get('/api/v1/nope');
     assert.equal(missing.status, 404);
     assert.ok(missing.body.error.message);
@@ -93,11 +96,20 @@ describe('OpenAPI contract', () => {
       for (const [method, op] of Object.entries(ops)) {
         const where = `${method.toUpperCase()} ${path}`;
         assert.ok(op.operationId && op.summary && op.tags?.length === 1, `${where} needs operationId, summary and one tag`);
-        assert.ok(doc.tags.some((t) => t.name === op.tags[0]), `${where} uses an undeclared tag`);
+        assert.ok(
+          doc.tags.some((t) => t.name === op.tags[0]),
+          `${where} uses an undeclared tag`
+        );
         assert.ok(Array.isArray(op.security), `${where} must state its security`);
-        assert.ok(Object.keys(op.responses).some((code) => code.startsWith('2')), `${where} needs a success response`);
+        assert.ok(
+          Object.keys(op.responses).some((code) => code.startsWith('2')),
+          `${where} needs a success response`
+        );
         for (const name of path.match(/\{(\w+)\}/g) || []) {
-          assert.ok(op.parameters?.some((p) => p.in === 'path' && `{${p.name}}` === name), `${where} must declare path parameter ${name}`);
+          assert.ok(
+            op.parameters?.some((p) => p.in === 'path' && `{${p.name}}` === name),
+            `${where} must declare path parameter ${name}`
+          );
         }
         ids.push(op.operationId);
       }
@@ -139,7 +151,10 @@ describe('location services (fake network)', () => {
     const res = await request(app).get('/api/geo/search?q=F-10%20Markaz');
     assert.equal(res.status, 200);
     assert.equal(res.body.items.length, 2);
-    assert.deepEqual(res.body.items[0].match && { city: res.body.items[0].match.city, area: res.body.items[0].match.area }, { city: 'Islamabad', area: 'F-10' });
+    assert.deepEqual(res.body.items[0].match && { city: res.body.items[0].match.city, area: res.body.items[0].match.area }, {
+      city: 'Islamabad',
+      area: 'F-10',
+    });
     assert.equal(res.body.items[1].match, null, 'a place outside the region has no area match');
     assert.match(res.body.attribution, /OpenStreetMap/);
 
@@ -208,7 +223,21 @@ describe('location services (fake network)', () => {
     const fetch = fakeFetch((url) => {
       const [, to] = url.pathname.split('/driving/')[1].split(';');
       const [lng, lat] = to.split(',').map(Number);
-      return { code: 'Ok', routes: [{ distance: 8933, duration: 661, geometry: { coordinates: [[73.0, 33.7], [lng, lat]] } }] };
+      return {
+        code: 'Ok',
+        routes: [
+          {
+            distance: 8933,
+            duration: 661,
+            geometry: {
+              coordinates: [
+                [73.0, 33.7],
+                [lng, lat],
+              ],
+            },
+          },
+        ],
+      };
     });
     setUpstreamFetch(fetch);
 
@@ -290,7 +319,17 @@ describe('request assistant', () => {
               stop_reason: 'end_turn',
               content: [
                 { type: 'thinking', thinking: '' },
-                { type: 'text', text: JSON.stringify({ categorySlug: 'carpentry', title: 'Bedroom door lock jammed', urgency: 'today', questions: ['Is the key stuck?', 'What brand is the lock?', 'Is the door wood?'], safetyNote: '', confidence: 'high' }) },
+                {
+                  type: 'text',
+                  text: JSON.stringify({
+                    categorySlug: 'carpentry',
+                    title: 'Bedroom door lock jammed',
+                    urgency: 'today',
+                    questions: ['Is the key stuck?', 'What brand is the lock?', 'Is the door wood?'],
+                    safetyNote: '',
+                    confidence: 'high',
+                  }),
+                },
               ],
             };
           },
@@ -311,7 +350,9 @@ describe('request assistant', () => {
     const text = 'The kitchen tap is leaking and the drain is blocked';
     const answers = [
       async () => ({ stop_reason: 'refusal', content: [] }),
-      async () => { throw new Error('boom'); },
+      async () => {
+        throw new Error('boom');
+      },
       async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"categorySlug":"plumbing"}' }] }),
     ];
     for (const create of answers) {
@@ -343,7 +384,11 @@ describe('price insights', () => {
 
     const cat = await Category.findOne({ slug: 'plumbing' });
     const ids = await ServiceRequest.find({ category: cat._id, removed: false }).distinct('_id');
-    const prices = (await Offer.find({ request: { $in: ids }, status: insight.basis === 'accepted' ? 'accepted' : { $ne: 'withdrawn' } }).select('price').lean()).map((o) => o.price);
+    const prices = (
+      await Offer.find({ request: { $in: ids }, status: insight.basis === 'accepted' ? 'accepted' : { $ne: 'withdrawn' } })
+        .select('price')
+        .lean()
+    ).map((o) => o.price);
     assert.equal(insight.sample, prices.length);
     assert.ok(insight.low >= Math.min(...prices) - 100 && insight.high <= Math.max(...prices) + 100);
 
@@ -359,7 +404,15 @@ describe('web push', () => {
     assert.ok(isPushServiceUrl('https://fcm.googleapis.com/fcm/send/abc'));
     assert.ok(isPushServiceUrl('https://updates.push.services.mozilla.com/wpush/v2/abc'));
     assert.ok(isPushServiceUrl('https://web.push.apple.com/abc'));
-    for (const bad of ['http://fcm.googleapis.com/x', 'https://169.254.169.254/latest/meta-data', 'https://localhost:5000/x', 'https://fcm.googleapis.com.evil.test/x', 'https://user@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/x', 'not a url']) {
+    for (const bad of [
+      'http://fcm.googleapis.com/x',
+      'https://169.254.169.254/latest/meta-data',
+      'https://localhost:5000/x',
+      'https://fcm.googleapis.com.evil.test/x',
+      'https://user@fcm.googleapis.com/x',
+      'https://fcm.googleapis.com:8443/x',
+      'not a url',
+    ]) {
       assert.equal(isPushServiceUrl(bad), false, bad);
     }
   });
@@ -374,7 +427,15 @@ describe('web push', () => {
     assert.equal((await request(app).post('/api/push/subscriptions').set(H).send(sub(1))).status, 401);
     const agent = await login('ayesha@localfix.test');
     assert.equal((await agent.post('/api/push/test').set(H)).status, 409, 'no device yet');
-    assert.equal((await agent.post('/api/push/subscriptions').set(H).send({ ...sub(1), endpoint: 'https://evil.test/hook' })).status, 400);
+    assert.equal(
+      (
+        await agent
+          .post('/api/push/subscriptions')
+          .set(H)
+          .send({ ...sub(1), endpoint: 'https://evil.test/hook' })
+      ).status,
+      400
+    );
     assert.equal((await agent.post('/api/push/subscriptions').set(H).send(sub(1))).status, 201);
     const again = await agent.post('/api/push/subscriptions').set(H).send(sub(1));
     assert.equal(again.body.devices, 1);
@@ -383,7 +444,10 @@ describe('web push', () => {
     const other = await login('bilal@localfix.test');
     await other.post('/api/push/subscriptions').set(H).send(sub(1));
     assert.equal((await agent.get('/api/push/subscriptions')).body.devices, 0);
-    await other.delete('/api/push/subscriptions').set(H).send({ endpoint: sub(1).endpoint });
+    await other
+      .delete('/api/push/subscriptions')
+      .set(H)
+      .send({ endpoint: sub(1).endpoint });
     assert.equal(await PushSubscription.countDocuments({}), 0);
   });
 
@@ -407,7 +471,10 @@ describe('web push', () => {
     const open = await ServiceRequest.findOne({ customer: me._id, status: 'open', offerCount: { $gt: 0 } });
     const offer = await Offer.findOne({ request: open._id, status: 'pending' }).populate('provider', 'email');
     const provider = await login(offer.provider.email);
-    const edit = await provider.patch(`/api/offers/${offer._id}`).set(H).send({ price: offer.price - 100 });
+    const edit = await provider
+      .patch(`/api/offers/${offer._id}`)
+      .set(H)
+      .send({ price: offer.price - 100 });
     assert.equal(edit.status, 200, JSON.stringify(edit.body));
     const push = await waitFor(() => sent.find((s) => s.payload.link === `/requests/${open._id}`));
     assert.ok(push.payload.title);
@@ -420,7 +487,12 @@ describe('calendar export', () => {
     assert.equal(escapeText('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\ne');
     const folded = foldLine(`SUMMARY:${'x'.repeat(200)}`);
     assert.ok(folded.split('\r\n').every((line) => Buffer.byteLength(line) <= 75));
-    assert.ok(folded.split('\r\n').slice(1).every((line) => line.startsWith(' ')));
+    assert.ok(
+      folded
+        .split('\r\n')
+        .slice(1)
+        .every((line) => line.startsWith(' '))
+    );
     const ics = buildEvent({ uid: 'u@localfix', start: new Date('2030-01-02T05:00:00Z'), end: new Date('2030-01-02T07:00:00Z'), summary: 'Fix, sink' });
     assert.match(ics, /DTSTART:20300102T050000Z\r\n/);
     assert.match(ics, /SUMMARY:Fix\\, sink\r\n/);

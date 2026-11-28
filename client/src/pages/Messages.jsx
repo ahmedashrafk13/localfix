@@ -79,7 +79,9 @@ function ConversationList({ items, activeId, loading, error, reload }) {
                     </span>
                     <span className="block truncate text-xs font-medium text-accent-text">{c.request?.title || 'Request removed'}</span>
                     <span className="flex items-center justify-between gap-2">
-                      <span className={`truncate text-[0.82rem] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.lastMessage?.text || 'No messages yet'}</span>
+                      <span className={`truncate text-[0.82rem] ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>
+                        {c.lastMessage?.text || 'No messages yet'}
+                      </span>
                       {c.unread > 0 && (
                         <span className="shrink-0 rounded-md bg-accent px-1.5 text-[0.7rem] font-bold leading-5 text-on-accent">
                           {c.unread}
@@ -277,7 +279,13 @@ function Thread({ id, onConversationChange }) {
   if (metaError) {
     return (
       <div className="flex h-full items-center justify-center p-6">
-        <EmptyState icon={ChatsCircleIcon} title="Conversation not found" description="It may have been removed, or it belongs to another account." action={<Button onClick={() => navigate('/messages')}>Back to messages</Button>} className="border-0" />
+        <EmptyState
+          icon={ChatsCircleIcon}
+          title="Conversation not found"
+          description="It may have been removed, or it belongs to another account."
+          action={<Button onClick={() => navigate('/messages')}>Back to messages</Button>}
+          className="border-0"
+        />
       </div>
     );
   }
@@ -288,7 +296,11 @@ function Thread({ id, onConversationChange }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b border-line px-3 py-3 sm:px-4">
-        <Link to="/messages" className="inline-flex size-10 items-center justify-center rounded-full text-ink-2 hover:bg-surface-3 lg:hidden" aria-label="Back to conversations">
+        <Link
+          to="/messages"
+          className="inline-flex size-10 items-center justify-center rounded-full text-ink-2 hover:bg-surface-3 lg:hidden"
+          aria-label="Back to conversations"
+        >
           <ArrowLeftIcon size={20} />
         </Link>
         {conv ? (
@@ -306,7 +318,15 @@ function Thread({ id, onConversationChange }) {
                 {conv.other.verified && <VerifiedBadge compact />}
               </p>
               <p className="truncate text-xs text-muted">
-                {otherTyping ? <span className="font-semibold text-accent-text">typing</span> : conv.other.online ? 'Online now' : conv.other.lastSeenAt ? `Last seen ${timeAgo(conv.other.lastSeenAt)}` : ''}
+                {otherTyping ? (
+                  <span className="font-semibold text-accent-text">typing</span>
+                ) : conv.other.online ? (
+                  'Online now'
+                ) : conv.other.lastSeenAt ? (
+                  `Last seen ${timeAgo(conv.other.lastSeenAt)}`
+                ) : (
+                  ''
+                )}
               </p>
             </div>
           </>
@@ -337,7 +357,10 @@ function Thread({ id, onConversationChange }) {
             </Button>
           )}
           {offer && conv.myRole === 'provider' && offer.status === 'pending' && (
-            <Link to={`/requests/${conv.request.id}`} className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+            <Link
+              to={`/requests/${conv.request.id}`}
+              className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+            >
               Edit my offer
             </Link>
           )}
@@ -383,7 +406,11 @@ function Thread({ id, onConversationChange }) {
                     <div className={`group flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}>
                       <div
                         className={`max-w-[80%] rounded-3xl px-4 py-2.5 text-[0.95rem] leading-relaxed sm:max-w-[65%] ${
-                          m.removed ? 'border border-dashed border-line-strong italic text-muted' : mine ? 'rounded-br-lg bg-accent text-on-accent' : 'rounded-bl-lg border border-line bg-surface text-ink'
+                          m.removed
+                            ? 'border border-dashed border-line-strong italic text-muted'
+                            : mine
+                              ? 'rounded-br-lg bg-accent text-on-accent'
+                              : 'rounded-bl-lg border border-line bg-surface text-ink'
                         }`}
                       >
                         {m.images?.length > 0 && (
@@ -399,11 +426,7 @@ function Thread({ id, onConversationChange }) {
                         <p className={`mt-0.5 flex items-center justify-end gap-1 text-[0.7rem] ${mine && !m.removed ? 'text-on-accent/80' : 'text-muted'}`}>
                           {formatTime(m.createdAt)}
                           {mine &&
-                            (m.readAt ? (
-                              <ChecksIcon size={14} weight="bold" aria-label="Seen" />
-                            ) : (
-                              <CheckIcon size={14} weight="bold" aria-label="Sent" />
-                            ))}
+                            (m.readAt ? <ChecksIcon size={14} weight="bold" aria-label="Seen" /> : <CheckIcon size={14} weight="bold" aria-label="Sent" />)}
                         </p>
                       </div>
                       {!mine && !m.removed && (
@@ -441,7 +464,12 @@ function Thread({ id, onConversationChange }) {
           {photos.map((f, i) => (
             <li key={`${f.name}-${i}`} className="flex items-center gap-1.5 rounded-md bg-surface-3 py-1 pl-3 pr-1 text-xs font-semibold text-ink-2">
               <span className="max-w-28 truncate">{f.name}</span>
-              <button type="button" aria-label={`Remove ${f.name}`} className="inline-flex size-6 items-center justify-center rounded-full hover:bg-line" onClick={() => setPhotos((p) => p.filter((_, x) => x !== i))}>
+              <button
+                type="button"
+                aria-label={`Remove ${f.name}`}
+                className="inline-flex size-6 items-center justify-center rounded-full hover:bg-line"
+                onClick={() => setPhotos((p) => p.filter((_, x) => x !== i))}
+              >
                 ×
               </button>
             </li>
@@ -449,7 +477,19 @@ function Thread({ id, onConversationChange }) {
         </ul>
       )}
       <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-surface p-3">
-        <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            addPhotos(e.target.files);
+            e.target.value = '';
+          }}
+        />
         <button
           type="button"
           onClick={() => photoInput.current?.click()}
@@ -498,7 +538,11 @@ function Thread({ id, onConversationChange }) {
         onConfirm={accept}
         busy={acceptBusy}
         title={`Hire ${conv?.other.name}?`}
-        description={offer ? `For ${pkr(offer.price)}, arriving within ${eta(offer.etaMinutes)}. Other offers will be declined and your address shared with this provider.` : ''}
+        description={
+          offer
+            ? `For ${pkr(offer.price)}, arriving within ${eta(offer.etaMinutes)}. Other offers will be declined and your address shared with this provider.`
+            : ''
+        }
         confirmLabel="Accept offer"
       />
     </div>

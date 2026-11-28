@@ -100,7 +100,12 @@ export function TwoFactorCard() {
         </Button>
       )}
 
-      <Modal open={Boolean(setup)} onClose={() => setSetup(null)} title="Set up two-step verification" description="Works with Google Authenticator, Microsoft Authenticator, Authy and similar apps.">
+      <Modal
+        open={Boolean(setup)}
+        onClose={() => setSetup(null)}
+        title="Set up two-step verification"
+        description="Works with Google Authenticator, Microsoft Authenticator, Authy and similar apps."
+      >
         {setup && (
           <form onSubmit={enable} className="space-y-5">
             <ol className="list-decimal space-y-2 pl-5 text-sm text-ink-2">
@@ -110,10 +115,23 @@ export function TwoFactorCard() {
             </ol>
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-4">
               <img src={setup.qr} alt="QR code for your authenticator app" width="200" height="200" />
-              <code className="break-all text-center font-mono text-sm font-semibold tracking-wider text-zinc-900">{setup.secret.match(/.{1,4}/g).join(' ')}</code>
+              <code className="break-all text-center font-mono text-sm font-semibold tracking-wider text-zinc-900">
+                {setup.secret.match(/.{1,4}/g).join(' ')}
+              </code>
             </div>
             <Field label="6-digit code" required error={error}>
-              {(p) => <Input {...p} inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]*" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center font-mono text-xl tracking-[0.4em]" />}
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  pattern="[0-9]*"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  className="text-center font-mono text-xl tracking-[0.4em]"
+                />
+              )}
             </Field>
             <Button type="submit" block loading={busy} disabled={code.length !== 6}>
               Turn on two-step verification
@@ -162,7 +180,15 @@ export function TwoFactorCard() {
         }
       >
         <Field label={user.hasPassword ? 'Enter your password to confirm' : 'Enter a current code from your app'} required error={error}>
-          {(p) => <Input {...p} type={user.hasPassword ? 'password' : 'text'} autoComplete={user.hasPassword ? 'current-password' : 'one-time-code'} value={password} onChange={(e) => setPassword(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              type={user.hasPassword ? 'password' : 'text'}
+              autoComplete={user.hasPassword ? 'current-password' : 'one-time-code'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
         </Field>
       </Modal>
     </Card>
@@ -282,7 +308,10 @@ export function NotificationPrefsCard() {
 
   return (
     <Card>
-      <CardHeader title="What to notify you about" description="Notifications always appear inside LocalFix. Choose what also reaches you by push and by email." />
+      <CardHeader
+        title="What to notify you about"
+        description="Notifications always appear inside LocalFix. Choose what also reaches you by push and by email."
+      />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>

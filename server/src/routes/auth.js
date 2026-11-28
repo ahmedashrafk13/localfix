@@ -197,29 +197,24 @@ router.post('/forgot-password', authLimiter, validate(z.object({ email: emailSch
   res.json({ ok: true, message: 'If an account exists for that email, a reset link is on its way.', ...(devLink ? { devLink } : {}) });
 });
 
-router.post(
-  '/reset-password',
-  authLimiter,
-  validate(z.object({ token: z.string().min(10).max(200), password: passwordSchema })),
-  async (req, res) => {
-    const user = await User.findOne({
-      passwordResetTokenHash: hashToken(req.body.token),
-      passwordResetExpires: { $gt: new Date() },
-    });
-    if (!user) throw badRequest('This reset link is invalid or has expired. Please request a new one.');
-    await user.setPassword(req.body.password);
-    user.hasPassword = true;
-    user.passwordResetTokenHash = undefined;
-    user.passwordResetExpires = undefined;
-    user.tokenVersion = (user.tokenVersion || 0) + 1; // signs out every other device
-    user.emailVerified = true; // they proved access to the inbox
-    await user.save();
-    await revokeAllSessions(user._id);
-    disconnectUser(user._id);
-    if (user.status === 'active') await startSession(req, res, user, 'reset');
-    res.json({ ok: true, user: user.status === 'active' ? selfUser(user) : null });
-  }
-);
+router.post('/reset-password', authLimiter, validate(z.object({ token: z.string().min(10).max(200), password: passwordSchema })), async (req, res) => {
+  const user = await User.findOne({
+    passwordResetTokenHash: hashToken(req.body.token),
+    passwordResetExpires: { $gt: new Date() },
+  });
+  if (!user) throw badRequest('This reset link is invalid or has expired. Please request a new one.');
+  await user.setPassword(req.body.password);
+  user.hasPassword = true;
+  user.passwordResetTokenHash = undefined;
+  user.passwordResetExpires = undefined;
+  user.tokenVersion = (user.tokenVersion || 0) + 1; // signs out every other device
+  user.emailVerified = true; // they proved access to the inbox
+  await user.save();
+  await revokeAllSessions(user._id);
+  disconnectUser(user._id);
+  if (user.status === 'active') await startSession(req, res, user, 'reset');
+  res.json({ ok: true, user: user.status === 'active' ? selfUser(user) : null });
+});
 
 router.patch(
   '/password',
@@ -238,7 +233,12 @@ router.patch(
     await revokeAllSessions(user._id);
     disconnectUser(user._id);
     await startSession(req, res, user, 'password');
-    await notify(user._id, { type: 'security', title: 'Your password was changed', body: 'Every other device was signed out. If this was not you, reset your password now.', link: '/settings' });
+    await notify(user._id, {
+      type: 'security',
+      title: 'Your password was changed',
+      body: 'Every other device was signed out. If this was not you, reset your password now.',
+      link: '/settings',
+    });
     res.json({ ok: true });
   }
 );
@@ -261,7 +261,12 @@ router.post('/google', authLimiter, validate(googleSchema), async (req, res) => 
   if (!user) {
     if (!req.body.role) {
       // The client shows the "customer or provider?" choice and repeats the call with a role.
-      return res.status(409).json({ error: { message: 'Choose how you want to use LocalFix to finish signing up.', code: 'needs_role' }, profile: { name: profile.name, email: profile.email } });
+      return res
+        .status(409)
+        .json({
+          error: { message: 'Choose how you want to use LocalFix to finish signing up.', code: 'needs_role' },
+          profile: { name: profile.name, email: profile.email },
+        });
     }
     const inviter = req.body.referralCode ? await User.findOne({ referralCode: req.body.referralCode, status: 'active' }).select('_id') : null;
     user = new User({
@@ -293,40 +298,45 @@ router.post('/google', authLimiter, validate(googleSchema), async (req, res) => 
 
 /* ---------- Two-step verification (authenticator app) ---------- */
 
-router.post('/2fa/verify', authLimiter, validate(z.object({ ticket: z.string().min(20).max(600), code: z.string().trim().min(6).max(12) })), async (req, res) => {
-  let payload;
-  try {
-    payload = jwt.verify(req.body.ticket, env.JWT_SECRET);
-  } catch {
-    throw unauthorized('That sign-in attempt has expired. Enter your password again.');
-  }
-  if (payload.purpose !== '2fa') throw unauthorized('That sign-in attempt is not valid.');
-  const user = await User.findById(payload.sub).select('+twoFactor.secret +twoFactor.backupCodes');
-  if (!user || (user.tokenVersion || 0) !== (payload.tv || 0) || !user.twoFactor?.enabled) throw unauthorized('That sign-in attempt is not valid.');
-  assertNotSuspended(user);
+router.post(
+  '/2fa/verify',
+  authLimiter,
+  validate(z.object({ ticket: z.string().min(20).max(600), code: z.string().trim().min(6).max(12) })),
+  async (req, res) => {
+    let payload;
+    try {
+      payload = jwt.verify(req.body.ticket, env.JWT_SECRET);
+    } catch {
+      throw unauthorized('That sign-in attempt has expired. Enter your password again.');
+    }
+    if (payload.purpose !== '2fa') throw unauthorized('That sign-in attempt is not valid.');
+    const user = await User.findById(payload.sub).select('+twoFactor.secret +twoFactor.backupCodes');
+    if (!user || (user.tokenVersion || 0) !== (payload.tv || 0) || !user.twoFactor?.enabled) throw unauthorized('That sign-in attempt is not valid.');
+    assertNotSuspended(user);
 
-  const code = req.body.code.trim().toLowerCase();
-  let usedBackup = false;
-  if (!verifyTotp(user.twoFactor.secret, code)) {
-    const hash = hashToken(code);
-    const index = (user.twoFactor.backupCodes || []).indexOf(hash);
-    if (index < 0) throw badRequest('That code is not correct. Check your authenticator app and try again.', { code: 'Incorrect code.' });
-    user.twoFactor.backupCodes.splice(index, 1); // each recovery code works once
-    usedBackup = true;
+    const code = req.body.code.trim().toLowerCase();
+    let usedBackup = false;
+    if (!verifyTotp(user.twoFactor.secret, code)) {
+      const hash = hashToken(code);
+      const index = (user.twoFactor.backupCodes || []).indexOf(hash);
+      if (index < 0) throw badRequest('That code is not correct. Check your authenticator app and try again.', { code: 'Incorrect code.' });
+      user.twoFactor.backupCodes.splice(index, 1); // each recovery code works once
+      usedBackup = true;
+    }
+    user.lastSeenAt = new Date();
+    await user.save();
+    await startSession(req, res, user, 'two_factor');
+    if (usedBackup) {
+      await notify(user._id, {
+        type: 'security',
+        title: 'A recovery code was used to sign in',
+        body: `You have ${user.twoFactor.backupCodes.length} recovery codes left.`,
+        link: '/settings',
+      });
+    }
+    res.json({ user: selfUser(user) });
   }
-  user.lastSeenAt = new Date();
-  await user.save();
-  await startSession(req, res, user, 'two_factor');
-  if (usedBackup) {
-    await notify(user._id, {
-      type: 'security',
-      title: 'A recovery code was used to sign in',
-      body: `You have ${user.twoFactor.backupCodes.length} recovery codes left.`,
-      link: '/settings',
-    });
-  }
-  res.json({ user: selfUser(user) });
-});
+);
 
 /** Step 1: create a secret and show it as a QR code. Nothing is switched on until a code is confirmed. */
 router.post('/2fa/setup', requireAuth, async (req, res) => {
@@ -342,27 +352,43 @@ router.post('/2fa/enable', requireAuth, validate(z.object({ code: z.string().tri
   const user = await User.findById(req.user._id).select('+twoFactor.secret');
   if (user.twoFactor?.enabled) throw conflict('Two-step verification is already on.');
   if (!user.twoFactor?.secret) throw badRequest('Start the setup again to get a new QR code.');
-  if (!verifyTotp(user.twoFactor.secret, req.body.code)) throw badRequest('That code is not correct. Check your authenticator app and try again.', { code: 'Incorrect code.' });
+  if (!verifyTotp(user.twoFactor.secret, req.body.code))
+    throw badRequest('That code is not correct. Check your authenticator app and try again.', { code: 'Incorrect code.' });
   const backupCodes = generateBackupCodes();
   user.twoFactor.enabled = true;
   user.twoFactor.enabledAt = new Date();
   user.twoFactor.backupCodes = backupCodes.map(hashToken);
   await user.save();
-  await notify(user._id, { type: 'security', title: 'Two-step verification is on', body: 'You will be asked for a code from your authenticator app when you log in.', link: '/settings' });
+  await notify(user._id, {
+    type: 'security',
+    title: 'Two-step verification is on',
+    body: 'You will be asked for a code from your authenticator app when you log in.',
+    link: '/settings',
+  });
   res.json({ ok: true, backupCodes, user: selfUser(user) });
 });
 
-router.post('/2fa/disable', requireAuth, validate(z.object({ password: z.string().max(200).optional().default(''), code: z.string().trim().max(12).optional().default('') })), async (req, res) => {
-  const user = await User.findById(req.user._id).select('+passwordHash +twoFactor.secret');
-  if (!user.twoFactor?.enabled) return res.json({ ok: true, user: selfUser(user) });
-  const passwordOk = user.hasPassword !== false && req.body.password && (await user.comparePassword(req.body.password));
-  const codeOk = req.body.code && verifyTotp(user.twoFactor.secret, req.body.code);
-  if (!passwordOk && !codeOk) throw badRequest('Enter your password or a current code to turn this off.', { password: 'Incorrect.' });
-  user.twoFactor = { enabled: false };
-  await user.save();
-  await notify(user._id, { type: 'security', title: 'Two-step verification was turned off', body: 'If this was not you, change your password now.', link: '/settings' });
-  res.json({ ok: true, user: selfUser(user) });
-});
+router.post(
+  '/2fa/disable',
+  requireAuth,
+  validate(z.object({ password: z.string().max(200).optional().default(''), code: z.string().trim().max(12).optional().default('') })),
+  async (req, res) => {
+    const user = await User.findById(req.user._id).select('+passwordHash +twoFactor.secret');
+    if (!user.twoFactor?.enabled) return res.json({ ok: true, user: selfUser(user) });
+    const passwordOk = user.hasPassword !== false && req.body.password && (await user.comparePassword(req.body.password));
+    const codeOk = req.body.code && verifyTotp(user.twoFactor.secret, req.body.code);
+    if (!passwordOk && !codeOk) throw badRequest('Enter your password or a current code to turn this off.', { password: 'Incorrect.' });
+    user.twoFactor = { enabled: false };
+    await user.save();
+    await notify(user._id, {
+      type: 'security',
+      title: 'Two-step verification was turned off',
+      body: 'If this was not you, change your password now.',
+      link: '/settings',
+    });
+    res.json({ ok: true, user: selfUser(user) });
+  }
+);
 
 /* ---------- Signed-in devices ---------- */
 

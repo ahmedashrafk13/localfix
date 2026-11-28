@@ -86,7 +86,9 @@ router.get('/provider', requireRole('provider'), async (req, res) => {
 
   const counts = Object.fromEntries(offerCounts.map((s) => [s._id, s.n]));
   const decided = (counts.accepted || 0) + (counts.rejected || 0);
-  const myOffers = await Offer.find({ provider: id, request: { $in: matching.map((m) => m._id) } }).select('request status price').lean();
+  const myOffers = await Offer.find({ provider: id, request: { $in: matching.map((m) => m._id) } })
+    .select('request status price')
+    .lean();
   const mine = new Map(myOffers.map((o) => [o.request.toString(), { id: o._id.toString(), status: o.status, price: o.price }]));
 
   res.json({

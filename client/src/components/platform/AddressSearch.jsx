@@ -96,13 +96,20 @@ export function AddressSearch({ onPick }) {
           placeholder="For example: F-10 Markaz, Saddar, Bahria Town"
           className="block min-h-11 w-full rounded-field border border-line-strong bg-surface py-2.5 pl-10 pr-10 text-[0.95rem] text-ink placeholder:text-muted/80 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
         />
-        {status === 'loading' && <CircleNotchIcon size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-hidden="true" />}
+        {status === 'loading' && (
+          <CircleNotchIcon size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-hidden="true" />
+        )}
       </div>
       <p className="sr-only" role="status">
         {status === 'done' ? `${items.length} place${items.length === 1 ? '' : 's'} found.` : status === 'error' ? message : ''}
       </p>
       {showList && (
-        <ul id={`${id}-list`} role="listbox" aria-label="Places" className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-auto rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Places"
+          className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-auto rounded-2xl border border-line bg-surface p-1.5 shadow-lift"
+        >
           {items.map((place, i) => (
             // Keyboard selection is handled on the combobox input (aria-activedescendant), per the ARIA APG pattern.
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -126,7 +133,9 @@ export function AddressSearch({ onPick }) {
               </span>
             </li>
           ))}
-          {status === 'done' && items.length === 0 && <li className="px-3 py-3 text-sm text-muted">No places found. Choose your area below and drag the pin instead.</li>}
+          {status === 'done' && items.length === 0 && (
+            <li className="px-3 py-3 text-sm text-muted">No places found. Choose your area below and drag the pin instead.</li>
+          )}
           {status === 'error' && <li className="px-3 py-3 text-sm text-muted">{message}</li>}
           <li className="border-t border-line px-3 pb-1 pt-2 text-[0.7rem] text-muted" aria-hidden="true">
             {attribution || 'Search by Photon. Data © OpenStreetMap contributors'}

@@ -4,12 +4,36 @@ import { Reveal } from '../../components/ui/Reveal.jsx';
 import { useDocumentTitle } from '../../lib/hooks.js';
 
 const PILLARS = [
-  { icon: SealCheckIcon, title: 'ID-verified providers', text: 'Every provider uploads a CNIC that an admin checks before they can send an offer. Verified providers carry a blue badge on their profile and offers.' },
-  { icon: StarIcon, title: 'Reviews from completed jobs only', text: 'A review can only be written by the customer who hired the provider, once, after confirming the job is complete.' },
-  { icon: EyeSlashIcon, title: 'Your address stays private', text: 'Browsing providers see your area and an approximate circle on the map. The exact address and phone number go only to the provider you hire.' },
-  { icon: ChatsCircleIcon, title: 'Chat keeps a record', text: 'Offers, price changes and agreements in LocalFix chat are saved, which helps if there is ever a dispute.' },
-  { icon: HandCoinsIcon, title: 'No advance payments', text: 'Pay the provider directly after the work. Never send a large advance, and report anyone who pressures you to pay outside the agreed terms.' },
-  { icon: FlagIcon, title: 'Report anything', text: 'Every provider, request, chat message and review has a Report button. Moderators review reports within 24 hours and can remove content or suspend accounts.' },
+  {
+    icon: SealCheckIcon,
+    title: 'ID-verified providers',
+    text: 'Every provider uploads a CNIC that an admin checks before they can send an offer. Verified providers carry a blue badge on their profile and offers.',
+  },
+  {
+    icon: StarIcon,
+    title: 'Reviews from completed jobs only',
+    text: 'A review can only be written by the customer who hired the provider, once, after confirming the job is complete.',
+  },
+  {
+    icon: EyeSlashIcon,
+    title: 'Your address stays private',
+    text: 'Browsing providers see your area and an approximate circle on the map. The exact address and phone number go only to the provider you hire.',
+  },
+  {
+    icon: ChatsCircleIcon,
+    title: 'Chat keeps a record',
+    text: 'Offers, price changes and agreements in LocalFix chat are saved, which helps if there is ever a dispute.',
+  },
+  {
+    icon: HandCoinsIcon,
+    title: 'No advance payments',
+    text: 'Pay the provider directly after the work. Never send a large advance, and report anyone who pressures you to pay outside the agreed terms.',
+  },
+  {
+    icon: FlagIcon,
+    title: 'Report anything',
+    text: 'Every provider, request, chat message and review has a Report button. Moderators review reports within 24 hours and can remove content or suspend accounts.',
+  },
 ];
 
 export default function Safety() {
@@ -18,7 +42,9 @@ export default function Safety() {
     <div className="container-page py-10 sm:py-14">
       <header className="max-w-2xl">
         <h1 className="text-4xl font-bold text-ink sm:text-5xl">Trust and safety</h1>
-        <p className="mt-4 text-lg text-ink-2">You are inviting someone into your home, or someone is inviting you into theirs. Here is how LocalFix protects both sides.</p>
+        <p className="mt-4 text-lg text-ink-2">
+          You are inviting someone into your home, or someone is inviting you into theirs. Here is how LocalFix protects both sides.
+        </p>
       </header>
 
       <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

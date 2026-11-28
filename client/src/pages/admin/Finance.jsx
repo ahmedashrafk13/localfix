@@ -21,7 +21,11 @@ function DailyChart({ daily }) {
     <figure>
       <div className="flex h-40 items-end gap-1.5" aria-hidden="true">
         {daily.map((d) => (
-          <div key={d.day} className="group relative flex h-full flex-1 flex-col justify-end" title={`${formatDate(d.day, { year: undefined })}: ${pkr(d.gmv)} in jobs, ${pkr(d.commission)} commission`}>
+          <div
+            key={d.day}
+            className="group relative flex h-full flex-1 flex-col justify-end"
+            title={`${formatDate(d.day, { year: undefined })}: ${pkr(d.gmv)} in jobs, ${pkr(d.commission)} commission`}
+          >
             <div className="w-full bg-line-strong" style={{ height: `${Math.max(2, (d.gmv / max) * 100)}%` }}>
               <div className="w-full bg-ink" style={{ height: `${d.gmv ? Math.max(6, (d.commission / d.gmv) * 100) : 0}%` }} />
             </div>
@@ -71,7 +75,11 @@ function Overview() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Value of settled jobs" value={pkr(f.gmv)} hint={`${f.jobsPaid} jobs, average ${pkr(f.averageJob)}`} />
-        <Stat label="Net revenue" value={pkr(f.netRevenue)} hint={`${pkr(f.commission)} commission at ${f.commissionPercent}%, less ${pkr(f.promoCost)} in promo discounts`} />
+        <Stat
+          label="Net revenue"
+          value={pkr(f.netRevenue)}
+          hint={`${pkr(f.commission)} commission at ${f.commissionPercent}%, less ${pkr(f.promoCost)} in promo discounts`}
+        />
         <Stat label="Held in escrow" value={pkr(f.escrowHeld.amount)} hint={`${f.escrowHeld.jobs} jobs in progress`} />
         <Stat label="Withdrawals waiting" value={pkr(f.pendingPayouts.amount)} hint={`${f.pendingPayouts.count} to pay, ${pkr(f.paidOut)} paid out so far`} />
       </div>
@@ -197,7 +205,11 @@ function Payouts() {
       ) : loading && !data ? (
         <CardListSkeleton count={3} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={BankIcon} title={status === 'requested' ? 'Nothing to pay' : 'Nothing here yet'} description="Provider withdrawal requests appear here." />
+        <EmptyState
+          icon={BankIcon}
+          title={status === 'requested' ? 'Nothing to pay' : 'Nothing here yet'}
+          description="Provider withdrawal requests appear here."
+        />
       ) : (
         <>
           <ul className="grid gap-3">
@@ -333,7 +345,9 @@ function Ledger() {
                 <td className="px-5 py-3 font-semibold text-ink">{t.user?.name || 'Deleted user'}</td>
                 <td className="whitespace-nowrap px-5 py-3 text-ink-2">{TRANSACTION_TYPE[t.type] || t.type}</td>
                 <td className="max-w-xs truncate px-5 py-3 text-muted">{t.request?.title || t.note || t.reference}</td>
-                <td className={`whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums ${t.amount > 0 ? 'text-success' : 'text-ink'}`}>{signedPkr(t.amount)}</td>
+                <td className={`whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums ${t.amount > 0 ? 'text-success' : 'text-ink'}`}>
+                  {signedPkr(t.amount)}
+                </td>
               </tr>
             ))}
           </tbody>

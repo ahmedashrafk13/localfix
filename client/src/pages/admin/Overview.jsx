@@ -39,14 +39,31 @@ function MiniBars({ title, series, total }) {
         <span className="text-xs text-muted">{total} in 14 days</span>
       </figcaption>
       <div className="relative mt-3">
-        <svg viewBox={`0 0 ${W} ${H + 2}`} className="block h-24 w-full" role="img" aria-label={`${title}: ${total} in the last 14 days, peak ${max} per day`} preserveAspectRatio="none">
+        <svg
+          viewBox={`0 0 ${W} ${H + 2}`}
+          className="block h-24 w-full"
+          role="img"
+          aria-label={`${title}: ${total} in the last 14 days, peak ${max} per day`}
+          preserveAspectRatio="none"
+        >
           <line x1="0" x2={W} y1={H + 1} y2={H + 1} stroke="var(--line-strong)" strokeWidth="1" />
           {series.map((d, i) => {
             const h = d.n ? Math.max(3, (d.n / max) * (H - 4)) : 0;
             const x = i * (barW + gap);
             return (
               <g key={d.day}>
-                {h > 0 && <rect x={x} y={H - h} width={barW} height={h} fill={i === series.length - 1 ? 'var(--accent)' : 'var(--ink)'} stroke={i === series.length - 1 ? 'var(--ink)' : 'none'} strokeWidth="1" opacity={hover === null || hover === i ? 1 : 0.4} />}
+                {h > 0 && (
+                  <rect
+                    x={x}
+                    y={H - h}
+                    width={barW}
+                    height={h}
+                    fill={i === series.length - 1 ? 'var(--accent)' : 'var(--ink)'}
+                    stroke={i === series.length - 1 ? 'var(--ink)' : 'none'}
+                    strokeWidth="1"
+                    opacity={hover === null || hover === i ? 1 : 0.4}
+                  />
+                )}
                 <rect x={x} y="0" width={barW + gap} height={H} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
               </g>
             );
@@ -145,7 +162,12 @@ export default function Overview() {
           <h2 id="activity-h" className="text-lg font-bold text-ink">
             Activity, last 14 days
           </h2>
-          <button type="button" onClick={() => setShowTable((s) => !s)} className="min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink" aria-expanded={showTable}>
+          <button
+            type="button"
+            onClick={() => setShowTable((s) => !s)}
+            className="min-h-11 text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+            aria-expanded={showTable}
+          >
             {showTable ? 'Hide data table' : 'Show as table'}
           </button>
         </div>
@@ -160,7 +182,9 @@ export default function Overview() {
               <caption className="sr-only">Daily activity for the last 14 days</caption>
               <thead className="bg-surface-2 text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">Day</th>
+                  <th scope="col" className="px-4 py-2.5 font-semibold">
+                    Day
+                  </th>
                   {series.map((s) => (
                     <th key={s.key} scope="col" className="px-4 py-2.5 text-right font-semibold">
                       {s.title}
@@ -202,7 +226,11 @@ export default function Overview() {
                   <span className="text-ink-2">{label}</span>
                   <span className="font-semibold tabular-nums text-ink">{data.requestsByStatus[k]}</span>
                 </div>
-                <span className="mt-1 block h-1 rounded-[1px] bg-ink" style={{ width: `${Math.max(2, (data.requestsByStatus[k] / statusTotal) * 100)}%` }} aria-hidden="true" />
+                <span
+                  className="mt-1 block h-1 rounded-[1px] bg-ink"
+                  style={{ width: `${Math.max(2, (data.requestsByStatus[k] / statusTotal) * 100)}%` }}
+                  aria-hidden="true"
+                />
               </li>
             ))}
           </ul>

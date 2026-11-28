@@ -28,11 +28,12 @@ export default function Terms() {
     >
       <DocSection id="about" title="About these terms">
         <p>
-          LocalFix is an online marketplace that connects people who need home or vehicle services with independent local providers. By creating an account or using the site you agree to these
-          terms.
+          LocalFix is an online marketplace that connects people who need home or vehicle services with independent local providers. By creating an account or
+          using the site you agree to these terms.
         </p>
         <p>
-          LocalFix was built as a student group project for CS 313 Web Engineering. These terms demonstrate how a real marketplace would set its rules and are not a binding legal contract.
+          LocalFix was built as a student group project for CS 313 Web Engineering. These terms demonstrate how a real marketplace would set its rules and are
+          not a binding legal contract.
         </p>
       </DocSection>
       <DocSection id="eligibility" title="Who can use LocalFix">
@@ -65,14 +66,15 @@ export default function Terms() {
       </DocSection>
       <DocSection id="offers" title="Offers and hiring">
         <p>
-          An offer is an invitation to agree, not a binding contract. You may edit or withdraw an offer while the request is open. When a customer accepts an offer, the request is assigned to that
-          provider and the other offers are declined automatically. The agreement for the work itself is between the customer and the provider.
+          An offer is an invitation to agree, not a binding contract. You may edit or withdraw an offer while the request is open. When a customer accepts an
+          offer, the request is assigned to that provider and the other offers are declined automatically. The agreement for the work itself is between the
+          customer and the provider.
         </p>
       </DocSection>
       <DocSection id="payments" title="Payments">
         <p>
-          LocalFix does not process payments in this version. Customers pay providers directly. We recommend paying after the work is complete. Never send an advance payment outside what you agreed
-          in your offer, and report anyone who asks you to.
+          LocalFix does not process payments in this version. Customers pay providers directly. We recommend paying after the work is complete. Never send an
+          advance payment outside what you agreed in your offer, and report anyone who asks you to.
         </p>
       </DocSection>
       <DocSection id="conduct" title="Prohibited conduct">
@@ -86,26 +88,34 @@ export default function Terms() {
       </DocSection>
       <DocSection id="reviews" title="Reviews">
         <p>
-          Customers can review a provider once per completed job. Reviews must be honest and about the actual job. Providers may publish one public reply. We may hide reviews that break these terms,
-          and hidden reviews do not count towards ratings.
+          Customers can review a provider once per completed job. Reviews must be honest and about the actual job. Providers may publish one public reply. We
+          may hide reviews that break these terms, and hidden reviews do not count towards ratings.
         </p>
       </DocSection>
       <DocSection id="moderation" title="Moderation and suspension">
         <p>
-          Anyone can report a provider, request, message or review. Our moderators may remove content, hide reviews, decline verification, or suspend accounts that break these terms. Suspended
-          accounts are signed out immediately and their pending offers are withdrawn.
+          Anyone can report a provider, request, message or review. Our moderators may remove content, hide reviews, decline verification, or suspend accounts
+          that break these terms. Suspended accounts are signed out immediately and their pending offers are withdrawn.
         </p>
       </DocSection>
       <DocSection id="liability" title="Limitation of liability">
         <p>
-          LocalFix is a marketplace, not a service provider. Providers are independent and are not employees or agents of LocalFix. We verify identity documents but do not guarantee the quality,
-          safety or legality of any work. To the extent permitted by law, LocalFix is not liable for losses arising from agreements between customers and providers.
+          LocalFix is a marketplace, not a service provider. Providers are independent and are not employees or agents of LocalFix. We verify identity documents
+          but do not guarantee the quality, safety or legality of any work. To the extent permitted by law, LocalFix is not liable for losses arising from
+          agreements between customers and providers.
         </p>
       </DocSection>
       <DocSection id="changes" title="Changes and contact">
         <p>
-          We may update these terms and will show the new date at the top of this page. Questions? <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">Contact support</Link> or
-          read our <Link to="/privacy" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">privacy policy</Link>.
+          We may update these terms and will show the new date at the top of this page. Questions?{' '}
+          <Link to="/contact" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
+            Contact support
+          </Link>{' '}
+          or read our{' '}
+          <Link to="/privacy" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
+            privacy policy
+          </Link>
+          .
         </p>
       </DocSection>
     </DocLayout>

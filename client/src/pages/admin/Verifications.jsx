@@ -47,7 +47,10 @@ export default function Verifications() {
 
   return (
     <div>
-      <PageHeader title="Provider verifications" description="Check each CNIC against the provider's name before approving. Only admins can see these documents." />
+      <PageHeader
+        title="Provider verifications"
+        description="Check each CNIC against the provider's name before approving. Only admins can see these documents."
+      />
       <Tabs
         className="mb-6"
         label="Verification status"
@@ -65,7 +68,11 @@ export default function Verifications() {
       ) : loading && !data ? (
         <CardListSkeleton count={3} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={IdentificationCardIcon} title="Nothing in this queue" description={status === 'pending' ? 'All caught up. New submissions appear here and in your notifications.' : 'No providers with this status.'} />
+        <EmptyState
+          icon={IdentificationCardIcon}
+          title="Nothing in this queue"
+          description={status === 'pending' ? 'All caught up. New submissions appear here and in your notifications.' : 'No providers with this status.'}
+        />
       ) : (
         <ul className="grid gap-4">
           {data.items.map((p) => (
@@ -76,21 +83,33 @@ export default function Verifications() {
                     <Avatar src={p.avatar} name={p.name} size="lg" />
                     <div className="min-w-0">
                       <p className="text-lg font-bold text-ink">
-                        <Link to={`/providers/${p.id}`} className="hover:underline">{p.name}</Link>
+                        <Link to={`/providers/${p.id}`} className="hover:underline">
+                          {p.name}
+                        </Link>
                       </p>
-                      <p className="truncate text-sm text-muted">{p.email}, {p.phone}</p>
-                      <p className="text-sm text-muted">{p.area ? `${p.area}, ` : ''}{p.city}. Joined {formatDate(p.createdAt)}</p>
+                      <p className="truncate text-sm text-muted">
+                        {p.email}, {p.phone}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {p.area ? `${p.area}, ` : ''}
+                        {p.city}. Joined {formatDate(p.createdAt)}
+                      </p>
                     </div>
                   </div>
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <div>
                       <dt className="text-muted">Services</dt>
                       <dd className="mt-1 flex flex-wrap gap-1.5">
-                        {p.categories.length ? p.categories.map((c) => (
-                          <span key={c.id} className="inline-flex items-center gap-1 rounded-md bg-surface-3 px-2 py-0.5 text-xs font-medium text-ink-2">
-                            <CategoryIcon name={c.icon} size={12} />{c.name}
-                          </span>
-                        )) : <span className="text-ink-2">None chosen</span>}
+                        {p.categories.length ? (
+                          p.categories.map((c) => (
+                            <span key={c.id} className="inline-flex items-center gap-1 rounded-md bg-surface-3 px-2 py-0.5 text-xs font-medium text-ink-2">
+                              <CategoryIcon name={c.icon} size={12} />
+                              {c.name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-ink-2">None chosen</span>
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -121,23 +140,51 @@ export default function Verifications() {
                 </div>
                 <div>
                   {p.hasDocument ? (
-                    <a href={`/api/admin/verifications/${p.id}/document`} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-2xl border border-line bg-surface-3">
-                      <img src={`/api/admin/verifications/${p.id}/document`} alt={`ID document uploaded by ${p.name}`} width="288" height="180" loading="lazy" className="aspect-[16/10] w-full object-contain" />
+                    <a
+                      href={`/api/admin/verifications/${p.id}/document`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group block overflow-hidden rounded-2xl border border-line bg-surface-3"
+                    >
+                      <img
+                        src={`/api/admin/verifications/${p.id}/document`}
+                        alt={`ID document uploaded by ${p.name}`}
+                        width="288"
+                        height="180"
+                        loading="lazy"
+                        className="aspect-[16/10] w-full object-contain"
+                      />
                       <span className="flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-accent-text group-hover:underline">
                         Open full size <ArrowSquareOutIcon size={14} aria-hidden="true" />
                       </span>
                     </a>
                   ) : (
-                    <div className="flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-line-strong text-sm text-muted">No document uploaded</div>
+                    <div className="flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-line-strong text-sm text-muted">
+                      No document uploaded
+                    </div>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {p.verification.status !== 'verified' && p.hasDocument && (
-                      <Button size="sm" variant="success" icon={CheckIcon} loading={busyId === p.id} onClick={() => decide(p, 'verified')}>Approve</Button>
+                      <Button size="sm" variant="success" icon={CheckIcon} loading={busyId === p.id} onClick={() => decide(p, 'verified')}>
+                        Approve
+                      </Button>
                     )}
                     {p.verification.status !== 'rejected' && p.hasDocument && (
-                      <Button size="sm" variant="danger-ghost" icon={XIcon} onClick={() => { setRejecting(p); setNoteError(''); }}>Reject</Button>
+                      <Button
+                        size="sm"
+                        variant="danger-ghost"
+                        icon={XIcon}
+                        onClick={() => {
+                          setRejecting(p);
+                          setNoteError('');
+                        }}
+                      >
+                        Reject
+                      </Button>
                     )}
-                    {p.verification.status === 'verified' && <Badge tone="info">Verified {p.verification.reviewedAt ? formatDate(p.verification.reviewedAt) : ''}</Badge>}
+                    {p.verification.status === 'verified' && (
+                      <Badge tone="info">Verified {p.verification.reviewedAt ? formatDate(p.verification.reviewedAt) : ''}</Badge>
+                    )}
                   </div>
                 </div>
               </div>
@@ -152,8 +199,12 @@ export default function Verifications() {
         description="The provider is notified with your note and can upload new documents."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setRejecting(null)}>Cancel</Button>
-            <Button variant="danger" loading={busyId === rejecting?.id} onClick={() => decide(rejecting, 'rejected')}>Reject</Button>
+            <Button variant="ghost" onClick={() => setRejecting(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={busyId === rejecting?.id} onClick={() => decide(rejecting, 'rejected')}>
+              Reject
+            </Button>
           </>
         }
       >

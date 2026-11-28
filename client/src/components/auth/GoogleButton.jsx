@@ -55,7 +55,13 @@ export function GoogleButton({ extra, onUser, onNeedsRole, onError, text = 'cont
             }
           },
         });
-        window.google.accounts.id.renderButton(holder.current, { theme: 'outline', size: 'large', shape: 'pill', text, width: Math.min(360, holder.current.offsetWidth || 320) });
+        window.google.accounts.id.renderButton(holder.current, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text,
+          width: Math.min(360, holder.current.offsetWidth || 320),
+        });
       })
       .catch(() => !cancelled && setFailed(true));
     return () => {

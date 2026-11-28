@@ -12,7 +12,12 @@ export const CATEGORIES = [
   { slug: 'home-cleaning', name: 'Home Cleaning', icon: 'Broom', description: 'Deep cleaning, sofa and carpet shampoo, kitchens and move-in cleans.' },
   { slug: 'carpentry', name: 'Carpentry', icon: 'Hammer', description: 'Doors, locks, cabinets, furniture repair and assembly.' },
   { slug: 'painting', name: 'Painting', icon: 'PaintRoller', description: 'Interior and exterior painting, damp treatment and weather coat.' },
-  { slug: 'appliance-repair', name: 'Appliance Repair', icon: 'WashingMachine', description: 'Washing machines, fridges, microwaves, ovens and water dispensers.' },
+  {
+    slug: 'appliance-repair',
+    name: 'Appliance Repair',
+    icon: 'WashingMachine',
+    description: 'Washing machines, fridges, microwaves, ovens and water dispensers.',
+  },
   { slug: 'pest-control', name: 'Pest Control', icon: 'Bug', description: 'Termites, cockroaches, bed bugs and mosquito spray.' },
   { slug: 'solar-ups', name: 'Solar & UPS', icon: 'SolarPanel', description: 'Solar installation, inverters, UPS batteries and panel cleaning.' },
 ];
@@ -37,7 +42,16 @@ export const CUSTOMERS = [
   { key: 'c07', name: 'Nida Farooq', email: 'nida@localfix.test', phone: '0300 0000 207', city: 'Islamabad', area: 'I-8', monthsAgo: 0.4 },
   { key: 'c08', name: 'Kamran Aziz', email: 'kamran@localfix.test', phone: '0300 0000 208', city: 'Rawalpindi', area: 'Chaklala Scheme III', monthsAgo: 0.2 },
   // A spam account used to demonstrate moderation (it has an open report against it).
-  { key: 'c09', name: 'Quick Earning Services', email: 'quickearn@localfix.test', phone: '0300 0000 209', city: 'Islamabad', area: 'Blue Area', monthsAgo: 0.1, noAvatar: true },
+  {
+    key: 'c09',
+    name: 'Quick Earning Services',
+    email: 'quickearn@localfix.test',
+    phone: '0300 0000 209',
+    city: 'Islamabad',
+    area: 'Blue Area',
+    monthsAgo: 0.1,
+    noAvatar: true,
+  },
 ];
 
 const week = (from = '09:00', to = '19:00', friday = '13:00', sunday = false) =>
@@ -379,56 +393,216 @@ export const PROVIDERS = [
 // Request templates per category: [title, description, budgetMin, budgetMax]
 export const REQUEST_TEMPLATES = {
   plumbing: [
-    ['Kitchen sink pipe leaking under the cabinet', 'Water drips from the joint under my kitchen sink every time the tap runs. The cabinet base is getting soaked and the wood has started to swell. Please replace the joint or the pipe.', 1000, 3000],
-    ['Bathroom mixer tap dripping all night', 'The hot and cold mixer in the main bathroom drips constantly even when fully closed. I think the cartridge needs replacing. Brand is Faisal Sanitary, about 4 years old.', 800, 2500],
-    ['Shower drain blocked, water backing up', 'The shower floor drain is completely blocked and water stays on the floor for an hour. Tried a drain cleaner but it did not help. Need it cleared without breaking tiles if possible.', 1500, 4000],
-    ['Gas geyser not lighting up', 'Our 35-gallon gas geyser pilot light keeps going off and there is no hot water in the morning. Gas pressure in the kitchen is fine. Need someone to check the thermocouple.', 1500, 5000],
+    [
+      'Kitchen sink pipe leaking under the cabinet',
+      'Water drips from the joint under my kitchen sink every time the tap runs. The cabinet base is getting soaked and the wood has started to swell. Please replace the joint or the pipe.',
+      1000,
+      3000,
+    ],
+    [
+      'Bathroom mixer tap dripping all night',
+      'The hot and cold mixer in the main bathroom drips constantly even when fully closed. I think the cartridge needs replacing. Brand is Faisal Sanitary, about 4 years old.',
+      800,
+      2500,
+    ],
+    [
+      'Shower drain blocked, water backing up',
+      'The shower floor drain is completely blocked and water stays on the floor for an hour. Tried a drain cleaner but it did not help. Need it cleared without breaking tiles if possible.',
+      1500,
+      4000,
+    ],
+    [
+      'Gas geyser not lighting up',
+      'Our 35-gallon gas geyser pilot light keeps going off and there is no hot water in the morning. Gas pressure in the kitchen is fine. Need someone to check the thermocouple.',
+      1500,
+      5000,
+    ],
   ],
   electrical: [
-    ['Burning smell from bedroom socket', 'There is a burning plastic smell from one wall socket in the bedroom and the plate is slightly brown. I have switched off that circuit for now. Need it checked and replaced safely.', 800, 2500],
-    ['Main breaker trips every evening', 'The main breaker trips almost every evening around 8 pm when the iron or kettle is on together with the AC. Need the load checked and the DB box inspected.', 1500, 5000],
-    ['Install 6 LED panel lights and 2 ceiling fans', 'New lounge and dining area. I have bought 6 LED panel lights and 2 ceiling fans (GFC). Need installation with proper wiring. False ceiling is already done.', 3000, 6000],
+    [
+      'Burning smell from bedroom socket',
+      'There is a burning plastic smell from one wall socket in the bedroom and the plate is slightly brown. I have switched off that circuit for now. Need it checked and replaced safely.',
+      800,
+      2500,
+    ],
+    [
+      'Main breaker trips every evening',
+      'The main breaker trips almost every evening around 8 pm when the iron or kettle is on together with the AC. Need the load checked and the DB box inspected.',
+      1500,
+      5000,
+    ],
+    [
+      'Install 6 LED panel lights and 2 ceiling fans',
+      'New lounge and dining area. I have bought 6 LED panel lights and 2 ceiling fans (GFC). Need installation with proper wiring. False ceiling is already done.',
+      3000,
+      6000,
+    ],
   ],
   'ac-repair': [
-    ['Split AC not cooling, only the fan runs', '1.5 ton Haier split AC. The indoor fan runs but the outdoor unit does not start, so there is no cooling. Possibly the capacitor. Need it fixed before the weekend.', 1500, 5000],
-    ['General service for 3 split ACs before summer', 'Three split ACs (two 1.5 ton, one 1 ton) need a full master service: indoor and outdoor washing, filter cleaning and gas pressure check.', 4500, 7500],
-    ['Inverter AC showing error E1', 'Gree 1.5 ton DC inverter AC shows E1 on the display and turns off after a few minutes. It is 3 years old. Need diagnosis and repair.', 2000, 8000],
-    ['Shift split AC to another room', 'Need a 1 ton split AC removed from the guest room and installed in the kids room on the same floor. Pipe length about 3 metres. Please include gas top-up if needed.', 4000, 8000],
+    [
+      'Split AC not cooling, only the fan runs',
+      '1.5 ton Haier split AC. The indoor fan runs but the outdoor unit does not start, so there is no cooling. Possibly the capacitor. Need it fixed before the weekend.',
+      1500,
+      5000,
+    ],
+    [
+      'General service for 3 split ACs before summer',
+      'Three split ACs (two 1.5 ton, one 1 ton) need a full master service: indoor and outdoor washing, filter cleaning and gas pressure check.',
+      4500,
+      7500,
+    ],
+    [
+      'Inverter AC showing error E1',
+      'Gree 1.5 ton DC inverter AC shows E1 on the display and turns off after a few minutes. It is 3 years old. Need diagnosis and repair.',
+      2000,
+      8000,
+    ],
+    [
+      'Shift split AC to another room',
+      'Need a 1 ton split AC removed from the guest room and installed in the kids room on the same floor. Pipe length about 3 metres. Please include gas top-up if needed.',
+      4000,
+      8000,
+    ],
   ],
   'car-mechanic': [
-    ['Car will not start in the morning, clicking sound', 'Suzuki Cultus 2018. In the morning the starter only clicks and the car does not crank. Lights are dim. Probably the battery but not sure. Car is parked at home.', 1000, 15000],
-    ['Brake pads squeaking on Corolla 2016', 'Front brakes make a squeaking noise and the pedal feels soft. Need front brake pads replaced and the brake oil checked. Can be done at my home.', 3000, 7000],
-    ['Engine check light on, Honda City 2019', 'Check engine light came on yesterday. Car drives normally but fuel average seems lower. Need an OBD scan and diagnosis.', 1500, 4000],
+    [
+      'Car will not start in the morning, clicking sound',
+      'Suzuki Cultus 2018. In the morning the starter only clicks and the car does not crank. Lights are dim. Probably the battery but not sure. Car is parked at home.',
+      1000,
+      15000,
+    ],
+    [
+      'Brake pads squeaking on Corolla 2016',
+      'Front brakes make a squeaking noise and the pedal feels soft. Need front brake pads replaced and the brake oil checked. Can be done at my home.',
+      3000,
+      7000,
+    ],
+    [
+      'Engine check light on, Honda City 2019',
+      'Check engine light came on yesterday. Car drives normally but fuel average seems lower. Need an OBD scan and diagnosis.',
+      1500,
+      4000,
+    ],
   ],
   'home-cleaning': [
-    ['Deep cleaning of a 3-bedroom house before move-in', 'Moving into a 3-bedroom upper portion next week. Need full deep cleaning: kitchen, 3 bathrooms, windows, cabinets inside and out, floors. House is empty.', 8000, 15000],
-    ['Sofa and carpet shampoo, 7-seater sofa', 'Need a 7-seater fabric sofa (3+2+1+1) and one 8x10 carpet shampooed and dried. Light stains from kids.', 4000, 8000],
-    ['Kitchen deep clean and degreasing', 'Kitchen cabinets, exhaust hood and tiles behind the stove have heavy oil buildup. Need a proper degreasing clean.', 3000, 6000],
+    [
+      'Deep cleaning of a 3-bedroom house before move-in',
+      'Moving into a 3-bedroom upper portion next week. Need full deep cleaning: kitchen, 3 bathrooms, windows, cabinets inside and out, floors. House is empty.',
+      8000,
+      15000,
+    ],
+    [
+      'Sofa and carpet shampoo, 7-seater sofa',
+      'Need a 7-seater fabric sofa (3+2+1+1) and one 8x10 carpet shampooed and dried. Light stains from kids.',
+      4000,
+      8000,
+    ],
+    [
+      'Kitchen deep clean and degreasing',
+      'Kitchen cabinets, exhaust hood and tiles behind the stove have heavy oil buildup. Need a proper degreasing clean.',
+      3000,
+      6000,
+    ],
   ],
   carpentry: [
-    ['Kitchen cabinet doors hanging loose', 'Four kitchen cabinet doors are hanging at an angle and two hinges are broken. Need the hinges replaced with soft-close ones and doors aligned.', 1500, 4000],
-    ['Main door lock jammed and door rubbing the floor', 'Wooden main door has swollen and rubs the floor. The lock is also jammed and hard to turn. Need the door planed and the lock replaced.', 2000, 5000],
-    ['Assemble a wardrobe and a study table', 'Bought a flat-pack 3-door wardrobe and a study table online. Need both assembled and the wardrobe fixed to the wall for safety.', 2000, 4500],
+    [
+      'Kitchen cabinet doors hanging loose',
+      'Four kitchen cabinet doors are hanging at an angle and two hinges are broken. Need the hinges replaced with soft-close ones and doors aligned.',
+      1500,
+      4000,
+    ],
+    [
+      'Main door lock jammed and door rubbing the floor',
+      'Wooden main door has swollen and rubs the floor. The lock is also jammed and hard to turn. Need the door planed and the lock replaced.',
+      2000,
+      5000,
+    ],
+    [
+      'Assemble a wardrobe and a study table',
+      'Bought a flat-pack 3-door wardrobe and a study table online. Need both assembled and the wardrobe fixed to the wall for safety.',
+      2000,
+      4500,
+    ],
   ],
   painting: [
-    ['Damp patches and peeling paint on bedroom wall', 'The bedroom wall next to the bathroom has damp patches and the paint is peeling off in flakes. Need the cause treated and the wall repainted.', 5000, 15000],
-    ['Paint 2 rooms and lounge, about 1,200 sq ft', 'Need two bedrooms and the lounge repainted with emulsion. Walls are in decent condition, only small cracks to fill. Paint brand suggestions welcome.', 25000, 45000],
-    ['Weather coat for exterior boundary wall', 'Boundary wall of a 10 marla house needs weather shield paint. Old paint is faded and has some algae on the north side.', 15000, 30000],
+    [
+      'Damp patches and peeling paint on bedroom wall',
+      'The bedroom wall next to the bathroom has damp patches and the paint is peeling off in flakes. Need the cause treated and the wall repainted.',
+      5000,
+      15000,
+    ],
+    [
+      'Paint 2 rooms and lounge, about 1,200 sq ft',
+      'Need two bedrooms and the lounge repainted with emulsion. Walls are in decent condition, only small cracks to fill. Paint brand suggestions welcome.',
+      25000,
+      45000,
+    ],
+    [
+      'Weather coat for exterior boundary wall',
+      'Boundary wall of a 10 marla house needs weather shield paint. Old paint is faded and has some algae on the north side.',
+      15000,
+      30000,
+    ],
   ],
   'appliance-repair': [
-    ['Automatic washing machine not draining', 'Haier front-load washing machine stops mid-cycle with water still inside. Display shows E21. Need the drain pump or filter checked.', 1500, 6000],
-    ['Fridge not cooling in the lower section', 'Dawlance refrigerator: the freezer is fine but the lower section is not cooling. Food is spoiling. Need diagnosis today if possible.', 2000, 8000],
-    ['Microwave sparks when heating', 'Microwave oven makes sparks inside when heating food, even with nothing metal inside. Model is about 5 years old.', 1000, 4000],
+    [
+      'Automatic washing machine not draining',
+      'Haier front-load washing machine stops mid-cycle with water still inside. Display shows E21. Need the drain pump or filter checked.',
+      1500,
+      6000,
+    ],
+    [
+      'Fridge not cooling in the lower section',
+      'Dawlance refrigerator: the freezer is fine but the lower section is not cooling. Food is spoiling. Need diagnosis today if possible.',
+      2000,
+      8000,
+    ],
+    [
+      'Microwave sparks when heating',
+      'Microwave oven makes sparks inside when heating food, even with nothing metal inside. Model is about 5 years old.',
+      1000,
+      4000,
+    ],
   ],
   'pest-control': [
-    ['Termites found in wooden door frames', 'Found termite mud tubes on two door frames on the ground floor. Need full termite treatment with drilling and a warranty.', 10000, 25000],
-    ['Cockroach treatment for kitchen and bathrooms', 'Cockroaches in the kitchen and both bathrooms, especially at night. Need gel or spray treatment that is safe with small children at home.', 3000, 6000],
-    ['Bed bug fumigation for 2 bedrooms', 'Bed bugs in two bedrooms after guests stayed. Need fumigation and advice on what to do with mattresses.', 5000, 10000],
+    [
+      'Termites found in wooden door frames',
+      'Found termite mud tubes on two door frames on the ground floor. Need full termite treatment with drilling and a warranty.',
+      10000,
+      25000,
+    ],
+    [
+      'Cockroach treatment for kitchen and bathrooms',
+      'Cockroaches in the kitchen and both bathrooms, especially at night. Need gel or spray treatment that is safe with small children at home.',
+      3000,
+      6000,
+    ],
+    [
+      'Bed bug fumigation for 2 bedrooms',
+      'Bed bugs in two bedrooms after guests stayed. Need fumigation and advice on what to do with mattresses.',
+      5000,
+      10000,
+    ],
   ],
   'solar-ups': [
-    ['UPS batteries drain in 1 hour during load shedding', 'Two 12V tubular batteries on a 1.5 kVA UPS now last only about an hour. They are 2 years old. Need them tested and advice on whether to replace.', 1000, 3000],
-    ['Install 5 kW solar system on rooftop', 'Want a 5 kW hybrid solar system for a 10 marla house with a flat roof. Monthly bill is around Rs 35,000 in summer. Need a quote with panel and inverter brands.', 650000, 900000],
-    ['Solar panel cleaning and inverter check', '12 solar panels on the roof have dust buildup and production has dropped. Need cleaning and an inverter settings check.', 2500, 5000],
+    [
+      'UPS batteries drain in 1 hour during load shedding',
+      'Two 12V tubular batteries on a 1.5 kVA UPS now last only about an hour. They are 2 years old. Need them tested and advice on whether to replace.',
+      1000,
+      3000,
+    ],
+    [
+      'Install 5 kW solar system on rooftop',
+      'Want a 5 kW hybrid solar system for a 10 marla house with a flat roof. Monthly bill is around Rs 35,000 in summer. Need a quote with panel and inverter brands.',
+      650000,
+      900000,
+    ],
+    [
+      'Solar panel cleaning and inverter check',
+      '12 solar panels on the roof have dust buildup and production has dropped. Need cleaning and an inverter settings check.',
+      2500,
+      5000,
+    ],
   ],
 };
 
@@ -665,9 +839,41 @@ Do not walk on panels, and avoid working on roofs without proper footing. For an
 ];
 
 export const CONTACT_MESSAGES = [
-  { name: 'Sadia Hameed', email: 'sadia.h@example.com', topic: 'provider', message: 'I run a small AC repair shop in G-13. How long does provider verification take, and what documents do I need?', daysAgo: 1 },
-  { name: 'Omer Farid', email: 'omer.farid@example.com', topic: 'account', message: 'I signed up with the wrong email address. Can I change it, or should I create a new account?', daysAgo: 2 },
-  { name: 'Huma Shah', email: 'huma.shah@example.com', topic: 'general', message: 'Do you plan to cover Lahore soon? I would love to use LocalFix there.', daysAgo: 4, closed: true },
+  {
+    name: 'Sadia Hameed',
+    email: 'sadia.h@example.com',
+    topic: 'provider',
+    message: 'I run a small AC repair shop in G-13. How long does provider verification take, and what documents do I need?',
+    daysAgo: 1,
+  },
+  {
+    name: 'Omer Farid',
+    email: 'omer.farid@example.com',
+    topic: 'account',
+    message: 'I signed up with the wrong email address. Can I change it, or should I create a new account?',
+    daysAgo: 2,
+  },
+  {
+    name: 'Huma Shah',
+    email: 'huma.shah@example.com',
+    topic: 'general',
+    message: 'Do you plan to cover Lahore soon? I would love to use LocalFix there.',
+    daysAgo: 4,
+    closed: true,
+  },
 ];
 
-export const SEARCH_QUERIES = ['ac service', 'plumber', 'geyser', 'solar', 'ups battery', 'termite', 'electrician', 'sofa cleaning', 'washing machine', 'car battery', 'paint', 'leak'];
+export const SEARCH_QUERIES = [
+  'ac service',
+  'plumber',
+  'geyser',
+  'solar',
+  'ups battery',
+  'termite',
+  'electrician',
+  'sofa cleaning',
+  'washing machine',
+  'car battery',
+  'paint',
+  'leak',
+];

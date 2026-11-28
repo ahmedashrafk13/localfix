@@ -20,7 +20,9 @@ let seq = 0;
 before(async () => {
   app = await startApp();
   plumbing = (await request(app).get('/api/categories')).body.items.find((c) => c.slug === 'plumbing');
-  const docs = await User.find({ role: 'provider', status: 'active', 'provider.verification.status': 'verified', 'provider.categories': plumbing.id }).select('email').limit(2);
+  const docs = await User.find({ role: 'provider', status: 'active', 'provider.verification.status': 'verified', 'provider.categories': plumbing.id })
+    .select('email')
+    .limit(2);
   providers = docs.map((d) => ({ email: d.email, id: d._id.toString() }));
   assert.equal(providers.length, 2, 'the seed needs two verified plumbers');
 });
@@ -33,7 +35,10 @@ async function newCustomer() {
   seq += 1;
   const agent = request.agent(app);
   const email = `buyer${seq}@localfix.test`;
-  const res = await agent.post('/api/auth/register').set(H).send({ name: `Test Buyer ${seq}`, email, phone: '0300 5556677', password: 'Secure123', role: 'customer', city: 'Islamabad', area: 'F-7' });
+  const res = await agent
+    .post('/api/auth/register')
+    .set(H)
+    .send({ name: `Test Buyer ${seq}`, email, phone: '0300 5556677', password: 'Secure123', role: 'customer', city: 'Islamabad', area: 'F-7' });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   const token = new URL(res.body.devLink).searchParams.get('token');
   assert.equal((await agent.post('/api/auth/verify-email').set(H).send({ token })).status, 200);
@@ -44,13 +49,30 @@ async function postRequest(customer, extra = {}) {
   const res = await customer
     .post('/api/requests')
     .set(H)
-    .field('data', JSON.stringify({ categoryId: plumbing.id, title: 'Bathroom tap is dripping', description: 'The hot water tap in the bathroom drips all night and needs a new washer.', city: 'Islamabad', area: 'F-7', address: 'House 3, Street 9', lat: 33.72, lng: 73.05, urgency: 'today', ...extra }));
+    .field(
+      'data',
+      JSON.stringify({
+        categoryId: plumbing.id,
+        title: 'Bathroom tap is dripping',
+        description: 'The hot water tap in the bathroom drips all night and needs a new washer.',
+        city: 'Islamabad',
+        area: 'F-7',
+        address: 'House 3, Street 9',
+        lat: 33.72,
+        lng: 73.05,
+        urgency: 'today',
+        ...extra,
+      })
+    );
   assert.equal(res.status, 201, JSON.stringify(res.body));
   return res.body.request.id;
 }
 
 async function sendOffer(provider, requestId, price) {
-  const res = await provider.post(`/api/requests/${requestId}/offers`).set(H).send({ price, etaMinutes: 60, details: 'New washer and a full check of the tap body.', warrantyDays: 30 });
+  const res = await provider
+    .post(`/api/requests/${requestId}/offers`)
+    .set(H)
+    .send({ price, etaMinutes: 60, details: 'New washer and a full check of the tap body.', warrantyDays: 30 });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   return res.body.offer.id;
 }
@@ -63,7 +85,11 @@ async function hire(customer, provider, price = 3000) {
   return id;
 }
 
-const topUp = (agent, amount, token) => agent.post('/api/wallet/topup').set(H).send({ amount, method: 'card', ...(token ? { token } : {}) });
+const topUp = (agent, amount, token) =>
+  agent
+    .post('/api/wallet/topup')
+    .set(H)
+    .send({ amount, method: 'card', ...(token ? { token } : {}) });
 
 describe('sample data', () => {
   test('every wallet balance equals the sum of its ledger', async () => {
@@ -181,7 +207,10 @@ describe('escrow', () => {
     assert.deepEqual((await customer.get('/api/auth/me')).body.user.customerRating, { avg: 4, count: 1 });
 
     const detail = (await customer.get(`/api/requests/${id}`)).body.request;
-    assert.deepEqual(detail.timeline.map((t) => t.type), ['posted', 'hired', 'payment_secured', 'on_the_way', 'reschedule_proposed', 'rescheduled', 'done', 'completed']);
+    assert.deepEqual(
+      detail.timeline.map((t) => t.type),
+      ['posted', 'hired', 'payment_secured', 'on_the_way', 'reschedule_proposed', 'rescheduled', 'done', 'completed']
+    );
   });
 
   test('a cash job charges the commission to the provider when it is completed', async () => {
@@ -226,7 +255,11 @@ describe('escrow', () => {
     assert.equal(reopened.status, 'open');
     assert.equal(reopened.assignedProvider, null);
     const offers = (await customer.get(`/api/requests/${id}/offers`)).body.items;
-    assert.deepEqual(offers.map((o) => o.status), ['pending'], 'the second plumber is back in the running');
+    assert.deepEqual(
+      offers.map((o) => o.status),
+      ['pending'],
+      'the second plumber is back in the running'
+    );
 
     // The customer can hire the second plumber and pay again.
     await customer.post(`/api/offers/${offers[0].id}/accept`).set(H);
@@ -245,7 +278,9 @@ describe('disputes', () => {
     await customer.post(`/api/requests/${id}/payment`).set(H).send({ method: 'wallet' });
     const providerBefore = await balanceOf(provider);
 
-    const png = await sharp({ create: { width: 24, height: 24, channels: 3, background: '#c2410c' } }).png().toBuffer();
+    const png = await sharp({ create: { width: 24, height: 24, channels: 3, background: '#c2410c' } })
+      .png()
+      .toBuffer();
     const opened = await customer
       .post(`/api/requests/${id}/dispute`)
       .set(H)
@@ -253,7 +288,15 @@ describe('disputes', () => {
       .attach('evidence', png, 'tap.png');
     assert.equal(opened.status, 201, JSON.stringify(opened.body));
     const disputeId = opened.body.dispute.id;
-    assert.equal((await customer.post(`/api/requests/${id}/dispute`).set(H).field('data', JSON.stringify({ reason: 'other', description: 'A second dispute on the same job should not be allowed.' }))).status, 409);
+    assert.equal(
+      (
+        await customer
+          .post(`/api/requests/${id}/dispute`)
+          .set(H)
+          .field('data', JSON.stringify({ reason: 'other', description: 'A second dispute on the same job should not be allowed.' }))
+      ).status,
+      409
+    );
 
     // Completing the job does not release frozen money.
     await customer.post(`/api/requests/${id}/complete`).set(H);
@@ -261,7 +304,10 @@ describe('disputes', () => {
     assert.equal((await Payment.findOne({ request: id })).status, 'held');
 
     // Both sides and the admin can talk; nobody else can see it.
-    assert.equal((await provider.post(`/api/disputes/${disputeId}/comments`).set(H).send({ text: 'I replaced the washer; the valve seat is worn.' })).status, 201);
+    assert.equal(
+      (await provider.post(`/api/disputes/${disputeId}/comments`).set(H).send({ text: 'I replaced the washer; the valve seat is worn.' })).status,
+      201
+    );
     const outsider = await login(providers[1].email);
     assert.equal((await outsider.get(`/api/disputes/${disputeId}`)).status, 404);
     const detail = (await customer.get(`/api/disputes/${disputeId}`)).body.dispute;
@@ -271,15 +317,30 @@ describe('disputes', () => {
     assert.equal(evidence.headers['content-type'], 'image/webp');
     assert.equal((await request(app).get(detail.evidence[0])).status, 401, 'evidence is private');
 
-    assert.equal((await customer.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'refund_full', note: 'I would like all of it please.' })).status, 403);
-    assert.equal((await admin.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'refund_partial', note: 'Half each seems fair.' })).status, 400, 'a partial refund needs an amount');
-    const resolved = await admin.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'refund_partial', refundAmount: 1000, note: 'The repair was attempted but did not fix the fault. A quarter is refunded.' });
+    assert.equal(
+      (await customer.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'refund_full', note: 'I would like all of it please.' }))
+        .status,
+      403
+    );
+    assert.equal(
+      (await admin.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'refund_partial', note: 'Half each seems fair.' })).status,
+      400,
+      'a partial refund needs an amount'
+    );
+    const resolved = await admin
+      .post(`/api/admin/disputes/${disputeId}/resolve`)
+      .set(H)
+      .send({ resolution: 'refund_partial', refundAmount: 1000, note: 'The repair was attempted but did not fix the fault. A quarter is refunded.' });
     assert.equal(resolved.status, 200, JSON.stringify(resolved.body));
     assert.equal(resolved.body.dispute.refundAmount, 1000);
     assert.equal(await balanceOf(customer), 1000);
     assert.equal(await balanceOf(provider), providerBefore + 2700, 'Rs 3,000 less 10%');
     assert.equal((await Payment.findOne({ request: id })).status, 'partially_refunded');
-    assert.equal((await admin.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'release', note: 'Trying to decide the same dispute twice.' })).status, 409);
+    assert.equal(
+      (await admin.post(`/api/admin/disputes/${disputeId}/resolve`).set(H).send({ resolution: 'release', note: 'Trying to decide the same dispute twice.' }))
+        .status,
+      409
+    );
     assert.equal((await customer.post(`/api/disputes/${disputeId}/comments`).set(H).send({ text: 'Thanks' })).status, 409);
 
     const logged = await AuditLog.findOne({ action: 'dispute.resolve', targetId: disputeId }).lean();
@@ -295,9 +356,30 @@ describe('withdrawals', () => {
     const start = await balanceOf(provider);
     const account = { method: 'jazzcash', accountTitle: 'Test Plumber', accountNumber: '0301 2345678' };
 
-    assert.equal((await provider.post('/api/wallet/payouts').set(H).send({ ...account, amount: 100 })).status, 400, 'below the minimum');
-    assert.equal((await provider.post('/api/wallet/payouts').set(H).send({ ...account, amount: start + 1 })).status, 402, 'more than the balance');
-    const asked = await provider.post('/api/wallet/payouts').set(H).send({ ...account, amount: 2000 });
+    assert.equal(
+      (
+        await provider
+          .post('/api/wallet/payouts')
+          .set(H)
+          .send({ ...account, amount: 100 })
+      ).status,
+      400,
+      'below the minimum'
+    );
+    assert.equal(
+      (
+        await provider
+          .post('/api/wallet/payouts')
+          .set(H)
+          .send({ ...account, amount: start + 1 })
+      ).status,
+      402,
+      'more than the balance'
+    );
+    const asked = await provider
+      .post('/api/wallet/payouts')
+      .set(H)
+      .send({ ...account, amount: 2000 });
     assert.equal(asked.status, 201);
     assert.equal(asked.body.payout.accountLast4, '5678');
     assert.equal(JSON.stringify(asked.body).includes('03012345678'), false, 'the full number is not echoed back');
@@ -308,12 +390,18 @@ describe('withdrawals', () => {
     assert.ok(mine);
     assert.equal((await admin.get(`/api/admin/payouts/${mine.id}/account`)).body.accountNumber, '03012345678');
     assert.equal((await admin.patch(`/api/admin/payouts/${mine.id}`).set(H).send({ status: 'rejected' })).status, 400, 'a rejection needs a reason');
-    const rejected = await admin.patch(`/api/admin/payouts/${mine.id}`).set(H).send({ status: 'rejected', note: 'The account name does not match your profile.' });
+    const rejected = await admin
+      .patch(`/api/admin/payouts/${mine.id}`)
+      .set(H)
+      .send({ status: 'rejected', note: 'The account name does not match your profile.' });
     assert.equal(rejected.body.payout.status, 'rejected');
     assert.equal(await balanceOf(provider), start);
     assert.equal((await admin.patch(`/api/admin/payouts/${mine.id}`).set(H).send({ status: 'paid' })).status, 409, 'already decided');
 
-    const again = await provider.post('/api/wallet/payouts').set(H).send({ ...account, amount: 2000 });
+    const again = await provider
+      .post('/api/wallet/payouts')
+      .set(H)
+      .send({ ...account, amount: 2000 });
     const paid = await admin.patch(`/api/admin/payouts/${again.body.payout.id}`).set(H).send({ status: 'paid', reference: 'TRX123' });
     assert.equal(paid.body.payout.status, 'paid');
     assert.equal(await balanceOf(provider), start - 2000);
@@ -337,7 +425,10 @@ describe('two-step verification and devices', () => {
     const setup = await agent.post('/api/auth/2fa/setup').set(H);
     assert.match(setup.body.qr, /^data:image\/png;base64,/);
     assert.equal((await agent.post('/api/auth/2fa/enable').set(H).send({ code: '000000' })).status, 400);
-    const enabled = await agent.post('/api/auth/2fa/enable').set(H).send({ code: totpAt(setup.body.secret) });
+    const enabled = await agent
+      .post('/api/auth/2fa/enable')
+      .set(H)
+      .send({ code: totpAt(setup.body.secret) });
     assert.equal(enabled.status, 200);
     assert.equal(enabled.body.backupCodes.length, 10);
     assert.equal(enabled.body.user.twoFactorEnabled, true);
@@ -348,7 +439,10 @@ describe('two-step verification and devices', () => {
     assert.equal(step1.headers['set-cookie'], undefined, 'no session until the code is checked');
     assert.equal((await fresh.get('/api/wallet')).status, 401);
     assert.equal((await fresh.post('/api/auth/2fa/verify').set(H).send({ ticket: step1.body.ticket, code: '000000' })).status, 400);
-    const step2 = await fresh.post('/api/auth/2fa/verify').set(H).send({ ticket: step1.body.ticket, code: totpAt(setup.body.secret) });
+    const step2 = await fresh
+      .post('/api/auth/2fa/verify')
+      .set(H)
+      .send({ ticket: step1.body.ticket, code: totpAt(setup.body.secret) });
     assert.equal(step2.status, 200);
     assert.equal((await fresh.get('/api/wallet')).status, 200);
 
@@ -367,7 +461,11 @@ describe('two-step verification and devices', () => {
   test('each login is a device that can be signed out on its own', async () => {
     const { agent: laptop, email } = await newCustomer();
     const phone = request.agent(app);
-    await phone.post('/api/auth/login').set(H).set('User-Agent', 'Mozilla/5.0 (Linux; Android 14) Chrome/126.0 Mobile Safari/537.36').send({ email, password: 'Secure123' });
+    await phone
+      .post('/api/auth/login')
+      .set(H)
+      .set('User-Agent', 'Mozilla/5.0 (Linux; Android 14) Chrome/126.0 Mobile Safari/537.36')
+      .send({ email, password: 'Secure123' });
     const sessions = (await laptop.get('/api/auth/sessions')).body.items;
     assert.equal(sessions.length, 2);
     assert.equal(sessions.filter((s) => s.current).length, 1);
@@ -426,7 +524,10 @@ describe('personal lists, blocking and preferences', () => {
     const pid = providers[0].id;
     assert.equal((await agent.put(`/api/users/me/favorites/${pid}`).set(H)).body.favorite, true);
     await agent.put(`/api/users/me/favorites/${pid}`).set(H);
-    assert.deepEqual((await agent.get('/api/users/me/favorites')).body.items.map((p) => p.id), [pid]);
+    assert.deepEqual(
+      (await agent.get('/api/users/me/favorites')).body.items.map((p) => p.id),
+      [pid]
+    );
     assert.equal((await agent.get(`/api/providers/${pid}`)).body.viewer.favorite, true);
     await agent.delete(`/api/users/me/favorites/${pid}`).set(H);
     assert.equal((await agent.get('/api/users/me/favorites')).body.items.length, 0);
@@ -458,13 +559,23 @@ describe('personal lists, blocking and preferences', () => {
 
     const second = await postRequest(customer, { title: 'Kitchen mixer tap is loose' });
     const seen = (await provider.get('/api/requests?q=Kitchen mixer tap is loose')).body.items;
-    assert.equal(seen.some((r) => r.id === second), false, 'the blocked provider does not see the new request');
-    assert.equal((await provider.post(`/api/requests/${second}/offers`).set(H).send({ price: 1500, etaMinutes: 60, details: 'I can tighten and reseal it.' })).status, 403);
+    assert.equal(
+      seen.some((r) => r.id === second),
+      false,
+      'the blocked provider does not see the new request'
+    );
+    assert.equal(
+      (await provider.post(`/api/requests/${second}/offers`).set(H).send({ price: 1500, etaMinutes: 60, details: 'I can tighten and reseal it.' })).status,
+      403
+    );
     assert.equal((await customer.post(`/api/requests/${second}/invite`).set(H).send({ providerId: providers[0].id })).status, 403);
 
     assert.equal((await customer.get('/api/users/me/blocked')).body.items.length, 1);
     await customer.delete(`/api/users/me/blocked/${providers[0].id}`).set(H);
-    assert.equal((await provider.post(`/api/requests/${second}/offers`).set(H).send({ price: 1500, etaMinutes: 60, details: 'I can tighten and reseal it.' })).status, 201);
+    assert.equal(
+      (await provider.post(`/api/requests/${second}/offers`).set(H).send({ price: 1500, etaMinutes: 60, details: 'I can tighten and reseal it.' })).status,
+      201
+    );
   });
 
   test('inviting a provider and asking for a quote from a profile', async () => {
@@ -482,7 +593,10 @@ describe('personal lists, blocking and preferences', () => {
 
   test('notification preferences and language are saved per person', async () => {
     const { agent } = await newCustomer();
-    const res = await agent.patch('/api/users/me/preferences').set(H).send({ email: { offers: false }, push: { messages: false }, locale: 'ur' });
+    const res = await agent
+      .patch('/api/users/me/preferences')
+      .set(H)
+      .send({ email: { offers: false }, push: { messages: false }, locale: 'ur' });
     assert.equal(res.status, 200);
     assert.equal(res.body.user.locale, 'ur');
     assert.equal(res.body.user.notificationPrefs.email.offers, false);
@@ -501,19 +615,32 @@ describe('photos in chat and reviews', () => {
     const provider = await login(providers[0].email);
     const id = await hire(customer, provider, 1800);
     const conv = (await customer.post('/api/conversations').set(H).send({ requestId: id, providerId: providers[0].id })).body.conversation;
-    const png = await sharp({ create: { width: 30, height: 20, channels: 3, background: '#0f766e' } }).png().toBuffer();
+    const png = await sharp({ create: { width: 30, height: 20, channels: 3, background: '#0f766e' } })
+      .png()
+      .toBuffer();
 
     assert.equal((await customer.post(`/api/conversations/${conv.id}/messages`).set(H).send({ text: '' })).status, 400);
-    const sent = await customer.post(`/api/conversations/${conv.id}/messages`).set(H).field('data', JSON.stringify({ text: '' })).attach('images', png, 'leak.png');
+    const sent = await customer
+      .post(`/api/conversations/${conv.id}/messages`)
+      .set(H)
+      .field('data', JSON.stringify({ text: '' }))
+      .attach('images', png, 'leak.png');
     assert.equal(sent.status, 201, JSON.stringify(sent.body));
     assert.equal(sent.body.message.images.length, 1);
     assert.match(sent.body.message.images[0], /^\/uploads\/chat\/.+\.webp$/);
     assert.equal((await provider.get('/api/conversations')).body.items.find((c) => c.id === conv.id).lastMessage.text, 'Sent a photo');
-    const notImage = await customer.post(`/api/conversations/${conv.id}/messages`).set(H).attach('images', Buffer.from('not an image'), { filename: 'x.png', contentType: 'image/png' });
+    const notImage = await customer
+      .post(`/api/conversations/${conv.id}/messages`)
+      .set(H)
+      .attach('images', Buffer.from('not an image'), { filename: 'x.png', contentType: 'image/png' });
     assert.equal(notImage.status, 400);
 
     await customer.post(`/api/requests/${id}/complete`).set(H);
-    const review = await customer.post(`/api/requests/${id}/review`).set(H).field('data', JSON.stringify({ rating: 5, comment: 'Quick and tidy.' })).attach('images', png, 'after.png');
+    const review = await customer
+      .post(`/api/requests/${id}/review`)
+      .set(H)
+      .field('data', JSON.stringify({ rating: 5, comment: 'Quick and tidy.' }))
+      .attach('images', png, 'after.png');
     assert.equal(review.status, 201, JSON.stringify(review.body));
     assert.equal(review.body.review.images.length, 1);
   });
@@ -527,13 +654,19 @@ describe('admin finance and governance', () => {
     assert.equal(finance.daily.length, 14);
     assert.ok(finance.escrowHeld.jobs >= 1);
 
-    const changed = await admin.put('/api/admin/settings').set(H).send({ commissionPercent: 12, announcement: { active: true, text: 'Eid hours: support replies within 24 hours.', tone: 'info' } });
+    const changed = await admin
+      .put('/api/admin/settings')
+      .set(H)
+      .send({ commissionPercent: 12, announcement: { active: true, text: 'Eid hours: support replies within 24 hours.', tone: 'info' } });
     assert.equal(changed.body.settings.commissionPercent, 12);
     const meta = (await request(app).get('/api/meta')).body;
     assert.equal(meta.commissionPercent, 12);
     assert.equal(meta.announcement.text, 'Eid hours: support replies within 24 hours.');
     assert.equal((await admin.put('/api/admin/settings').set(H).send({ commissionPercent: 80 })).status, 400);
-    await admin.put('/api/admin/settings').set(H).send({ commissionPercent: 10, announcement: { active: false } });
+    await admin
+      .put('/api/admin/settings')
+      .set(H)
+      .send({ commissionPercent: 10, announcement: { active: false } });
     assert.equal((await request(app).get('/api/meta')).body.announcement, null);
 
     const promo = await admin.post('/api/admin/promos').set(H).send({ code: 'test50', kind: 'percent', value: 50, maxDiscount: 300 });
@@ -547,7 +680,10 @@ describe('admin finance and governance', () => {
     assert.equal((await customer.post('/api/wallet/promo/check').set(H).send({ code: 'TEST50', amount: 1000 })).status, 400);
     assert.equal((await admin.delete(`/api/admin/promos/${promo.body.promo.id}`).set(H)).body.ok, true);
 
-    const adjusted = await admin.post(`/api/admin/wallets/${(await customer.get('/api/auth/me')).body.user.id}/adjust`).set(H).send({ amount: 500, note: 'Goodwill credit after a late visit' });
+    const adjusted = await admin
+      .post(`/api/admin/wallets/${(await customer.get('/api/auth/me')).body.user.id}/adjust`)
+      .set(H)
+      .send({ amount: 500, note: 'Goodwill credit after a late visit' });
     assert.equal(adjusted.body.balance, 500);
 
     const csv = await admin.get('/api/admin/export/payments');
@@ -558,7 +694,8 @@ describe('admin finance and governance', () => {
     assert.equal((await customer.get('/api/admin/export/users')).status, 403);
 
     const log = (await admin.get('/api/admin/audit?limit=50')).body.items.map((a) => a.action);
-    for (const action of ['settings.update', 'promos.create', 'wallet.adjust', 'export.download']) assert.ok(log.includes(action), `${action} is in the audit log`);
+    for (const action of ['settings.update', 'promos.create', 'wallet.adjust', 'export.download'])
+      assert.ok(log.includes(action), `${action} is in the audit log`);
   });
 
   test('an account with money or an open dispute cannot be deleted by accident', async () => {

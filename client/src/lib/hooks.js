@@ -58,9 +58,12 @@ export function useAction(fn) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const mounted = useRef(true);
-  useEffect(() => () => {
-    mounted.current = false;
-  }, []);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    []
+  );
   const run = useCallback(
     async (...args) => {
       setBusy(true);

@@ -67,7 +67,11 @@ export function ToastProvider({ children }) {
                   {t.title && <p className="font-semibold text-ink">{tr(t.title)}</p>}
                   <p className="text-ink-2">{tr(t.message)}</p>
                   {t.link && (
-                    <Link to={t.link} onClick={() => dismiss(t.id)} className="mt-1 inline-block font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4-offset-4 hover:underline">
+                    <Link
+                      to={t.link}
+                      onClick={() => dismiss(t.id)}
+                      className="mt-1 inline-block font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4-offset-4 hover:underline"
+                    >
                       View
                     </Link>
                   )}

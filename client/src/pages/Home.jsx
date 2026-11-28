@@ -19,7 +19,10 @@ function SectionHead({ id, kicker, title, link }) {
         </h2>
       </div>
       {link && (
-        <Link to={link.to} className="inline-flex min-h-10 items-center gap-1.5 text-[0.88rem] font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+        <Link
+          to={link.to}
+          className="inline-flex min-h-10 items-center gap-1.5 text-[0.88rem] font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+        >
           {link.label} <ArrowRightIcon size={15} aria-hidden="true" className="rtl:-scale-x-100" />
         </Link>
       )}
@@ -36,7 +39,7 @@ function Hero({ stats, loading }) {
         { value: stats.jobsCompleted, label: 'Jobs completed' },
         { value: stats.avgRating ? stats.avgRating.toFixed(1) : 'New', label: `Avg. rating, ${stats.reviewCount} reviews` },
         {
-          value: stats.medianFirstOfferMins != null ? `${stats.medianFirstOfferMins}m` : stats.avgOffersPerRequest ?? '0',
+          value: stats.medianFirstOfferMins != null ? `${stats.medianFirstOfferMins}m` : (stats.avgOffersPerRequest ?? '0'),
           label: stats.medianFirstOfferMins != null ? 'Median time to first offer' : 'Offers per request',
         },
       ]
@@ -80,7 +83,10 @@ function Hero({ stats, loading }) {
                 </div>
               ))}
             {figures.map((f, i) => (
-              <div key={f.label} className={`py-1 pr-4 ${i > 0 ? 'sm:border-l sm:border-line sm:pl-4' : ''} ${i === 2 ? 'max-sm:mt-4' : ''} ${i === 3 ? 'max-sm:mt-4 max-sm:border-l max-sm:border-line max-sm:pl-4' : ''} ${i === 1 ? 'max-sm:border-l max-sm:border-line max-sm:pl-4' : ''}`}>
+              <div
+                key={f.label}
+                className={`py-1 pr-4 ${i > 0 ? 'sm:border-l sm:border-line sm:pl-4' : ''} ${i === 2 ? 'max-sm:mt-4' : ''} ${i === 3 ? 'max-sm:mt-4 max-sm:border-l max-sm:border-line max-sm:pl-4' : ''} ${i === 1 ? 'max-sm:border-l max-sm:border-line max-sm:pl-4' : ''}`}
+              >
                 <dd className="font-display text-[1.9rem] font-bold leading-none tabular-nums text-ink">{f.value}</dd>
                 <dt className="mt-1.5 text-[0.78rem] leading-snug text-muted">{f.label}</dt>
               </div>
@@ -218,7 +224,15 @@ function Trust() {
       <SectionHead id="trust-heading" kicker="Safety" title="Built for trust, not guesswork" link={{ to: '/safety', label: 'How we keep LocalFix safe' }} />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
         <div className="overflow-hidden rounded-card border border-line">
-          <img src="/uploads/seed/about.webp" alt="A technician's tools laid out on a workbench" width="1400" height="900" loading="lazy" decoding="async" className="aspect-[14/10] size-full object-cover" />
+          <img
+            src="/uploads/seed/about.webp"
+            alt="A technician's tools laid out on a workbench"
+            width="1400"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[14/10] size-full object-cover"
+          />
         </div>
         <ul className="rows border-y border-line">
           {TRUST.map((t, i) => (
@@ -249,7 +263,9 @@ function Testimonials({ reviews }) {
             <figcaption className="mt-5 text-[0.85rem]">
               <span className="font-semibold text-ink">{r.customer.name}</span>
               <span className="block text-muted">
-                {[r.customer.city, r.request?.category && `${r.request.category.name} job`, r.provider?.name && `with ${r.provider.name}`].filter(Boolean).join(' / ')}
+                {[r.customer.city, r.request?.category && `${r.request.category.name} job`, r.provider?.name && `with ${r.provider.name}`]
+                  .filter(Boolean)
+                  .join(' / ')}
               </span>
             </figcaption>
           </figure>
@@ -280,12 +296,14 @@ function ProviderCta() {
             </ButtonLink>
           </div>
           <ul className="border-t border-white/15 text-[0.95rem]">
-            {['Free to join and send offers', 'You set your own prices', 'Paid out to your bank or JazzCash', 'Verified badge after an ID check'].map((t, i) => (
-              <li key={t} className="flex items-baseline gap-4 border-b border-white/15 py-3.5">
-                <span className="font-mono text-[0.72rem] text-[#f5c518]">{String(i + 1).padStart(2, '0')}</span>
-                {t}
-              </li>
-            ))}
+            {['Free to join and send offers', 'You set your own prices', 'Paid out to your bank or JazzCash', 'Verified badge after an ID check'].map(
+              (t, i) => (
+                <li key={t} className="flex items-baseline gap-4 border-b border-white/15 py-3.5">
+                  <span className="font-mono text-[0.72rem] text-[#f5c518]">{String(i + 1).padStart(2, '0')}</span>
+                  {t}
+                </li>
+              )
+            )}
           </ul>
         </div>
       </div>
@@ -305,7 +323,17 @@ function LatestTips() {
           <li key={t.id}>
             <Link to={`/tips/${t.slug}`} className="group block">
               <div className="overflow-hidden rounded-card border border-line bg-surface-3">
-                {t.cover && <img src={t.cover} alt="" width="800" height="500" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />}
+                {t.cover && (
+                  <img
+                    src={t.cover}
+                    alt=""
+                    width="800"
+                    height="500"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                )}
               </div>
               <p className="eyebrow mt-4">{t.category?.name}</p>
               <h3 className="mt-1.5 flex items-start justify-between gap-3 font-sans text-[1.05rem] font-semibold leading-snug text-ink">

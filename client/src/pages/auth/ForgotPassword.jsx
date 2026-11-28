@@ -55,7 +55,9 @@ export default function ForgotPassword() {
       ) : (
         <form onSubmit={submit} noValidate className="space-y-5">
           <Field label="Email address" required error={error}>
-            {(p) => <Input {...p} type="email" autoComplete="email" spellCheck={false} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+            {(p) => (
+              <Input {...p} type="email" autoComplete="email" spellCheck={false} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            )}
           </Field>
           <Button type="submit" block size="lg" loading={busy}>
             Send reset link

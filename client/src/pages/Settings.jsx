@@ -70,7 +70,14 @@ function ProfileCard() {
       <div className="mb-6 flex items-center gap-4">
         <Avatar src={user.avatar} name={user.name} size="xl" />
         <div>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id="avatar-input" onChange={(e) => uploadAvatar(e.target.files[0])} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            id="avatar-input"
+            onChange={(e) => uploadAvatar(e.target.files[0])}
+          />
           <Button variant="secondary" size="sm" icon={CameraIcon} loading={uploading} onClick={() => fileRef.current?.click()}>
             Change photo
           </Button>
@@ -134,7 +141,8 @@ function PasswordCard() {
     e.preventDefault();
     const v = {};
     if (!noPassword && !form.currentPassword) v.currentPassword = 'Enter your current password.';
-    if (form.newPassword.length < 8 || !/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) v.newPassword = 'Use at least 8 characters with a letter and a number.';
+    if (form.newPassword.length < 8 || !/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword))
+      v.newPassword = 'Use at least 8 characters with a letter and a number.';
     if (form.confirm !== form.newPassword) v.confirm = 'The passwords do not match.';
     setErrors(v);
     if (Object.keys(v).length) return;
@@ -159,15 +167,39 @@ function PasswordCard() {
           <GooglePasswordNote />
         ) : (
           <Field label="Current password" required error={errors.currentPassword}>
-            {(p) => <Input {...p} type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => setForm((f) => ({ ...f, currentPassword: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="current-password"
+                value={form.currentPassword}
+                onChange={(e) => setForm((f) => ({ ...f, currentPassword: e.target.value }))}
+              />
+            )}
           </Field>
         )}
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="New password" required error={errors.newPassword}>
-            {(p) => <Input {...p} type="password" autoComplete="new-password" value={form.newPassword} onChange={(e) => setForm((f) => ({ ...f, newPassword: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={form.newPassword}
+                onChange={(e) => setForm((f) => ({ ...f, newPassword: e.target.value }))}
+              />
+            )}
           </Field>
           <Field label="Repeat new password" required error={errors.confirm}>
-            {(p) => <Input {...p} type="password" autoComplete="new-password" value={form.confirm} onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={form.confirm}
+                onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
+              />
+            )}
           </Field>
         </div>
         <Button type="submit" variant="secondary" loading={busy}>
@@ -203,7 +235,13 @@ function LanguageCard() {
   return (
     <Card>
       <CardHeader title="Language" description="Menus, buttons and notices change. Requests, messages and reviews stay as they were written." />
-      <ChoiceChips legend="Interface language" name="language" value={locale} onChange={setLocale} options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} />
+      <ChoiceChips
+        legend="Interface language"
+        name="language"
+        value={locale}
+        onChange={setLocale}
+        options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
+      />
     </Card>
   );
 }

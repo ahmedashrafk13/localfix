@@ -74,7 +74,15 @@ export default function Categories() {
 
   return (
     <div>
-      <PageHeader title="Categories" description="Services customers can request. Deactivate a category to hide it without losing history." actions={<Button icon={PlusIcon} onClick={() => open(null)}>New category</Button>} />
+      <PageHeader
+        title="Categories"
+        description="Services customers can request. Deactivate a category to hide it without losing history."
+        actions={
+          <Button icon={PlusIcon} onClick={() => open(null)}>
+            New category
+          </Button>
+        }
+      />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : loading && !data ? (
@@ -86,8 +94,12 @@ export default function Categories() {
           {data.items.map((c) => (
             <li key={c.id} className="flex gap-4 rounded-card border border-line bg-surface p-4">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-accent-soft">
-                {c.image ? <img src={c.image} alt="" width="80" height="80" loading="lazy" className="size-full object-cover" /> : (
-                  <span className="flex size-full items-center justify-center text-accent-text"><CategoryIcon name={c.icon} size={30} /></span>
+                {c.image ? (
+                  <img src={c.image} alt="" width="80" height="80" loading="lazy" className="size-full object-cover" />
+                ) : (
+                  <span className="flex size-full items-center justify-center text-accent-text">
+                    <CategoryIcon name={c.icon} size={30} />
+                  </span>
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -98,11 +110,17 @@ export default function Categories() {
                 <p className="mt-0.5 line-clamp-2 text-sm text-muted">{c.description || 'No description'}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                   <Badge tone={c.active ? 'success' : 'neutral'}>{c.active ? 'Active' : 'Hidden'}</Badge>
-                  <span className="text-muted">{c.requests} requests, order {c.order}</span>
+                  <span className="text-muted">
+                    {c.requests} requests, order {c.order}
+                  </span>
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="secondary" icon={PencilSimpleIcon} onClick={() => open(c)}>Edit</Button>
-                  <Button size="sm" variant="danger-ghost" icon={TrashIcon} onClick={() => setDeleting(c)}>Delete</Button>
+                  <Button size="sm" variant="secondary" icon={PencilSimpleIcon} onClick={() => open(c)}>
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="danger-ghost" icon={TrashIcon} onClick={() => setDeleting(c)}>
+                    Delete
+                  </Button>
                 </div>
               </div>
             </li>
@@ -117,8 +135,12 @@ export default function Categories() {
         size="lg"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button loading={busy} onClick={save}>{editing === 'new' ? 'Create' : 'Save'}</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button loading={busy} onClick={save}>
+              {editing === 'new' ? 'Create' : 'Save'}
+            </Button>
           </>
         }
       >
@@ -135,7 +157,9 @@ export default function Categories() {
                   </span>
                   <Select {...p} value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))}>
                     {Object.keys(CATEGORY_ICONS).map((k) => (
-                      <option key={k} value={k}>{k}</option>
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
                     ))}
                   </Select>
                 </div>
@@ -143,7 +167,9 @@ export default function Categories() {
             </Field>
           </div>
           <Field label="Description" optional error={errors.description}>
-            {(p) => <Textarea {...p} rows={2} maxLength={300} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />}
+            {(p) => (
+              <Textarea {...p} rows={2} maxLength={300} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+            )}
           </Field>
           <div className="grid gap-5 sm:grid-cols-2 sm:items-end">
             <Field label="Display order" help="Lower numbers appear first.">
@@ -152,7 +178,9 @@ export default function Categories() {
             <Toggle label="Active" description="Visible to customers" checked={form.active} onChange={(v) => setForm((f) => ({ ...f, active: v }))} />
           </div>
           <div>
-            <p className="mb-2 text-sm font-semibold text-ink">Cover image <span className="font-normal text-muted">(optional)</span></p>
+            <p className="mb-2 text-sm font-semibold text-ink">
+              Cover image <span className="font-normal text-muted">(optional)</span>
+            </p>
             <ImagePicker files={files} onChange={setFiles} max={1} label="Add image" help="Landscape photo, shown on the home page." />
           </div>
         </div>

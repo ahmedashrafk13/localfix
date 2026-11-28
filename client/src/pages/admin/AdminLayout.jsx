@@ -66,7 +66,9 @@ export default function AdminLayout() {
                   end={n.end}
                   className={({ isActive }) =>
                     `flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium transition-colors lg:rounded-none lg:border-l-2 ${
-                      isActive ? 'bg-primary text-on-primary lg:border-accent lg:bg-surface lg:text-ink' : 'border border-line bg-surface text-ink-2 hover:text-ink lg:border-y-0 lg:border-r-0 lg:border-transparent lg:bg-transparent lg:hover:bg-surface-3'
+                      isActive
+                        ? 'bg-primary text-on-primary lg:border-accent lg:bg-surface lg:text-ink'
+                        : 'border border-line bg-surface text-ink-2 hover:text-ink lg:border-y-0 lg:border-r-0 lg:border-transparent lg:bg-transparent lg:hover:bg-surface-3'
                     }`
                   }
                 >

@@ -37,13 +37,26 @@ export default function Inbox() {
   return (
     <div>
       <PageHeader title="Support inbox" description="Messages sent through the contact form. Reply by email, then mark them as handled." />
-      <Tabs className="mb-6" label="Message status" value={status} onChange={setStatus} items={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Handled' }]} />
+      <Tabs
+        className="mb-6"
+        label="Message status"
+        value={status}
+        onChange={setStatus}
+        items={[
+          { value: 'open', label: 'Open' },
+          { value: 'closed', label: 'Handled' },
+        ]}
+      />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : loading && !data ? (
         <CardListSkeleton count={3} />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={TrayIcon} title={status === 'open' ? 'Inbox zero' : 'No handled messages'} description="New messages appear here and in your notifications." />
+        <EmptyState
+          icon={TrayIcon}
+          title={status === 'open' ? 'Inbox zero' : 'No handled messages'}
+          description="New messages appear here and in your notifications."
+        />
       ) : (
         <ul className="grid gap-3">
           {data.items.map((m) => (
@@ -51,13 +64,18 @@ export default function Inbox() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-ink">{m.name}</p>
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your LocalFix message')}`} className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink">
+                  <a
+                    href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your LocalFix message')}`}
+                    className="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
                     {m.email}
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge>{TOPICS[m.topic] || m.topic}</Badge>
-                  <span className="text-xs text-muted" title={formatDateTime(m.createdAt)}>{timeAgo(m.createdAt)}</span>
+                  <span className="text-xs text-muted" title={formatDateTime(m.createdAt)}>
+                    {timeAgo(m.createdAt)}
+                  </span>
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-line text-ink-2">{m.message}</p>
@@ -69,9 +87,13 @@ export default function Inbox() {
                   <EnvelopeSimpleIcon size={16} aria-hidden="true" /> Reply by email
                 </a>
                 {m.status === 'open' ? (
-                  <Button size="sm" variant="secondary" icon={CheckIcon} loading={busy === m.id} onClick={() => setMessageStatus(m, 'closed')}>Mark handled</Button>
+                  <Button size="sm" variant="secondary" icon={CheckIcon} loading={busy === m.id} onClick={() => setMessageStatus(m, 'closed')}>
+                    Mark handled
+                  </Button>
                 ) : (
-                  <Button size="sm" variant="ghost" icon={ArrowCounterClockwiseIcon} loading={busy === m.id} onClick={() => setMessageStatus(m, 'open')}>Reopen</Button>
+                  <Button size="sm" variant="ghost" icon={ArrowCounterClockwiseIcon} loading={busy === m.id} onClick={() => setMessageStatus(m, 'open')}>
+                    Reopen
+                  </Button>
                 )}
               </div>
             </li>

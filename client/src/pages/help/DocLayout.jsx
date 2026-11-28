@@ -17,7 +17,10 @@ export function DocLayout({ title, intro, updated, sections, children }) {
           <ol className="mt-3 space-y-1 border-l border-line">
             {sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-muted transition-colors hover:border-accent hover:text-ink">
+                <a
+                  href={`#${s.id}`}
+                  className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-muted transition-colors hover:border-accent hover:text-ink"
+                >
                   {s.title}
                 </a>
               </li>
