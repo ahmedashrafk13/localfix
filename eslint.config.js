@@ -23,7 +23,7 @@ export default [
 
   // API server
   {
-    files: ['server/**/*.js', 'e2e/**/*.js', '*.config.js', 'client/*.config.js'],
+    files: ['server/**/*.js', 'e2e/**/*.{js,mjs}', '*.config.js', 'client/*.config.js'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.node } },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
