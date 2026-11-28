@@ -156,18 +156,15 @@ describe('customer and provider flow', () => {
     assert.equal(weak.status, 400);
 
     const agent = request.agent(app);
-    const res = await agent
-      .post('/api/auth/register')
-      .set(H)
-      .send({
-        name: 'Zara Malik',
-        email: 'zara@localfix.test',
-        phone: '0300 1112223',
-        password: 'Secure123',
-        role: 'customer',
-        city: 'Islamabad',
-        area: 'F-7',
-      });
+    const res = await agent.post('/api/auth/register').set(H).send({
+      name: 'Zara Malik',
+      email: 'zara@localfix.test',
+      phone: '0300 1112223',
+      password: 'Secure123',
+      role: 'customer',
+      city: 'Islamabad',
+      area: 'F-7',
+    });
     assert.equal(res.status, 201);
     assert.equal(res.body.user.emailVerified, false);
     assert.ok(res.body.devLink);
