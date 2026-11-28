@@ -10,3 +10,6 @@ server/uploads-private/
 # Playwright
 playwright-report/
 test-results/
+
+# Coursework submissions (kept locally, not part of the codebase)
+docs/*.zip

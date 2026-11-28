@@ -30,6 +30,9 @@ All settings are environment variables read by `server/src/config/env.js`. Copy 
 | `LOG_LEVEL` | `info` in production, `debug` in development | pino level: `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent` |
 | `METRICS_TOKEN` | empty | When set, `GET /metrics` requires `Authorization: Bearer <token>`. **Set it in production** |
 | `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE` | empty, `0` | Error reporting and optional tracing |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | empty | Card top-ups through Stripe Checkout; webhook endpoint `<APP_URL>/webhooks/stripe` (event `checkout.session.completed`). Locally: `stripe listen --forward-to localhost:5000/webhooks/stripe` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` | empty | SMS phone verification through Twilio Verify; without them development codes are shown (never in production) |
+| `RATE_LIMITS` | `true` (`false` in tests) | Per-IP rate limits; turn off only for local benchmarks |
 
 The commission percentage, announcement banner and similar business settings are not environment variables; admins change them at runtime in Admin > Platform settings.
 
@@ -105,6 +108,8 @@ Symptoms: address search, travel time or weather missing or slow; an integration
 This is expected to be harmless: the circuit breaker skips the upstream for 30 seconds at a time, cached answers up to 24 hours old are served, and Google falls back to OpenStreetMap. If an outage is prolonged, either wait, point the `*_URL` setting at another instance, or set `EXTERNAL_APIS=false` to stop outbound calls entirely. Check the last error in Admin > Integrations; `403` or `REQUEST_DENIED` from Google usually means billing or API enablement on the key.
 
 ### Payment gateway failures
+
+Stripe card top-ups: if a customer paid but the wallet did not move, check the logs for `stripe webhook` lines with their `eventId`, confirm the webhook endpoint and secret in the Stripe dashboard, and resend the event from the dashboard. Resending is safe: the `ProcessedEvent` key makes crediting idempotent. The customer can also reload `/wallet?topup=success&session_id=<id>`, which re-reads the session from Stripe.
 
 Top-ups that fail return 402 with the gateway's message and change nothing (the wallet is credited only after a successful charge). With the sandbox gateway the only decline is the test token `tok_decline`. If a real gateway is configured and many top-ups fail, check the provider's status page and credentials. A charge that succeeded at the gateway but was not credited would appear as a gateway reference with no matching `topup` transaction; credit it with an admin wallet adjustment (`POST /api/v1/admin/wallets/:userId/adjust`, recorded as an `adjustment` transaction and in the audit log) and put the gateway reference in the note.
 

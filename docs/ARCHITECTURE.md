@@ -283,7 +283,8 @@ stateDiagram-v2
   cash_due --> cancelled: job cancelled
 ```
 
-- Top-up: `POST /wallet/topup` charges the payment gateway and, on success, credits the wallet with a `topup` transaction carrying the gateway reference. The gateway is pluggable (`setGateway`); the bundled sandbox approves every charge except the documented decline token `tok_decline`.
+- Card top-up with Stripe (when `STRIPE_SECRET_KEY` is set): `POST /wallet/checkout` creates a hosted Stripe Checkout session in PKR and the browser is redirected to it, so card data never reaches LocalFix. The wallet is credited by the signed webhook `POST /webhooks/stripe` (raw body, signature checked with `STRIPE_WEBHOOK_SECRET`, mounted before the JSON parser and outside `/api`) or by `GET /wallet/checkout/:id` when the customer returns, whichever comes first. Both paths call `creditCheckoutSession`, which inserts a unique `ProcessedEvent` key (`checkout:<session id>`) before moving money, so webhook retries and the return path credit exactly once.
+- Top-up through the sandbox (JazzCash, Easypaisa, bank, and cards when Stripe is off): `POST /wallet/topup` charges the payment gateway and, on success, credits the wallet with a `topup` transaction carrying the gateway reference. The gateway is pluggable (`setGateway`); the bundled sandbox approves every charge except the documented decline token `tok_decline`.
 - Hold: `choosePayment` debits the customer first (`escrow_hold`). If the balance is too low the call fails with 402 before anything else changes. The `Payment` is then created or upgraded, and a promo code's discount is funded by the platform.
 - Release: on completion `settleOnCompletion` credits the provider `amount - fee` as `earning` (fee = `commissionPercent` of the amount, 10 percent by default, changeable at runtime in Platform settings). A disputed payment is not released; it stays frozen for an admin.
 - Cash: the platform records the job and debits the provider's commission (`commission`) at completion.
@@ -345,6 +346,9 @@ All outbound HTTP goes through `integrations/upstream.js#createUpstream`, which 
 | Request assistant | Anthropic Claude (`AI_MODEL`, 20 s timeout) when `ANTHROPIC_API_KEY` is set | built-in rule engine |
 | Email | SMTP via nodemailer | printed to the server log, dev links shown on screen |
 | Web Push | VAPID keys from env, or generated once and stored | in-app notifications only |
+| Card payments | Stripe Checkout + signed webhooks when `STRIPE_SECRET_KEY` is set | sandbox gateway |
+| Phone verification | Twilio Verify (SMS one-time code) when `TWILIO_*` keys are set | development verifier; the code is returned as `devCode` outside production |
+| Error tracking | Sentry when `SENTRY_DSN` is set | structured logs only |
 
 `EXTERNAL_APIS=false` turns every outbound call off; the test suite runs this way and injects fakes (`setUpstreamFetch`, `setAssistantClient`, `setPushSender`, `setGoogleVerifier`, `setGateway`). Breaker state and counters for each upstream are visible in `GET /api/health` and in Admin > Integrations.
 
@@ -397,11 +401,11 @@ No test touches the internet: `EXTERNAL_APIS` is off and every third-party adapt
 
 ## 17. Known limitations and next steps
 
-- Payments run against a sandbox gateway. A real gateway (Safepay, PayFast or Stripe) needs a merchant account, webhook handling and idempotency keys on top of the existing `setGateway` seam.
+- Card payments run through Stripe Checkout when configured (test mode needs no merchant approval). Local wallets (JazzCash, Easypaisa) still use the sandbox gateway; a Pakistani gateway such as Safepay or PayFast would plug into the same `setGateway` seam and the same `ProcessedEvent` idempotency pattern. Refunds to the original card are not wired; refunds go back to the LocalFix wallet.
 - No multi-document transactions; money operations rely on atomic single-document updates and safe ordering. On Atlas (a replica set) the hold, payment creation and release should move into `session.withTransaction`.
 - Single instance. Socket.IO presence and rooms are in memory; running more than one instance needs the Redis adapter and sticky sessions. The rate limiter store is also in memory per instance.
 - Uploads are on a local volume. Object storage (S3 or Cloudinary) with signed URLs is needed for horizontal scaling and for private documents.
-- No SMS: phone numbers are not verified, and there is no SMS notification channel.
+- SMS is used for phone verification only (Twilio Verify); there is no SMS notification channel for job updates yet.
 - Account recovery for 2FA relies on recovery codes; there is no admin-initiated 2FA reset in the console yet.
 - Single region, single MongoDB cluster; backups depend on the Atlas plan.
 - The Urdu translation covers shared components and navigation; long-form page copy is English.

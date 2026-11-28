@@ -14,5 +14,6 @@ Each record explains one significant decision: the context, what was decided and
 | [0008](0008-socketio-for-realtime-chat-and-job-updates.md) | Socket.IO for realtime chat and job updates | Accepted |
 | [0009](0009-site-office-design-system.md) | "Site office" design system: charcoal, warm paper and safety yellow | Accepted |
 | [0010](0010-observability-pino-prometheus-sentry.md) | Observability: structured logs, Prometheus metrics, health probes and Sentry | Accepted |
+| [0011](0011-stripe-checkout-and-twilio-verify-behind-feature-flags.md) | Stripe Checkout and Twilio Verify, enabled by configuration | Accepted |
 
 To add a record, copy the newest file, take the next number, and add a row here. Do not edit an accepted record's decision; supersede it with a new one.

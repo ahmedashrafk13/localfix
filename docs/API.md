@@ -117,7 +117,7 @@ Read the signed-in user's wallet balance and recent ledger lines:
 curl -s -b lf.cookies http://localhost:5000/api/v1/wallet
 ```
 
-Add Rs 2,000 through the sandbox gateway (use `"token":"tok_decline"` to see a declined payment):
+Card top-ups use Stripe Checkout when the server has Stripe keys: `POST /api/wallet/checkout {"amount":2000}` returns a hosted `url`; Stripe calls `POST /webhooks/stripe` (signed, outside `/api`) and the wallet is credited once. Without Stripe, add Rs 2,000 through the sandbox gateway (use `"token":"tok_decline"` to see a declined payment):
 
 ```bash
 curl -s -b lf.cookies -H "Content-Type: application/json" -H "X-Requested-With: curl" \
