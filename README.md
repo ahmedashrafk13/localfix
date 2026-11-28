@@ -29,7 +29,7 @@ Open **http://localhost:5173**.
 | `npm run build` | Installs everything and builds the React app into `client/dist` |
 | `npm start` | Production-style: one Express server on :5000 serves the API, Socket.IO and the built React app |
 | `npm run seed` | Wipes the database and reloads the sample data. This also works while the server is running. |
-| `npm test` | 53 API and unit tests on a throwaway in-memory database, with no outside network calls |
+| `npm test` | 73 API and unit tests on a throwaway in-memory database, with no outside network calls |
 
 ## Sample accounts
 
@@ -84,6 +84,34 @@ Extras that support the proposal:
 - **Anonymous usage analytics.** Page views and searches are recorded with no IP address or user id stored, and deleted after 180 days.
 - **Support.** Contact form with an admin support inbox, plus FAQ, Safety, Terms and Privacy pages.
 - **Privacy rights.** "Download my data" (JSON export) and "Delete account" in Settings.
+
+## Marketplace platform (payments, trust and account security)
+
+Everything below works straight after `npm run dev`, with no outside account.
+
+| Area | What it does | Where |
+|---|---|---|
+| **Wallet and escrow** | A customer pays the agreed price from an in-app wallet into escrow. The money is released to the provider, less the platform commission, when the customer confirms the job. It is refunded in full if the job is cancelled or the provider withdraws. Cash on completion is the alternative, with the commission charged to the provider wallet. | `server/src/services/payments.js`, `wallet.js`; `components/job/PaymentCard.jsx`, `pages/Wallet.jsx` |
+| **Payment gateway** | Top-ups go through a gateway interface. The built-in **sandbox** gateway approves instantly (the token `tok_decline` simulates a refusal), so no real money moves and no card details are collected. A real provider is plugged in with `setGateway()`. | `services/payments.js` |
+| **Ledger** | Every rupee is a `Transaction` with a running balance. Debits are one atomic database update, so two payments cannot spend the same money. A test proves every sample wallet equals the sum of its ledger. | `models/Wallet.js` |
+| **Provider withdrawals** | Providers withdraw earnings to a bank account, JazzCash or Easypaisa. Only the last four digits stay visible; an admin reveals the full number (audited) and marks it paid or rejects it. | `routes/wallet.js`, `pages/admin/Finance.jsx` |
+| **Promo codes, tips, referrals** | Percent or fixed promo codes paid by the platform, tips that go to the provider in full, and a referral bonus for both people after a first completed job. | `routes/adminCommerce.js`, `pages/admin/Platform.jsx` |
+| **Invoices and receipts** | A numbered, printable invoice for every job (print to PDF from the browser). | `pages/Invoice.jsx`, `GET /requests/:id/invoice` |
+| **Live job tracking** | The provider reports "on my way", "arrived" and "working". Either side can propose a new time, which only applies when the other accepts. A provider can withdraw, which re-opens the request and revives the other offers. | `routes/jobs.js`, `components/job/JobTracker.jsx` |
+| **Disputes** | Either side opens a dispute with photos as evidence. Escrow is frozen, both sides and the admin talk in one thread, and the admin decides: full refund, partial refund, release or no action. The money moves with the decision. | `routes/disputes.js`, `pages/Disputes.jsx`, `pages/admin/Disputes.jsx` |
+| **Two-sided trust** | Providers rate customers too, customers save favourite providers and invite them to quote, review and chat messages can carry photos, and anyone can block another person (which stops messages, offers and invitations both ways). | `routes/account.js`, `components/ProviderActions.jsx` |
+| **Account security** | Two-step verification with any authenticator app (RFC 6238, written with Node's crypto) and single-use recovery codes. A list of signed-in devices with per-device sign-out. Optional "Continue with Google". | `utils/totp.js`, `services/sessions.js`, `services/google.js`, `components/account/AccountCards.jsx` |
+| **Notification preferences** | Each person chooses, per topic, what also reaches them by push and by email. | `services/notify.js` |
+| **Admin governance** | Finance overview, platform settings (commission, limits, announcement bar), CSV exports, and an audit log of every admin change, kept for a year. | `routes/adminCommerce.js`, `services/audit.js`, `pages/admin/*` |
+| **English and Urdu** | A language switch with a right-to-left layout for Urdu. Interface text is translated where it is drawn, in the shared components; text written by people is never translated. | `client/src/lib/i18n.jsx`, `client/src/locales/ur.js` |
+
+What to try with the sample accounts:
+
+- **Ayesha** (customer): Wallet has a balance and a full history. "Burning smell from bedroom socket" has money in escrow and a provider who marked it done: confirm it to release the payment, then tip and print the receipt. Saved providers and saved addresses are filled in.
+- **Tariq** (provider): Wallet shows earnings, service fees and a withdrawal waiting to be paid.
+- **Admin**: Finance has one withdrawal to pay; Disputes has one case to decide with escrow frozen; Platform settings changes the commission and the announcement bar; Audit log shows who did what.
+
+**Sign in with Google** needs one value from you: create an OAuth client id of type "Web application" in the Google Cloud console, add your site address under "Authorised JavaScript origins", and set `GOOGLE_CLIENT_ID` in `server/.env`. The button appears on the login and sign-up pages once it is set.
 
 ## APIs and integrations
 
@@ -186,6 +214,8 @@ localfix/
 - **User** stores customers, providers and admins. Each has a role and a status. Providers have an embedded `provider` profile: categories, areas, certifications, gallery, weekly availability, verification, and the rating and jobs counters.
 - **ServiceRequest** belongs to a customer and a category. It holds the location (area plus a private address and a GeoJSON point), images, budget, urgency, and a status of `open`, `assigned`, `completed` or `cancelled`.
 - **Offer** links a request and a provider: price, ETA, details, warranty, materials, a status of `pending`, `accepted`, `rejected` or `withdrawn`, and the price history. There is one offer per provider per request (unique index).
+- **Wallet** and **Transaction** are the ledger: one wallet per user and one transaction per movement of money. **Payment** is the escrow or cash record of a hired job, **Payout** a provider withdrawal, **Promo** a discount code.
+- **Dispute** is a formal complaint about a hired job with its evidence, its thread and the admin's decision. **Session** is one signed-in device. **AuditLog** records admin actions.
 - **Conversation** is one per request and provider pair, with unread counters. **Message** belongs to a conversation, and system messages record offer changes.
 - **Review** is one per completed request. It has a rating, a comment, an optional provider reply and a moderation flag.
 - **Notification**, **Report**, **Tip**, **ContactMessage** and **AnalyticsEvent** are the supporting collections. Analytics events expire automatically through a TTL index.
@@ -205,6 +235,10 @@ The full, always-current reference is at `/api/docs`. All endpoints are under `/
 | Platform | `GET /geo/search`, `/geo/reverse`, `/geo/weather`; `GET /requests/:id/weather`, `/route`, `/calendar.ics`; `POST /assistant/describe`; `GET /insights/price`; `GET /push/public-key`, `GET/POST/DELETE /push/subscriptions`, `POST /push/test`; `GET /admin/integrations`; `GET /openapi.json`, `/docs` |
 | Other | `GET /notifications`, `POST /notifications/read-all`, `POST /reports`, `GET /dashboard/customer`, `GET /dashboard/provider`, `GET /categories`, `GET /meta`, `GET /stats/public`, `GET /tips`, `GET /tips/:slug`, `POST /contact`, `POST /analytics/events`, `GET /health` |
 | Admin | `GET /admin/stats`, users, verifications (+ document), reports, requests (remove/restore), reviews (hide), messages (delete), categories CRUD, tips CRUD, inbox |
+| Money | `GET /wallet`, `/wallet/transactions`; `POST /wallet/topup`, `/wallet/promo/check`; `GET/POST /wallet/payouts`; `GET/POST /requests/:id/payment`; `POST /requests/:id/tip`; `GET /requests/:id/invoice` |
+| Hired jobs | `POST /requests/:id/progress`, `/reschedule`, `/reschedule/respond`, `/provider-cancel`, `/invite`, `/rate-customer`, `/dispute`; `GET /disputes`, `GET /disputes/:id`, `POST /disputes/:id/comments` |
+| Security and lists | `POST /auth/google`, `/auth/2fa/setup`, `/enable`, `/disable`, `/verify`; `GET /auth/sessions`, `DELETE /auth/sessions/:id`, `POST /auth/sessions/revoke-others`; `/users/me/favorites`, `/blocked`, `/addresses`, `/preferences` |
+| Admin finance | `GET /admin/finance`, `/transactions`, `/payouts`, `/disputes`, `/promos`, `/settings`, `/audit`, `/export/:kind`; `PATCH /admin/payouts/:id`; `POST /admin/disputes/:id/resolve`, `/admin/wallets/:userId/adjust` |
 
 Socket.IO events pushed to clients: `notification:new`, `message:new`, `message:removed`, `typing`, `conversation:read`, `offer:new`, `request:new`, `request:updated`, `account:updated`.
 
@@ -241,7 +275,7 @@ All settings are documented in `server/.env.example`.
 
 ## Testing
 
-- `npm test` runs 53 tests against a fresh in-memory MongoDB with the real seed data. Third-party APIs are replaced by a fake network, so the suite never touches the internet. They cover:
+- `npm test` runs 73 tests against a fresh in-memory MongoDB with the real seed data. Third-party APIs are replaced by a fake network, so the suite never touches the internet. They cover:
   - privacy of addresses;
   - CSRF and NoSQL-injection protection;
   - RBAC;
@@ -255,7 +289,13 @@ All settings are documented in `server/.env.example`.
   - geocoding, weather advice and routing, including the route privacy rule and the offline fallback;
   - the request assistant: rule engine, Claude answer, and fallback on refusal or error;
   - Web Push: the request-forgery guard, delivery to offline users and pruning of dead subscriptions;
-  - calendar export, price insights, `/api/v1`, request ids and the OpenAPI contract.
+  - calendar export, price insights, `/api/v1`, request ids and the OpenAPI contract;
+  - money: every sample wallet adds up to its ledger, top-ups and declined charges, escrow hold and release, promo codes, tips, cash commission, refunds on cancel, a provider withdrawing from a job;
+  - disputes: escrow is frozen, evidence is private, an admin splits the money, the decision is audited;
+  - withdrawals: request, reject (money returns) and pay;
+  - security: RFC 6238 codes, two-step login with single-use recovery codes, per-device sign-out, Google sign-in;
+  - saved providers and addresses, blocking in both directions, invitations to quote, notification preferences;
+  - photos in chat and reviews, admin finance, platform settings, promo codes, CSV exports and the audit log.
 - The full UI was also tested in a real browser (Playwright) across customer, provider and admin journeys, on desktop and mobile, in light and dark mode, with no console errors and no failed requests.
 
 ## Credits
