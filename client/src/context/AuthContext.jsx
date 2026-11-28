@@ -30,6 +30,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
+    // With two-step verification on, the server answers with a ticket instead of a session.
+    if (res.twoFactorRequired) return { twoFactorRequired: true, ticket: res.ticket };
+    setUser(res.user);
+    return res.user;
+  }, []);
+
+  const verifyTwoFactor = useCallback(async (ticket, code) => {
+    const res = await api.post('/auth/2fa/verify', { ticket, code });
     setUser(res.user);
     return res.user;
   }, []);
@@ -50,7 +58,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, ready, setUser, refresh, login, register, logout }), [user, ready, refresh, login, register, logout]);
+  const value = useMemo(() => ({ user, ready, setUser, refresh, login, verifyTwoFactor, register, logout }), [user, ready, refresh, login, verifyTwoFactor, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

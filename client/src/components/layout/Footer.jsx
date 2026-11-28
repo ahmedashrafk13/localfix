@@ -1,6 +1,8 @@
 import { ClockIcon, EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, SealCheckIcon, ShieldCheckIcon, StarIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { Logo } from '../ui/Logo.jsx';
+import { tr } from '../../lib/i18n.jsx';
+import { LanguageSwitch } from './LanguageSwitch.jsx';
 
 const columns = [
   {
@@ -35,13 +37,14 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-surface">
+    <footer className="mt-24 border-t border-line bg-surface print:hidden">
       <div className="container-page grid gap-10 py-14 lg:grid-cols-[1.3fr_2fr]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Post a repair job, compare offers from verified local providers, and hire with confidence. Serving Islamabad and Rawalpindi.
+            {tr('Post a repair job, compare offers from verified local providers, and hire with confidence. Serving Islamabad and Rawalpindi.')}
           </p>
+          <LanguageSwitch variant="text" className="mt-4" />
           <ul className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-ink-2">
             <li className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
               <SealCheckIcon size={16} className="text-info" aria-hidden="true" /> ID-verified providers
@@ -57,12 +60,12 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="text-sm font-bold text-ink">{col.title}</h2>
+              <h2 className="text-sm font-bold text-ink">{tr(col.title)}</h2>
               <ul className="mt-3 space-y-1">
                 {col.links.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="inline-flex min-h-9 items-center text-sm text-muted transition-colors hover:text-ink">
-                      {l.label}
+                      {tr(l.label)}
                     </Link>
                   </li>
                 ))}
@@ -70,7 +73,7 @@ export function Footer() {
             </nav>
           ))}
           <div>
-            <h2 className="text-sm font-bold text-ink">Support</h2>
+            <h2 className="text-sm font-bold text-ink">{tr('Support')}</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li>
                 <a href="mailto:support@localfix.test" className="inline-flex items-center gap-2 hover:text-ink">

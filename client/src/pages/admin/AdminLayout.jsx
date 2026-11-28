@@ -1,6 +1,10 @@
 import {
   ChartLineIcon,
   ClipboardTextIcon,
+  CurrencyCircleDollarIcon,
+  GearSixIcon,
+  ListMagnifyingGlassIcon,
+  ScalesIcon,
   FlagIcon,
   IdentificationCardIcon,
   PlugsConnectedIcon,
@@ -13,18 +17,23 @@ import {
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useApi } from '../../lib/hooks.js';
+import { tr } from '../../lib/i18n.jsx';
 
 const NAV = [
   { to: '/admin', label: 'Overview', icon: ChartLineIcon, end: true },
   { to: '/admin/users', label: 'Users', icon: UsersIcon },
   { to: '/admin/verifications', label: 'Verifications', icon: IdentificationCardIcon, badge: 'pendingVerifications' },
   { to: '/admin/reports', label: 'Reports', icon: FlagIcon, badge: 'openReports' },
+  { to: '/admin/disputes', label: 'Disputes', icon: ScalesIcon, badge: 'openDisputes' },
+  { to: '/admin/finance', label: 'Finance', icon: CurrencyCircleDollarIcon, badge: 'pendingPayouts' },
   { to: '/admin/requests', label: 'Requests', icon: ClipboardTextIcon },
   { to: '/admin/reviews', label: 'Reviews', icon: StarIcon },
   { to: '/admin/categories', label: 'Categories', icon: SquaresFourIcon },
   { to: '/admin/tips', label: 'Tips (content)', icon: ArticleIcon },
   { to: '/admin/inbox', label: 'Support inbox', icon: TrayIcon, badge: 'openInbox' },
   { to: '/admin/integrations', label: 'Integrations', icon: PlugsConnectedIcon },
+  { to: '/admin/platform', label: 'Platform settings', icon: GearSixIcon },
+  { to: '/admin/audit', label: 'Audit log', icon: ListMagnifyingGlassIcon },
 ];
 
 export default function AdminLayout() {
@@ -62,7 +71,7 @@ export default function AdminLayout() {
                   }
                 >
                   <n.icon size={18} aria-hidden="true" />
-                  {n.label}
+                  {tr(n.label)}
                   {badge(n.badge)}
                 </NavLink>
               </li>

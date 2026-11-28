@@ -3,11 +3,14 @@ import {
   CalendarBlankIcon,
   ChartLineIcon,
   GearIcon,
+  HeartIcon,
   MoonIcon,
+  ScalesIcon,
   SignOutIcon,
   SquaresFourIcon,
   SunIcon,
   UserCircleIcon,
+  WalletIcon,
 } from '@phosphor-icons/react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
@@ -20,6 +23,7 @@ import { timeAgo } from '../../lib/format.js';
 import { useDismiss } from '../../lib/hooks.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { IconButton } from '../ui/Button.jsx';
+import { tr } from '../../lib/i18n.jsx';
 
 function Popover({ open, children, className = '' }) {
   const reduce = useReducedMotion();
@@ -121,6 +125,11 @@ export function UserMenu() {
     items.push({ to: `/providers/${user.id}`, label: 'My public profile', icon: UserCircleIcon });
     items.push({ to: '/provider/availability', label: 'Availability', icon: CalendarBlankIcon });
   }
+  if (user.role !== 'admin') {
+    items.push({ to: '/wallet', label: 'Wallet', icon: WalletIcon });
+    if (user.role === 'customer') items.push({ to: '/customer/saved', label: 'Saved providers', icon: HeartIcon });
+    items.push({ to: '/disputes', label: 'Disputes', icon: ScalesIcon });
+  }
   items.push({ to: '/settings', label: 'Account settings', icon: GearIcon });
 
   const onLogout = async () => {
@@ -152,14 +161,14 @@ export function UserMenu() {
             <li key={item.to}>
               <Link to={item.to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 hover:bg-surface-3 hover:text-ink">
                 <item.icon size={18} aria-hidden="true" />
-                {item.label}
+                {tr(item.label)}
               </Link>
             </li>
           ))}
           <li>
             <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-danger hover:bg-danger-soft">
               <SignOutIcon size={18} aria-hidden="true" />
-              Log out
+              {tr('Log out')}
             </button>
           </li>
         </ul>

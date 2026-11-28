@@ -9,6 +9,8 @@ import { Logo } from '../ui/Logo.jsx';
 import { HeaderSearch } from './HeaderSearch.jsx';
 import { NotificationBell, ThemeToggle, UserMenu } from './Menus.jsx';
 import { topNavFor } from './navItems.js';
+import { tr } from '../../lib/i18n.jsx';
+import { LanguageSwitch } from './LanguageSwitch.jsx';
 
 export function Header() {
   const { user, ready } = useAuth();
@@ -33,7 +35,7 @@ export function Header() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 px-2 pt-2 sm:px-3 sm:pt-3">
+    <header className="sticky top-0 z-30 px-2 pt-2 sm:px-3 sm:pt-3 print:hidden">
       <div className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 rounded-full border border-line bg-surface/90 pl-4 pr-2 shadow-soft backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-surface sm:gap-3 sm:pl-5">
         <Logo />
 
@@ -49,7 +51,7 @@ export function Header() {
                 }`
               }
             >
-              {l.label}
+              {tr(l.label)}
               {l.badge === 'messages' && unreadMessages > 0 && (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.7rem] font-bold leading-5 text-on-accent">
                   {unreadMessages}
@@ -64,12 +66,13 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-0.5 md:ml-0">
           <IconButton icon={MagnifyingGlassIcon} label="Search" className="md:hidden lg:inline-flex xl:hidden" onClick={() => setSearchOpen((s) => !s)} aria-expanded={searchOpen} />
+          <LanguageSwitch className="max-lg:hidden" />
           <ThemeToggle className="max-sm:hidden" />
           {ready && user && <NotificationBell />}
           {ready && user && <UserMenu />}
           {ready && !user && (
             <Link to="/login" className="hidden h-11 items-center rounded-full px-4 text-[0.92rem] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
-              Log in
+              {tr('Log in')}
             </Link>
           )}
           {canPost && (

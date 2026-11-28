@@ -1,5 +1,6 @@
 import { ArrowCounterClockwiseIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { Button } from './Button.jsx';
+import { tr } from '../../lib/i18n.jsx';
 
 export function Skeleton({ className = '' }) {
   return <div className={`animate-pulse rounded-xl bg-surface-3 ${className}`} aria-hidden="true" />;
@@ -34,8 +35,8 @@ export function EmptyState({ icon: Icon, title, description, action, className =
           <Icon size={28} aria-hidden="true" />
         </span>
       )}
-      <h3 className="text-lg font-bold text-ink">{title}</h3>
-      {description && <p className="mt-1 max-w-md text-sm text-muted">{description}</p>}
+      <h3 className="text-lg font-bold text-ink">{tr(title)}</h3>
+      {description && <p className="mt-1 max-w-md text-sm text-muted">{tr(description)}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -45,8 +46,8 @@ export function ErrorState({ error, onRetry, className = '' }) {
   return (
     <div role="alert" className={`flex flex-col items-center rounded-card border border-line bg-surface px-6 py-10 text-center ${className}`}>
       <WarningCircleIcon size={32} className="mb-3 text-danger" aria-hidden="true" />
-      <h3 className="font-bold text-ink">Something went wrong</h3>
-      <p className="mt-1 max-w-md text-sm text-muted">{error?.message || 'Please try again.'}</p>
+      <h3 className="font-bold text-ink">{tr('Something went wrong')}</h3>
+      <p className="mt-1 max-w-md text-sm text-muted">{tr(error?.message || 'Please try again.')}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-4" icon={ArrowCounterClockwiseIcon} onClick={onRetry}>
           Try again
@@ -69,8 +70,8 @@ export function InlineAlert({ tone = 'info', title, children, action, icon: Icon
     <div className={`flex flex-col gap-3 rounded-card border p-4 sm:flex-row sm:items-center ${tones[tone]}`} role={tone === 'danger' ? 'alert' : undefined}>
       {Icon && <Icon size={24} className={`shrink-0 ${iconTone[tone]}`} aria-hidden="true" />}
       <div className="min-w-0 flex-1 text-sm">
-        {title && <p className="font-semibold text-ink">{title}</p>}
-        <div className="text-ink-2">{children}</div>
+        {title && <p className="font-semibold text-ink">{tr(title)}</p>}
+        <div className="text-ink-2">{tr(children)}</div>
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

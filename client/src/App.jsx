@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { DashboardRedirect, GuestOnly, RequireAuth } from './components/layout/Guards.jsx';
 import { Layout } from './components/layout/Layout.jsx';
+import { useLanguage } from './lib/i18n.jsx';
 import Home from './pages/Home.jsx';
 
 // Route-level code splitting keeps the first load small (LCP target under 2.5 s).
@@ -19,6 +20,11 @@ const ProviderProfile = lazy(() => import('./pages/ProviderProfile.jsx'));
 const Messages = lazy(() => import('./pages/Messages.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
+const Wallet = lazy(() => import('./pages/Wallet.jsx'));
+const Invoice = lazy(() => import('./pages/Invoice.jsx'));
+const Disputes = lazy(() => import('./pages/Disputes.jsx'));
+const DisputeDetail = lazy(() => import('./pages/Disputes.jsx').then((m) => ({ default: m.DisputeDetail })));
+const Saved = lazy(() => import('./pages/customer/Saved.jsx'));
 
 const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard.jsx'));
 const MyRequests = lazy(() => import('./pages/customer/MyRequests.jsx'));
@@ -39,6 +45,10 @@ const AdminCategories = lazy(() => import('./pages/admin/Categories.jsx'));
 const AdminTips = lazy(() => import('./pages/admin/Tips.jsx'));
 const AdminInbox = lazy(() => import('./pages/admin/Inbox.jsx'));
 const AdminIntegrations = lazy(() => import('./pages/admin/Integrations.jsx'));
+const AdminFinance = lazy(() => import('./pages/admin/Finance.jsx'));
+const AdminDisputes = lazy(() => import('./pages/admin/Disputes.jsx'));
+const AdminPlatform = lazy(() => import('./pages/admin/Platform.jsx'));
+const AdminAudit = lazy(() => import('./pages/admin/Audit.jsx'));
 
 const HowItWorks = lazy(() => import('./pages/help/HowItWorks.jsx'));
 const Faq = lazy(() => import('./pages/help/Faq.jsx'));
@@ -53,8 +63,10 @@ const Developers = lazy(() => import('./pages/help/Developers.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 export default function App() {
+  // Changing the language re-mounts the pages so every piece of text is drawn again.
+  const { locale } = useLanguage();
   return (
-    <Routes>
+    <Routes key={locale}>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
 
@@ -79,11 +91,19 @@ export default function App() {
           <Route path="messages/:id" element={<Messages />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="requests/:id/invoice" element={<Invoice />} />
+          <Route path="disputes" element={<Disputes />} />
+          <Route path="disputes/:id" element={<DisputeDetail />} />
+        </Route>
+
+        <Route element={<RequireAuth roles={['customer', 'provider']} />}>
+          <Route path="wallet" element={<Wallet />} />
         </Route>
 
         <Route element={<RequireAuth roles={['customer']} />}>
           <Route path="customer" element={<CustomerDashboard />} />
           <Route path="customer/requests" element={<MyRequests />} />
+          <Route path="customer/saved" element={<Saved />} />
         </Route>
 
         <Route element={<RequireAuth roles={['provider']} />}>
@@ -106,6 +126,10 @@ export default function App() {
             <Route path="tips" element={<AdminTips />} />
             <Route path="inbox" element={<AdminInbox />} />
             <Route path="integrations" element={<AdminIntegrations />} />
+            <Route path="finance" element={<AdminFinance />} />
+            <Route path="disputes" element={<AdminDisputes />} />
+            <Route path="platform" element={<AdminPlatform />} />
+            <Route path="audit" element={<AdminAudit />} />
           </Route>
         </Route>
 

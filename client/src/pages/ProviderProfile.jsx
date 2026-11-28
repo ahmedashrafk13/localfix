@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { ProviderActions } from '../components/ProviderActions.jsx';
 import { ReportButton } from '../components/ReportDialog.jsx';
 import { ReviewCard } from '../components/ReviewCard.jsx';
 import { Avatar } from '../components/ui/Avatar.jsx';
@@ -151,6 +152,7 @@ export default function ProviderProfile() {
             <span className="inline-flex items-center gap-1">
               <BriefcaseIcon size={16} aria-hidden="true" />
               {p.jobsCompleted} jobs completed
+              {p.responseMins ? `, usually replies in ${p.responseMins < 60 ? `${p.responseMins} min` : `${Math.round(p.responseMins / 60)} h`}` : ''}
             </span>
             <span className="inline-flex items-center gap-1">
               <MapPinIcon size={16} aria-hidden="true" />
@@ -169,7 +171,7 @@ export default function ProviderProfile() {
               Edit profile
             </ButtonLink>
           ) : (
-            (!user || user.role === 'customer') && <ButtonLink to={`/post-request?category=${p.categories[0]?.slug || ''}`}>Request a quote</ButtonLink>
+            <ProviderActions provider={p} viewer={data.viewer} onChange={reload} />
           )}
           {!isSelf && <ReportButton targetType="user" targetId={p.id} label="Report provider" />}
         </div>

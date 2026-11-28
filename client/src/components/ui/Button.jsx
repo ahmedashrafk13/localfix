@@ -1,6 +1,7 @@
 import { CircleNotchIcon } from '@phosphor-icons/react';
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
+import { tr } from '../../lib/i18n.jsx';
 
 const base =
   'group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,box-shadow,transform,border-color] duration-200 ease-[var(--ease-spring)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55';
@@ -44,7 +45,7 @@ export const Button = forwardRef(function Button(
   return (
     <button ref={ref} type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={classes({ variant, size, block, className })} {...props}>
       {loading ? <CircleNotchIcon size={18} className="animate-spin" aria-hidden="true" /> : Icon ? <Icon size={18} weight="bold" aria-hidden="true" /> : null}
-      {children}
+      {tr(children)}
       {trailingIcon && !loading && <Trailing icon={trailingIcon} variant={variant} />}
     </button>
   );
@@ -55,7 +56,7 @@ export function ButtonLink({ to, href, variant = 'primary', size = 'md', block, 
   const inner = (
     <>
       {Icon && <Icon size={18} weight="bold" aria-hidden="true" />}
-      {children}
+      {tr(children)}
       {trailingIcon && <Trailing icon={trailingIcon} variant={variant} />}
     </>
   );
@@ -78,8 +79,8 @@ export const IconButton = forwardRef(function IconButton({ label, icon: Icon, si
     <button
       ref={ref}
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
       className={`relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition-colors duration-200 hover:bg-surface-3 hover:text-ink active:scale-[0.97] ${className}`}
       {...props}
     >

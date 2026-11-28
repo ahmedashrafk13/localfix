@@ -1,5 +1,6 @@
 import { SealCheckIcon } from '@phosphor-icons/react';
 import { OFFER_STATUS, REQUEST_STATUS, URGENCY } from '../../lib/format.js';
+import { tr } from '../../lib/i18n.jsx';
 
 const tones = {
   neutral: 'bg-surface-3 text-ink-2',
@@ -14,7 +15,7 @@ export function Badge({ tone = 'neutral', icon: Icon, children, className = '' }
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.78rem] font-semibold leading-5 ${tones[tone]} ${className}`}>
       {Icon && <Icon size={14} weight="bold" aria-hidden="true" />}
-      {children}
+      {tr(children)}
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import { BriefcaseIcon, CheckIcon, HouseLineIcon, UserPlusIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { GoogleButton } from '../../components/auth/GoogleButton.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, Input, Select } from '../../components/ui/Field.jsx';
 import { InlineAlert } from '../../components/ui/States.jsx';
@@ -30,7 +31,7 @@ function validate(form) {
 
 export default function Register() {
   useDocumentTitle('Create an account');
-  const { register } = useAuth();
+  const { register, setUser } = useAuth();
   const { categories, cities, areasFor } = useAppData();
   const toast = useToast();
   const navigate = useNavigate();
@@ -44,6 +45,7 @@ export default function Register() {
     city: 'Islamabad',
     area: '',
     categories: [],
+    referralCode: (params.get('ref') || '').toUpperCase().slice(0, 12),
   });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -153,6 +155,16 @@ export default function Register() {
             {(p) => <Input {...p} type="tel" inputMode="tel" autoComplete="tel" placeholder="0300 1234567" value={form.phone} onChange={set('phone')} />}
           </Field>
         </div>
+        <GoogleButton
+          text="signup_with"
+          extra={{ role: form.role, city: form.city, referralCode: form.referralCode }}
+          onUser={(user) => {
+            setUser(user);
+            toast.success(`Welcome to LocalFix, ${user.name.split(' ')[0]}.`);
+            navigate(user.role === 'provider' ? '/provider/profile' : dashboardPath(user), { replace: true });
+          }}
+          onError={(err) => setServerError(err.message)}
+        />
         <Field label="Password" required error={errors.password} id="reg-password" help="At least 8 characters with a letter and a number.">
           {(p) => (
             <div>
@@ -237,6 +249,9 @@ export default function Register() {
           </Link>
           .
         </p>
+        <Field label="Referral code" optional error={errors.referralCode} id="reg-referralCode" help="If a friend invited you, you both get a wallet bonus after your first completed job.">
+          {(p) => <Input {...p} maxLength={12} autoCapitalize="characters" value={form.referralCode} onChange={(e) => setForm((f) => ({ ...f, referralCode: e.target.value.toUpperCase() }))} />}
+        </Field>
         <Button type="submit" block size="lg" loading={busy} icon={UserPlusIcon}>
           Create account
         </Button>

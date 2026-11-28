@@ -1,5 +1,6 @@
 import { CaretDownIcon } from '@phosphor-icons/react';
 import { forwardRef, useId } from 'react';
+import { tr } from '../../lib/i18n.jsx';
 
 const control =
   'block w-full rounded-field border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] duration-200 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)] disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20';
@@ -15,25 +16,25 @@ export function Field({ label, help, error, required, children, className = '', 
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
         <label htmlFor={id} className="text-sm font-semibold text-ink">
-          {label}
+          {tr(label)}
           {required && (
             <span className="text-danger" aria-hidden="true">
               {' '}
               *
             </span>
           )}
-          {optional && <span className="font-normal text-muted"> (optional)</span>}
+          {optional && <span className="font-normal text-muted"> {tr('(optional)')}</span>}
         </label>
       )}
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, required })}
       {help && !error && (
         <p id={helpId} className="text-[0.82rem] text-muted">
-          {help}
+          {tr(help)}
         </p>
       )}
       {error && (
         <p id={errorId} className="text-[0.82rem] font-medium text-danger" role="alert">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>
@@ -70,8 +71,8 @@ export function Checkbox({ label, description, className = '', ...props }) {
         {...props}
       />
       <span className="text-sm">
-        <span className="font-medium text-ink">{label}</span>
-        {description && <span className="block text-muted">{description}</span>}
+        <span className="font-medium text-ink">{tr(label)}</span>
+        {description && <span className="block text-muted">{tr(description)}</span>}
       </span>
     </label>
   );
@@ -85,9 +86,9 @@ export function Toggle({ checked, onChange, label, description, disabled, id: gi
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
         <label htmlFor={id} className="text-sm font-semibold text-ink">
-          {label}
+          {tr(label)}
         </label>
-        {description && <p className="text-sm text-muted">{description}</p>}
+        {description && <p className="text-sm text-muted">{tr(description)}</p>}
       </div>
       <button
         id={id}
@@ -98,9 +99,9 @@ export function Toggle({ checked, onChange, label, description, disabled, id: gi
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50 ${checked ? 'bg-success' : 'bg-line-strong'}`}
       >
-        <span className="sr-only">{label}</span>
+        <span className="sr-only">{tr(label)}</span>
         <span
-          className={`inline-block size-5 rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)] ${checked ? 'translate-x-6' : 'translate-x-1'}`}
+          className={`inline-block size-5 rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)] ${checked ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'}`}
           aria-hidden="true"
         />
       </button>
@@ -112,7 +113,7 @@ export function Toggle({ checked, onChange, label, description, disabled, id: gi
 export function ChoiceChips({ options, value, onChange, name, legend, className = '' }) {
   return (
     <fieldset className={className}>
-      {legend && <legend className="mb-2 text-sm font-semibold text-ink">{legend}</legend>}
+      {legend && <legend className="mb-2 text-sm font-semibold text-ink">{tr(legend)}</legend>}
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
           const checked = value === opt.value;
@@ -125,7 +126,7 @@ export function ChoiceChips({ options, value, onChange, name, legend, className 
             >
               <input type="radio" name={name} value={opt.value} checked={checked} onChange={() => onChange(opt.value)} className="sr-only" />
               {opt.icon}
-              {opt.label}
+              {tr(opt.label)}
             </label>
           );
         })}

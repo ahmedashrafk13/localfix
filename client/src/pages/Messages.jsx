@@ -8,6 +8,7 @@ import {
   MagnifyingGlassIcon,
   PaperPlaneRightIcon,
 } from '@phosphor-icons/react';
+import { CameraIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ReportDialog } from '../components/ReportDialog.jsx';
@@ -118,6 +119,8 @@ function Thread({ id, onConversationChange }) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const photoInput = useRef(null);
   const [otherTyping, setOtherTyping] = useState(false);
   const [reportId, setReportId] = useState(null);
   const [accepting, setAccepting] = useState(false);
@@ -228,19 +231,28 @@ function Thread({ id, onConversationChange }) {
     typingTimer.current = setTimeout(() => sendTyping(false), 2000);
   };
 
+  const addPhotos = (list) => {
+    const ok = [...list].filter((f) => ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) && f.size <= 5 * 1024 * 1024);
+    if (ok.length < list.length) toast.error('Photos must be JPG, PNG or WebP and under 5 MB.');
+    setPhotos((p) => [...p, ...ok].slice(0, 4));
+  };
+
   const send = async (e) => {
     e?.preventDefault();
     const body = text.trim();
-    if (!body || sending) return;
+    if ((!body && !photos.length) || sending) return;
     setSending(true);
     clearTimeout(typingTimer.current);
     sendTyping(false);
     try {
-      const res = await api.post(`/conversations/${id}/messages`, { text: body });
+      const res = photos.length
+        ? await api.upload(`/conversations/${id}/messages`, { data: { text: body }, files: { images: photos } })
+        : await api.post(`/conversations/${id}/messages`, { text: body });
       stickToBottom.current = true;
       setMessages((m) => (m.some((x) => x.id === res.message.id) ? m : [...m, res.message]));
       setText('');
-      onConversationChange?.(id, { lastMessage: { text: body, sender: user.id, at: res.message.createdAt } });
+      setPhotos([]);
+      onConversationChange?.(id, { lastMessage: { text: body || 'Sent a photo', sender: user.id, at: res.message.createdAt } });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -374,7 +386,16 @@ function Thread({ id, onConversationChange }) {
                           m.removed ? 'border border-dashed border-line-strong italic text-muted' : mine ? 'rounded-br-lg bg-accent text-on-accent' : 'rounded-bl-lg border border-line bg-surface text-ink'
                         }`}
                       >
-                        <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                        {m.images?.length > 0 && (
+                          <div className={`mb-1 grid gap-1 ${m.images.length > 1 ? 'grid-cols-2' : ''}`}>
+                            {m.images.map((src) => (
+                              <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl">
+                                <img src={src} alt="Photo sent in chat" loading="lazy" className="max-h-64 w-full object-cover" />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                        {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
                         <p className={`mt-0.5 flex items-center justify-end gap-1 text-[0.7rem] ${mine && !m.removed ? 'text-on-accent/80' : 'text-muted'}`}>
                           {formatTime(m.createdAt)}
                           {mine &&
@@ -415,7 +436,29 @@ function Thread({ id, onConversationChange }) {
         )}
       </div>
 
+      {photos.length > 0 && (
+        <ul className="flex gap-2 border-t border-line bg-surface px-3 pt-3" aria-label="Photos to send">
+          {photos.map((f, i) => (
+            <li key={`${f.name}-${i}`} className="flex items-center gap-1.5 rounded-full bg-surface-3 py-1 pl-3 pr-1 text-xs font-semibold text-ink-2">
+              <span className="max-w-28 truncate">{f.name}</span>
+              <button type="button" aria-label={`Remove ${f.name}`} className="inline-flex size-6 items-center justify-center rounded-full hover:bg-line" onClick={() => setPhotos((p) => p.filter((_, x) => x !== i))}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-surface p-3">
+        <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
+        <button
+          type="button"
+          onClick={() => photoInput.current?.click()}
+          aria-label="Attach photos"
+          title="Attach photos"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink"
+        >
+          <CameraIcon size={22} aria-hidden="true" />
+        </button>
         <label htmlFor="composer" className="sr-only">
           Write a message
         </label>
@@ -436,7 +479,7 @@ function Thread({ id, onConversationChange }) {
         />
         <button
           type="submit"
-          disabled={!text.trim() || sending}
+          disabled={(!text.trim() && !photos.length) || sending}
           aria-label="Send message"
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-soft transition-[background-color,transform] duration-200 hover:bg-accent-hover active:scale-95 disabled:opacity-50"
         >

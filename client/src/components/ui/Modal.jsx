@@ -3,6 +3,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './Button.jsx';
+import { tr } from '../../lib/i18n.jsx';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),textarea,input:not([type="hidden"]),select,[tabindex]:not([tabindex="-1"])';
 
@@ -76,11 +77,11 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
               <div>
                 <h2 id={titleId} className="text-lg font-bold text-ink">
-                  {title}
+                  {tr(title)}
                 </h2>
                 {description && (
                   <p id={descId} className="mt-0.5 text-sm text-muted">
-                    {description}
+                    {tr(description)}
                   </p>
                 )}
               </div>
@@ -88,7 +89,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
                 type="button"
                 onClick={onClose}
                 className="-mr-2 inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-3 hover:text-ink"
-                aria-label="Close dialog"
+                aria-label={tr('Close dialog')}
               >
                 <XIcon size={18} />
               </button>

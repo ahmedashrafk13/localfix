@@ -127,3 +127,96 @@ export function initials(name = '') {
 export function plural(n, word, pluralWord = `${word}s`) {
   return `${n} ${n === 1 ? word : pluralWord}`;
 }
+
+/* ---------- Money, payments and disputes ---------- */
+
+export const PAYMENT_STATUS = {
+  held: { label: 'Payment secured', hint: 'Held safely by LocalFix until the job is confirmed complete.', tone: 'success' },
+  released: { label: 'Paid', hint: 'Released to the provider.', tone: 'success' },
+  refunded: { label: 'Refunded', hint: 'Returned to the customer wallet.', tone: 'neutral' },
+  partially_refunded: { label: 'Partly refunded', hint: 'Split by the LocalFix team after a dispute.', tone: 'warning' },
+  cash_due: { label: 'Cash on completion', hint: 'Paid to the provider in person when the job is done.', tone: 'info' },
+  cash_paid: { label: 'Paid in cash', hint: 'Paid to the provider in person.', tone: 'success' },
+  cancelled: { label: 'Cancelled', hint: '', tone: 'neutral' },
+};
+
+export const TRANSACTION_TYPE = {
+  topup: 'Money added',
+  escrow_hold: 'Held for a job',
+  escrow_refund: 'Refund',
+  earning: 'Job earning',
+  commission: 'Service fee',
+  payout: 'Withdrawal',
+  payout_reversal: 'Withdrawal returned',
+  tip_sent: 'Tip sent',
+  tip_received: 'Tip received',
+  referral_bonus: 'Referral bonus',
+  dispute_refund: 'Dispute refund',
+  dispute_clawback: 'Dispute decision',
+  adjustment: 'Adjustment by LocalFix',
+};
+
+export const PAYOUT_METHOD = { bank: 'Bank account', jazzcash: 'JazzCash', easypaisa: 'Easypaisa' };
+export const PAYOUT_STATUS = {
+  requested: { label: 'Being processed', tone: 'warning' },
+  paid: { label: 'Paid', tone: 'success' },
+  rejected: { label: 'Rejected', tone: 'danger' },
+};
+
+export const DISPUTE_REASON = {
+  not_completed: 'The job was not finished',
+  poor_quality: 'The work was poor quality',
+  overcharged: 'I was charged more than agreed',
+  no_show: 'The other person did not turn up',
+  damage: 'Something was damaged',
+  payment: 'A problem with the payment',
+  behaviour: 'Rude or unsafe behaviour',
+  other: 'Something else',
+};
+
+export const DISPUTE_RESOLUTION = {
+  refund_full: 'Full refund to the customer',
+  refund_partial: 'Partial refund to the customer',
+  release: 'Payment released to the provider',
+  no_action: 'No change to the payment',
+};
+
+export const PROGRESS = {
+  scheduled: 'Visit booked',
+  on_the_way: 'On the way',
+  arrived: 'Arrived',
+  working: 'Working',
+  done: 'Work finished',
+};
+
+export const TIMELINE_EVENT = {
+  posted: 'Request posted',
+  hired: 'Provider hired',
+  payment_secured: 'Payment secured in escrow',
+  payment_cash: 'Cash on completion chosen',
+  on_the_way: 'Provider on the way',
+  arrived: 'Provider arrived',
+  working: 'Work started',
+  done: 'Provider marked the job done',
+  completed: 'Customer confirmed completion',
+  cancelled: 'Request cancelled',
+  reschedule_proposed: 'New time proposed',
+  rescheduled: 'New time agreed',
+  reschedule_declined: 'New time declined',
+  provider_withdrew: 'Provider withdrew',
+  dispute_opened: 'Dispute opened',
+  dispute_resolved: 'Dispute resolved',
+};
+
+/** Signed rupees for a ledger line: "+Rs 2,700" or "-Rs 500". */
+export function signedPkr(amount) {
+  const n = Math.round(Number(amount) || 0);
+  return `${n < 0 ? '-' : '+'}Rs ${Math.abs(n).toLocaleString('en-PK')}`;
+}
+
+/** Value for an <input type="datetime-local"> in the user's own time zone. */
+export function toLocalInput(date) {
+  const d = new Date(date);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

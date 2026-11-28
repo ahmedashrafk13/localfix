@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { RealtimeProvider } from './context/RealtimeContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import { LanguageProvider } from './lib/i18n.jsx';
 import { registerServiceWorker } from './lib/push.js';
 import './index.css';
 
@@ -26,7 +27,9 @@ createRoot(document.getElementById('root')).render(
             <AuthProvider>
               <AppDataProvider>
                 <RealtimeProvider>
-                  <App />
+                  <LanguageProvider>
+                    <App />
+                  </LanguageProvider>
                 </RealtimeProvider>
               </AppDataProvider>
             </AuthProvider>

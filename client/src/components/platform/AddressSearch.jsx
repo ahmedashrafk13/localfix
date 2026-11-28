@@ -17,6 +17,7 @@ export function AddressSearch({ onPick }) {
   const [active, setActive] = useState(-1);
   const [status, setStatus] = useState('idle'); // idle | loading | done | error
   const [message, setMessage] = useState('');
+  const [attribution, setAttribution] = useState('');
   const term = useDebounce(query.trim(), 400);
 
   useDismiss(boxRef, open, () => setOpen(false));
@@ -33,6 +34,7 @@ export function AddressSearch({ onPick }) {
       .get('/geo/search', { q: term }, { signal: controller.signal })
       .then((res) => {
         setItems(res.items);
+        setAttribution(res.attribution || '');
         setActive(-1);
         setStatus('done');
         setOpen(true);
@@ -125,7 +127,7 @@ export function AddressSearch({ onPick }) {
           {status === 'done' && items.length === 0 && <li className="px-3 py-3 text-sm text-muted">No places found. Choose your area below and drag the pin instead.</li>}
           {status === 'error' && <li className="px-3 py-3 text-sm text-muted">{message}</li>}
           <li className="border-t border-line px-3 pb-1 pt-2 text-[0.7rem] text-muted" aria-hidden="true">
-            Search by Photon. Data © OpenStreetMap contributors
+            {attribution || 'Search by Photon. Data © OpenStreetMap contributors'}
           </li>
         </ul>
       )}

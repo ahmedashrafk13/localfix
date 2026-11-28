@@ -1,6 +1,7 @@
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useAppData } from '../../context/AppDataContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api, trackEvent } from '../../lib/api.js';
@@ -68,6 +69,20 @@ function VerifyEmailBanner() {
   );
 }
 
+const ANNOUNCEMENT_TONES = { info: 'bg-info-soft text-ink', success: 'bg-success-soft text-ink', warning: 'bg-warning-soft text-ink' };
+
+/** Site-wide message set by an admin in Platform settings. */
+function AnnouncementBar() {
+  const { meta } = useAppData();
+  const a = meta?.announcement;
+  if (!a) return null;
+  return (
+    <p role="status" className={`px-4 py-2 text-center text-sm font-semibold print:hidden ${ANNOUNCEMENT_TONES[a.tone] || ANNOUNCEMENT_TONES.info}`}>
+      {a.text}
+    </p>
+  );
+}
+
 export function Layout() {
   const location = useLocation();
 
@@ -82,9 +97,10 @@ export function Layout() {
         Skip to content
       </a>
       <OfflineBanner />
+      <AnnouncementBar />
       <Header />
       <VerifyEmailBanner />
-      <main id="main" className="flex-1 pb-24 md:pb-0">
+      <main id="main" className="flex-1 pb-24 md:pb-0 print:pb-0">
         <Suspense fallback={<PageFallback />}>
           <Outlet />
         </Suspense>

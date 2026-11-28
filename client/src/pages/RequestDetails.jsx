@@ -10,6 +10,7 @@ import {
   MapPinIcon,
   PencilSimpleIcon,
   PhoneIcon,
+  ScalesIcon,
   ShieldCheckIcon,
   ShareNetworkIcon,
   SignInIcon,
@@ -18,6 +19,10 @@ import {
 } from '@phosphor-icons/react';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { ImagePicker } from '../components/ImagePicker.jsx';
+import { DisputeBanner, DisputeDialog, ProviderWithdrawDialog, RateCustomerCard } from '../components/job/JobExtras.jsx';
+import { JobTracker } from '../components/job/JobTracker.jsx';
+import { PaymentCard } from '../components/job/PaymentCard.jsx';
 import { LocationMap } from '../components/LazyMaps.jsx';
 import { OfferComparison } from '../components/OfferComparison.jsx';
 import { OfferForm } from '../components/OfferForm.jsx';
@@ -26,7 +31,7 @@ import { WeatherCard } from '../components/platform/Weather.jsx';
 import { ReportButton } from '../components/ReportDialog.jsx';
 import { ReviewCard } from '../components/ReviewCard.jsx';
 import { Avatar } from '../components/ui/Avatar.jsx';
-import { OfferStatusBadge, RequestStatusBadge, UrgencyBadge, VerifiedBadge } from '../components/ui/Badge.jsx';
+import { Badge, OfferStatusBadge, RequestStatusBadge, UrgencyBadge, VerifiedBadge } from '../components/ui/Badge.jsx';
 import { Button, ButtonLink } from '../components/ui/Button.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChoiceChips, Field, Input, Textarea } from '../components/ui/Field.jsx';
@@ -160,6 +165,7 @@ function ReviewForm({ request, onDone }) {
   const toast = useToast();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
+  const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -172,7 +178,7 @@ function ReviewForm({ request, onDone }) {
     setBusy(true);
     setError('');
     try {
-      await api.post(`/requests/${request.id}/review`, { rating, comment });
+      await api.upload(`/requests/${request.id}/review`, { data: { rating, comment }, files: { images: photos } });
       toast.success('Thanks for your review. It helps your neighbours choose well.');
       onDone();
     } catch (err) {
@@ -188,6 +194,7 @@ function ReviewForm({ request, onDone }) {
       <Field label="Tell others about the job" optional help="Was the provider on time? Was the price fair? Was the work tidy?">
         {(p) => <Textarea {...p} rows={4} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />}
       </Field>
+      <ImagePicker files={photos} onChange={setPhotos} max={3} label="Add photos of the finished work" help="Optional. Up to 3 photos, shown with your review." />
       {error && (
         <p className="text-sm font-medium text-danger" role="alert">
           {error}
@@ -200,19 +207,30 @@ function ReviewForm({ request, onDone }) {
   );
 }
 
+const DISPUTE_WINDOW_MS = 14 * 86_400_000;
+
+/** A dispute can be opened while the job is in progress and for 14 days after it is completed. */
+function canDispute(r) {
+  if (r.dispute?.status === 'open') return false;
+  if (r.status === 'assigned') return true;
+  return r.status === 'completed' && Date.now() - new Date(r.completedAt).getTime() < DISPUTE_WINDOW_MS;
+}
+
 /** What the customer who posted the request sees. */
 function OwnerPanel({ r, reload, offersKey }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [confirmDone, setConfirmDone] = useState(false);
+  const [disputing, setDisputing] = useState(false);
   const [busy, setBusy] = useState(false);
   const p = r.assignedProvider;
+  const escrow = r.payment?.status === 'held';
 
   const complete = async () => {
     setBusy(true);
     try {
       await api.post(`/requests/${r.id}/complete`);
-      toast.success('Marked as completed. Please leave a review.');
+      toast.success(escrow && !r.payment.disputed ? 'Completed. The payment has been released to your provider.' : 'Marked as completed. Please leave a review.');
       setConfirmDone(false);
       reload();
     } catch (err) {
@@ -236,6 +254,7 @@ function OwnerPanel({ r, reload, offersKey }) {
   if ((r.status === 'assigned' || r.status === 'completed') && p) {
     return (
       <div className="space-y-6">
+        <DisputeBanner dispute={r.dispute} />
         {r.status === 'assigned' && r.providerMarkedDoneAt && (
           <InlineAlert
             tone="success"
@@ -247,7 +266,7 @@ function OwnerPanel({ r, reload, offersKey }) {
               </Button>
             }
           >
-            Check the work, then confirm so you can leave a review.
+            {escrow ? 'Check the work, then confirm to release the payment and leave a review.' : 'Check the work, then confirm so you can leave a review.'}
           </InlineAlert>
         )}
         <Card>
@@ -281,9 +300,16 @@ function OwnerPanel({ r, reload, offersKey }) {
                   Job is done
                 </Button>
               )}
+              {canDispute(r) && (
+                <Button variant="ghost" icon={ScalesIcon} onClick={() => setDisputing(true)}>
+                  Report a problem
+                </Button>
+              )}
             </div>
           </div>
         </Card>
+        <PaymentCard request={r} payment={r.payment} price={r.agreedPrice} role="customer" reload={reload} />
+        <JobTracker request={r} role="customer" reload={reload} />
         {r.status === 'completed' && (
           <Card id="review">
             {r.review ? (
@@ -306,9 +332,14 @@ function OwnerPanel({ r, reload, offersKey }) {
           busy={busy}
           tone="success"
           title="Confirm the job is complete?"
-          description={`This closes the request and lets you review ${p.name}.`}
-          confirmLabel="Yes, it is complete"
+          description={
+            escrow && !r.payment.disputed
+              ? `This releases ${pkr(r.payment.amount)} from escrow to ${p.name} and closes the request. Only confirm once you are happy with the work.`
+              : `This closes the request and lets you review ${p.name}.`
+          }
+          confirmLabel={escrow && !r.payment.disputed ? 'Yes, release the payment' : 'Yes, it is complete'}
         />
+        {disputing && <DisputeDialog open={disputing} onClose={() => setDisputing(false)} request={r} hasEscrow={escrow} />}
       </div>
     );
   }
@@ -324,6 +355,8 @@ function ProviderPanel({ r, reload }) {
   const [busy, setBusy] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [dropping, setDropping] = useState(false);
+  const [disputing, setDisputing] = useState(false);
   const offer = r.myOffer;
   const verified = user.provider?.verification?.status === 'verified';
   const hired = r.viewer.isAssigned;
@@ -385,6 +418,8 @@ function ProviderPanel({ r, reload }) {
 
   if (hired) {
     return (
+      <div className="space-y-6">
+      <DisputeBanner dispute={r.dispute} />
       <Card className="border-success/40">
         <div className="flex items-start gap-3">
           <HandshakeIcon size={28} className="shrink-0 text-success" aria-hidden="true" />
@@ -429,6 +464,16 @@ function ProviderPanel({ r, reload }) {
                     Mark job as done
                   </Button>
                 ))}
+              {canDispute(r) && (
+                <Button variant="ghost" icon={ScalesIcon} onClick={() => setDisputing(true)}>
+                  Report a problem
+                </Button>
+              )}
+              {r.status === 'assigned' && !r.providerMarkedDoneAt && (
+                <Button variant="danger-ghost" onClick={() => setDropping(true)}>
+                  I cannot do this job
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -439,10 +484,20 @@ function ProviderPanel({ r, reload }) {
           busy={busy}
           tone="success"
           title="Mark this job as done?"
-          description="The customer will be asked to confirm. Once they do, the job counts towards your record."
+          description={
+            r.payment?.status === 'held'
+              ? 'The customer will be asked to confirm. When they do, the payment is released to your wallet.'
+              : 'The customer will be asked to confirm. Once they do, the job counts towards your record.'
+          }
           confirmLabel="Mark as done"
         />
       </Card>
+      <PaymentCard request={r} payment={r.payment} price={r.agreedPrice} role="provider" reload={reload} />
+      <JobTracker request={r} role="provider" reload={reload} />
+      {r.status === 'completed' && <RateCustomerCard request={r} reload={reload} />}
+      {dropping && <ProviderWithdrawDialog open={dropping} onClose={() => setDropping(false)} request={r} onDone={() => navigate('/provider/offers')} />}
+      {disputing && <DisputeDialog open={disputing} onClose={() => setDisputing(false)} request={r} hasEscrow={r.payment?.status === 'held'} />}
+      </div>
     );
   }
 
@@ -506,6 +561,13 @@ function ProviderPanel({ r, reload }) {
           ) : null
         }
       />
+      {r.invited && (
+        <div className="mb-5">
+          <InlineAlert tone="accent" icon={HandshakeIcon} title="This customer asked you for a quote">
+            They chose you from your profile, so a quick reply has a good chance of winning the job.
+          </InlineAlert>
+        </div>
+      )}
       {verified ? (
         <OfferForm categorySlug={r.category?.slug} initial={editing ? offer : undefined} onSubmit={send} onCancel={editing ? () => setEditing(false) : undefined} submitLabel={editing ? 'Save changes' : 'Send offer'} busy={busy} />
       ) : (
@@ -637,6 +699,11 @@ export default function RequestDetails() {
             </span>
             <RequestStatusBadge status={r.status} />
             <UrgencyBadge urgency={r.urgency} />
+            {privileged && r.paymentStatus === 'held' && (
+              <Badge tone="success" icon={ShieldCheckIcon}>
+                Payment secured
+              </Badge>
+            )}
             {r.removed && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger">Removed by moderator</span>}
           </div>
           <h1 className="mt-2 text-[1.8rem] font-bold leading-tight text-ink sm:text-4xl">{r.title}</h1>
@@ -766,6 +833,12 @@ export default function RequestDetails() {
                 <div>
                   <p className="font-semibold text-ink">{r.customer.name}</p>
                   {r.customer.memberSince && <p className="text-xs text-muted">Member since {memberSince(r.customer.memberSince)}</p>}
+                  {r.customer.rating?.count > 0 && (
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                      <Stars value={r.customer.rating.avg} size={12} showValue />
+                      rated by {r.customer.rating.count} provider{r.customer.rating.count === 1 ? '' : 's'}
+                    </p>
+                  )}
                 </div>
               </div>
             </Card>

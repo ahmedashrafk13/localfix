@@ -1,6 +1,7 @@
 import { CameraIcon, DesktopIcon, DownloadSimpleIcon, MoonIcon, SunIcon, TrashIcon } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { AddressesCard, BlockedCard, GooglePasswordNote, NotificationPrefsCard, SessionsCard, TwoFactorCard } from '../components/account/AccountCards.jsx';
 import { NotificationsCard } from '../components/platform/NotificationsCard.jsx';
 import { Avatar } from '../components/ui/Avatar.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -12,6 +13,7 @@ import { PageHeader } from '../components/ui/Nav.jsx';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { LANGUAGES, useLanguage } from '../lib/i18n.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { memberSince } from '../lib/format.js';
@@ -122,6 +124,8 @@ function ProfileCard() {
 
 function PasswordCard() {
   const toast = useToast();
+  const { user, refresh } = useAuth();
+  const noPassword = user.hasPassword === false;
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -129,7 +133,7 @@ function PasswordCard() {
   const save = async (e) => {
     e.preventDefault();
     const v = {};
-    if (!form.currentPassword) v.currentPassword = 'Enter your current password.';
+    if (!noPassword && !form.currentPassword) v.currentPassword = 'Enter your current password.';
     if (form.newPassword.length < 8 || !/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) v.newPassword = 'Use at least 8 characters with a letter and a number.';
     if (form.confirm !== form.newPassword) v.confirm = 'The passwords do not match.';
     setErrors(v);
@@ -139,6 +143,7 @@ function PasswordCard() {
       await api.patch('/auth/password', { currentPassword: form.currentPassword, newPassword: form.newPassword });
       toast.success('Password changed. Other devices have been signed out.');
       setForm({ currentPassword: '', newPassword: '', confirm: '' });
+      refresh();
     } catch (err) {
       setErrors(err.fields || { currentPassword: err.message });
     } finally {
@@ -150,9 +155,13 @@ function PasswordCard() {
     <Card>
       <CardHeader title="Password" description="Changing it signs you out everywhere else." />
       <form onSubmit={save} noValidate className="space-y-5">
-        <Field label="Current password" required error={errors.currentPassword}>
-          {(p) => <Input {...p} type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => setForm((f) => ({ ...f, currentPassword: e.target.value }))} />}
-        </Field>
+        {noPassword ? (
+          <GooglePasswordNote />
+        ) : (
+          <Field label="Current password" required error={errors.currentPassword}>
+            {(p) => <Input {...p} type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => setForm((f) => ({ ...f, currentPassword: e.target.value }))} />}
+          </Field>
+        )}
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="New password" required error={errors.newPassword}>
             {(p) => <Input {...p} type="password" autoComplete="new-password" value={form.newPassword} onChange={(e) => setForm((f) => ({ ...f, newPassword: e.target.value }))} />}
@@ -162,7 +171,7 @@ function PasswordCard() {
           </Field>
         </div>
         <Button type="submit" variant="secondary" loading={busy}>
-          Change password
+          {noPassword ? 'Set a password' : 'Change password'}
         </Button>
       </form>
     </Card>
@@ -189,6 +198,16 @@ function AppearanceCard() {
   );
 }
 
+function LanguageCard() {
+  const { locale, setLocale } = useLanguage();
+  return (
+    <Card>
+      <CardHeader title="Language" description="Menus, buttons and notices change. Requests, messages and reviews stay as they were written." />
+      <ChoiceChips legend="Interface language" name="language" value={locale} onChange={setLocale} options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} />
+    </Card>
+  );
+}
+
 function PrivacyCard() {
   const { user, setUser } = useAuth();
   const toast = useToast();
@@ -197,18 +216,21 @@ function PrivacyCard() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forfeit, setForfeit] = useState(false);
+  const [hasBalance, setHasBalance] = useState(false);
 
   const remove = async () => {
     setBusy(true);
     setError('');
     try {
-      await api.del('/users/me', { password });
+      await api.del('/users/me', { password, forfeitBalance: forfeit });
       storage.remove('requestDraft');
       setUser(null);
       toast.success('Your account and personal data have been deleted.');
       navigate('/', { replace: true });
     } catch (err) {
       setError(err.message);
+      if (err.status === 409 && /wallet still holds/i.test(err.message)) setHasBalance(true);
     } finally {
       setBusy(false);
     }
@@ -242,7 +264,7 @@ function PrivacyCard() {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Keep my account
             </Button>
-            <Button variant="danger" loading={busy} onClick={remove} disabled={!password}>
+            <Button variant="danger" loading={busy} onClick={remove} disabled={!password || (hasBalance && !forfeit)}>
               Delete permanently
             </Button>
           </>
@@ -256,21 +278,45 @@ function PrivacyCard() {
         <Field label="Enter your password to confirm" required error={error}>
           {(p) => <Input {...p} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
         </Field>
+        {hasBalance && (
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-5 accent-[var(--accent)]" checked={forfeit} onChange={(e) => setForfeit(e.target.checked)} />
+            <span className="text-ink-2">I understand the money left in my wallet will be lost. (You can withdraw or spend it first instead.)</span>
+          </label>
+        )}
       </Modal>
     </Card>
   );
 }
 
+function SectionTitle({ id, children }) {
+  return (
+    <h2 id={id} className="scroll-mt-28 pt-4 font-display text-xl font-bold text-ink">
+      {children}
+    </h2>
+  );
+}
+
 export default function Settings() {
+  const { user } = useAuth();
   useDocumentTitle('Account settings');
   return (
     <div className="container-page max-w-3xl py-8 sm:py-10">
       <PageHeader title="Account settings" description="Manage your profile, security and data." />
       <div className="space-y-6">
         <ProfileCard />
-        <NotificationsCard />
+        {user.role === 'customer' && <AddressesCard />}
+        <SectionTitle id="security">Security</SectionTitle>
         <PasswordCard />
+        <TwoFactorCard />
+        <SessionsCard />
+        <SectionTitle id="notifications">Notifications</SectionTitle>
+        <NotificationsCard />
+        <NotificationPrefsCard />
+        <SectionTitle id="preferences">Preferences and privacy</SectionTitle>
         <AppearanceCard />
+        <LanguageCard />
+        {user.role !== 'admin' && <BlockedCard />}
         <PrivacyCard />
       </div>
     </div>

@@ -8,7 +8,7 @@
  *       /api/meta, /api/tips, /api/stats/public
  *   everything else       network only. Private API data is never cached, and writes are never replayed.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `lf-shell-${VERSION}`;
 const ASSETS = `lf-assets-${VERSION}`;
 const MEDIA = `lf-media-${VERSION}`;

@@ -2,6 +2,7 @@ import { CheckCircleIcon, InfoIcon, WarningCircleIcon, XIcon } from '@phosphor-i
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { tr } from '../lib/i18n.jsx';
 
 const ToastContext = createContext(null);
 
@@ -63,8 +64,8 @@ export function ToastProvider({ children }) {
               >
                 <Icon size={22} weight="fill" className={`mt-0.5 shrink-0 ${Tone.cls}`} aria-hidden="true" />
                 <div className="min-w-0 flex-1 text-sm">
-                  {t.title && <p className="font-semibold text-ink">{t.title}</p>}
-                  <p className="text-ink-2">{t.message}</p>
+                  {t.title && <p className="font-semibold text-ink">{tr(t.title)}</p>}
+                  <p className="text-ink-2">{tr(t.message)}</p>
                   {t.link && (
                     <Link to={t.link} onClick={() => dismiss(t.id)} className="mt-1 inline-block font-semibold text-accent-text underline-offset-4 hover:underline">
                       View

@@ -17,7 +17,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { budgetLabel, URGENCY } from '../lib/format.js';
-import { useDocumentTitle } from '../lib/hooks.js';
+import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { CategoryIcon } from '../lib/icons.jsx';
 import { storage } from '../lib/storage.js';
 
@@ -105,6 +105,17 @@ export default function PostRequest() {
       if (c) setDraft((d) => ({ ...d, categoryId: c.id }));
     }
   }, [params, loaded, categories, draft.categoryId]);
+
+  // "Ask for a quote" on a provider's profile sends ?provider=<id>: that provider is invited by name.
+  const inviteId = /^[a-f\d]{24}$/i.test(params.get('provider') || '') ? params.get('provider') : '';
+  const { data: inviteData } = useApi(inviteId ? `/providers/${inviteId}` : null);
+  const invitee = inviteData?.provider;
+  const { data: saved } = useApi(user?.role === 'customer' ? '/users/me/addresses' : null);
+
+  const applySavedAddress = (a) => {
+    setDraft((d) => ({ ...d, city: a.city, area: a.area, address: a.address, lat: a.lat, lng: a.lng }));
+    toast.success(`Using your ${a.label} address.`);
+  };
 
   // Draft autosave (text fields only; photos cannot be stored in localStorage).
   useEffect(() => {
@@ -208,10 +219,11 @@ export default function PostRequest() {
         ...(draft.preferredDate ? { preferredDate: draft.preferredDate } : {}),
         ...(draft.budgetMin !== '' ? { budgetMin: Number(draft.budgetMin) } : {}),
         ...(draft.budgetMax !== '' ? { budgetMax: Number(draft.budgetMax) } : {}),
+        ...(invitee ? { inviteProviderId: invitee.id } : {}),
       };
       const res = await api.upload('/requests', { data, files: { images: files } });
       storage.remove(DRAFT_KEY);
-      toast.success('Your request is live. Matching providers have been notified.');
+      toast.success(invitee ? `Your request is live. ${invitee.name} has been asked for a quote.` : 'Your request is live. Matching providers have been notified.');
       navigate(`/requests/${res.request.id}`, { replace: true });
     } catch (err) {
       setServerError(err.message);
@@ -318,6 +330,23 @@ export default function PostRequest() {
               </p>
               <ImagePicker files={files} onChange={setFiles} max={5} error={errors.images} />
             </div>
+            {saved?.items.length > 0 && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-ink">Use a saved address</p>
+                <div className="flex flex-wrap gap-2">
+                  {saved.items.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => applySavedAddress(a)}
+                      className={`min-h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors ${draft.address === a.address && draft.area === a.area ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <AddressSearch onPick={applyPlace} />
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="City" required error={errors.city}>

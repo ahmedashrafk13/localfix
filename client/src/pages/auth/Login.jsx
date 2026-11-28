@@ -1,6 +1,7 @@
-import { EyeIcon, EyeSlashIcon, SignInIcon } from '@phosphor-icons/react';
+import { EyeIcon, EyeSlashIcon, ShieldCheckIcon, SignInIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { GoogleButton } from '../../components/auth/GoogleButton.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, Input } from '../../components/ui/Field.jsx';
@@ -22,7 +23,7 @@ const SAMPLES = [
 
 export default function Login() {
   useDocumentTitle('Log in');
-  const { login } = useAuth();
+  const { login, verifyTwoFactor, setUser } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -31,6 +32,28 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ticket, setTicket] = useState('');
+  const [code, setCode] = useState('');
+
+  const finish = (user) => {
+    toast.success(`Welcome back, ${user.name.split(' ')[0]}.`);
+    const next = params.get('next');
+    navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : dashboardPath(user), { replace: true });
+  };
+
+  const submitCode = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      finish(await verifyTwoFactor(ticket, code.trim()));
+    } catch (err) {
+      setError(err.message);
+      if (err.status === 401) setTicket('');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const doLogin = async (e, creds) => {
     e?.preventDefault();
@@ -44,9 +67,12 @@ export default function Login() {
     setError('');
     try {
       const user = await login(em, pw);
-      toast.success(`Welcome back, ${user.name.split(' ')[0]}.`);
-      const next = params.get('next');
-      navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : dashboardPath(user), { replace: true });
+      if (user.twoFactorRequired) {
+        setTicket(user.ticket);
+        setCode('');
+        return;
+      }
+      finish(user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -93,7 +119,40 @@ export default function Login() {
         </section>
       }
     >
+      {ticket ? (
+        <form onSubmit={submitCode} noValidate className="space-y-5">
+          <InlineAlert tone="info" icon={ShieldCheckIcon} title="Enter your verification code">
+            Open your authenticator app and type the 6-digit code for LocalFix. Lost your phone? Enter one of your recovery codes instead.
+          </InlineAlert>
+          {error && (
+            <InlineAlert tone="danger" title="Could not log in">
+              {error}
+            </InlineAlert>
+          )}
+          <Field label="Verification code" required>
+            {(p) => <Input {...p} inputMode="text" autoComplete="one-time-code" autoFocus maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} className="text-center font-mono text-xl tracking-[0.3em]" />}
+          </Field>
+          <Button type="submit" block size="lg" loading={busy} disabled={code.trim().length < 6}>
+            Verify and log in
+          </Button>
+          <button type="button" className="mx-auto block text-sm font-semibold text-accent-text hover:underline" onClick={() => setTicket('')}>
+            Use a different account
+          </button>
+        </form>
+      ) : (
       <form onSubmit={doLogin} noValidate className="space-y-5">
+        <GoogleButton
+          text="signin_with"
+          onUser={(user) => {
+            setUser(user);
+            finish(user);
+          }}
+          onNeedsRole={() => {
+            toast.info('No LocalFix account uses that Google address yet. Choose how you want to use LocalFix, then continue with Google.');
+            navigate('/register');
+          }}
+          onError={(err) => setError(err.message)}
+        />
         {error && (
           <InlineAlert tone="danger" title="Could not log in">
             {error}
@@ -132,6 +191,7 @@ export default function Login() {
           </Link>
         </p>
       </form>
+      )}
     </AuthShell>
   );
 }
