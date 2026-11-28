@@ -6,7 +6,7 @@
 import { env } from '../config/env.js';
 import { CITIES } from '../config/places.js';
 import { haversineKm } from '../utils/serialize.js';
-import { createUpstream } from './upstream.js';
+import { createUpstream, UpstreamError } from './upstream.js';
 
 const photon = createUpstream({
   name: 'photon',
@@ -30,6 +30,31 @@ const nominatim = createUpstream({
   minIntervalMs: 1100,
   cacheTtlMs: 7 * 24 * 60 * 60_000,
 });
+
+// Google Maps Platform (optional). With GOOGLE_MAPS_API_KEY set, Google answers first and the
+// OpenStreetMap services above become the automatic fallback. The key stays on the server.
+const googlePlaces = createUpstream({
+  name: 'google-places',
+  label: 'Google Places API (New)',
+  purpose: 'Address search as you type (primary when a key is set)',
+  docsUrl: 'https://developers.google.com/maps/documentation/places/web-service/text-search',
+  baseUrl: 'https://places.googleapis.com',
+  timeoutMs: 5000,
+  cacheTtlMs: 24 * 60 * 60_000,
+});
+
+const googleGeocode = createUpstream({
+  name: 'google-geocoding',
+  label: 'Google Geocoding API',
+  purpose: 'Turning a map pin into an address (primary when a key is set)',
+  docsUrl: 'https://developers.google.com/maps/documentation/geocoding/requests-reverse-geocoding',
+  baseUrl: 'https://maps.googleapis.com',
+  timeoutMs: 5000,
+  cacheTtlMs: 7 * 24 * 60 * 60_000,
+});
+
+const hasGoogle = () => Boolean(env.GOOGLE_MAPS_API_KEY);
+const round6 = (n) => Math.round(n * 1e6) / 1e6;
 
 // Bounding box around the launch region (Islamabad and Rawalpindi): west, south, east, north.
 const all = CITIES.flatMap((c) => c.areas);
@@ -59,8 +84,55 @@ export function nearestArea(lat, lng) {
 
 const uniq = (parts) => [...new Set(parts.map((p) => (p || '').trim()).filter(Boolean))];
 
-/** Type-ahead address search, limited to the service region. */
+async function searchPlacesGoogle(query) {
+  const [west, south, east, north] = SERVICE_BBOX;
+  const { data, stale } = await googlePlaces.postJson('/v1/places:searchText', {
+    headers: {
+      'X-Goog-Api-Key': env.GOOGLE_MAPS_API_KEY,
+      'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location',
+    },
+    body: {
+      textQuery: query,
+      maxResultCount: 6,
+      languageCode: 'en',
+      regionCode: 'PK',
+      locationRestriction: { rectangle: { low: { latitude: south, longitude: west }, high: { latitude: north, longitude: east } } },
+    },
+  });
+  const items = [];
+  for (const p of data?.places || []) {
+    const lat = p.location?.latitude;
+    const lng = p.location?.longitude;
+    if (typeof lat !== 'number' || typeof lng !== 'number') continue;
+    const label = p.displayName?.text || p.shortFormattedAddress || p.formattedAddress;
+    if (!label) continue;
+    const detail = (p.formattedAddress || '').replace(/, Pakistan$/, '');
+    items.push({
+      id: `G${p.id}`,
+      label,
+      detail: detail === label ? '' : detail,
+      address: uniq([label, detail]).join(', ').slice(0, 200),
+      lat: round6(lat),
+      lng: round6(lng),
+      match: nearestArea(lat, lng),
+    });
+  }
+  return { items, stale, provider: 'google', attribution: 'Search by Google Maps' };
+}
+
+/** Type-ahead address search, limited to the service region. Google first when configured. */
 export async function searchPlaces(query) {
+  if (hasGoogle()) {
+    try {
+      return await searchPlacesGoogle(query);
+    } catch {
+      // fall through to OpenStreetMap
+    }
+  }
+  return searchPlacesOsm(query);
+}
+
+async function searchPlacesOsm(query) {
   const { data, stale } = await photon.getJson('/api/', {
     params: { q: query, limit: 6, lang: 'en', lat: REGION_CENTER.lat, lon: REGION_CENTER.lng, bbox: SERVICE_BBOX.join(',') },
   });
@@ -85,11 +157,49 @@ export async function searchPlaces(query) {
       match: nearestArea(lat, lng),
     });
   }
-  return { items, stale, attribution: 'Search by Photon. Data © OpenStreetMap contributors' };
+  return { items, stale, provider: 'osm', attribution: 'Search by Photon. Data © OpenStreetMap contributors' };
 }
 
-/** Coordinates -> a short street address plus the matching LocalFix city and area. */
+async function reverseGeocodeGoogle(lat, lng) {
+  const { data, stale } = await googleGeocode.getJson('/maps/api/geocode/json', {
+    params: { latlng: `${lat},${lng}`, key: env.GOOGLE_MAPS_API_KEY, language: 'en' },
+  });
+  // Google reports errors (bad key, billing, quota) inside a 200 response.
+  if (data?.status !== 'OK' || !data.results?.length) {
+    googleGeocode.clearCache();
+    throw new UpstreamError('google-geocoding', 'http', data?.error_message || data?.status || 'no result');
+  }
+  const best = data.results[0];
+  const part = (type) => best.address_components?.find((c) => c.types.includes(type))?.long_name || '';
+  const street = uniq([[part('street_number'), part('route')].filter(Boolean).join(' '), part('neighborhood') || part('premise')]).join(', ');
+  const suburb = part('sublocality_level_1') || part('sublocality') || '';
+  const city = part('locality') || part('administrative_area_level_2') || '';
+  return {
+    address: (uniq([street, suburb]).join(', ') || best.formatted_address.replace(/, Pakistan$/, '')).slice(0, 200),
+    street,
+    suburb,
+    city,
+    displayName: best.formatted_address,
+    match: nearestArea(lat, lng),
+    stale,
+    provider: 'google',
+    attribution: 'Address by Google Maps',
+  };
+}
+
+/** Coordinates -> a short street address plus the matching LocalFix city and area. Google first when configured. */
 export async function reverseGeocode(lat, lng) {
+  if (hasGoogle()) {
+    try {
+      return await reverseGeocodeGoogle(Math.round(lat * 1e4) / 1e4, Math.round(lng * 1e4) / 1e4);
+    } catch {
+      // fall through to OpenStreetMap
+    }
+  }
+  return reverseGeocodeOsm(lat, lng);
+}
+
+async function reverseGeocodeOsm(lat, lng) {
   // ~11 m precision is plenty for an address and makes nearby lookups share a cache entry.
   const rLat = Math.round(lat * 1e4) / 1e4;
   const rLng = Math.round(lng * 1e4) / 1e4;
@@ -108,6 +218,7 @@ export async function reverseGeocode(lat, lng) {
     displayName: data?.display_name || '',
     match: nearestArea(lat, lng),
     stale,
+    provider: 'osm',
     attribution: 'Data © OpenStreetMap contributors',
   };
 }

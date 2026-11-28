@@ -92,11 +92,11 @@ export function createUpstream({
     return gate;
   }
 
-  async function attempt(url, doFetch) {
+  async function attempt(url, doFetch, init = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await doFetch(url, { headers: { Accept: 'application/json', ...headers }, signal: controller.signal });
+      const res = await doFetch(url, { ...init, headers: { Accept: 'application/json', ...headers, ...init.headers }, signal: controller.signal });
       if (!res.ok) throw new UpstreamError(name, 'http', `HTTP ${res.status}`, res.status);
       try {
         return await res.json();
@@ -114,7 +114,7 @@ export function createUpstream({
 
   const retryable = (err) => err.code === 'timeout' || err.code === 'network' || (err.code === 'http' && (err.status >= 500 || err.status === 429));
 
-  async function call(url) {
+  async function call(url, init) {
     const doFetch = defaultFetch();
     if (!doFetch) throw new UpstreamError(name, 'disabled', 'external APIs are disabled');
     if (breakerState() === 'open') {
@@ -131,7 +131,7 @@ export function createUpstream({
       const started = now();
       stats.calls += 1;
       try {
-        const data = await attempt(url, doFetch);
+        const data = await attempt(url, doFetch, init);
         latencies.push(now() - started);
         if (latencies.length > 100) latencies.shift();
         consecutiveFailures = 0;
@@ -159,8 +159,18 @@ export function createUpstream({
   async function getJson(path, { params = {}, ttlMs = cacheTtlMs } = {}) {
     const url = new URL(path, baseUrl);
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
-    const key = url.toString();
+    return cached(url.toString(), url.toString(), undefined, ttlMs);
+  }
 
+  /** POST a JSON body (e.g. Google Places API (New)). Cached by URL + body like getJson. */
+  async function postJson(path, { body = {}, headers: extra = {}, ttlMs = cacheTtlMs } = {}) {
+    const url = new URL(path, baseUrl).toString();
+    const payload = JSON.stringify(body);
+    const init = { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json', ...extra } };
+    return cached(`${url}|${payload}`, url, init, ttlMs);
+  }
+
+  async function cached(key, url, init, ttlMs) {
     const hit = cache.get(key);
     if (hit && ttlMs > 0 && now() - hit.at < hit.ttl) {
       stats.cacheHits += 1;
@@ -170,7 +180,7 @@ export function createUpstream({
 
     const task = (async () => {
       try {
-        const data = await call(key);
+        const data = await call(url, init);
         if (ttlMs > 0) remember(key, data, ttlMs);
         return { data, cached: false, stale: false };
       } catch (err) {
@@ -206,7 +216,7 @@ export function createUpstream({
     };
   }
 
-  const upstream = { name, getJson, snapshot, clearCache: () => cache.clear() };
+  const upstream = { name, getJson, postJson, snapshot, clearCache: () => cache.clear() };
   registry.set(name, upstream);
   return upstream;
 }
