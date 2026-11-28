@@ -1,4 +1,4 @@
-import { BankIcon, CreditCardIcon, DeviceMobileIcon, FlaskIcon } from '@phosphor-icons/react';
+import { BankIcon, CreditCardIcon, DeviceMobileIcon, FlaskIcon, LockKeyIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
@@ -28,21 +28,45 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
   const [decline, setDecline] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // 'stripe' when the server has Stripe Checkout configured for card payments.
+  const [cardCheckout, setCardCheckout] = useState(null);
 
   useEffect(() => {
     if (!open) return;
     setAmount(suggested ? String(Math.max(100, Math.ceil(suggested / 100) * 100)) : '');
     setError('');
     setDecline(false);
+    let alive = true;
+    api
+      .get('/wallet')
+      .then((w) => alive && setCardCheckout(w.cardCheckout || null))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, [open, suggested]);
+
+  const viaStripe = method === 'card' && cardCheckout === 'stripe';
 
   const submit = async (e) => {
     e?.preventDefault();
     const value = Number(amount);
     if (!Number.isInteger(value) || value < 100) return setError('Enter a whole amount of at least Rs 100.');
     if (value > maxTopup) return setError(`You can add up to ${pkr(maxTopup)} at a time.`);
+    if (viaStripe && value < 200) return setError('The minimum card payment is Rs 200.');
     setBusy(true);
     setError('');
+    if (viaStripe) {
+      try {
+        // Card details are entered on Stripe's hosted page; the wallet is credited when Stripe confirms.
+        const session = await api.post('/wallet/checkout', { amount: value });
+        window.location.assign(session.url);
+      } catch (err) {
+        setError(err.fields?.amount || err.message);
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const res = await api.post('/wallet/topup', { amount: value, method, ...(decline ? { token: 'tok_decline' } : {}) });
       toast.success(`${pkr(value)} added to your wallet.`);
@@ -67,7 +91,13 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
             Cancel
           </Button>
           <Button onClick={submit} loading={busy}>
-            {Number(amount) >= 100 ? `Add ${pkr(amount)}` : 'Add money'}
+            {viaStripe
+              ? Number(amount) >= 200
+                ? `Pay ${pkr(amount)} by card`
+                : 'Continue to payment'
+              : Number(amount) >= 100
+                ? `Add ${pkr(amount)}`
+                : 'Add money'}
           </Button>
         </>
       }
@@ -91,15 +121,23 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
           ))}
         </div>
         <ChoiceChips legend="Pay with" name="topup-method" value={method} onChange={setMethod} options={METHODS} />
-        <InlineAlert tone="info" icon={FlaskIcon} title="Sandbox payments">
-          This is a demonstration gateway. It approves the payment straight away and no real money is charged, so there are no card details to enter.
-        </InlineAlert>
-        <Checkbox
-          label="Test a declined payment"
-          description="Shows what happens when the bank refuses the charge."
-          checked={decline}
-          onChange={(e) => setDecline(e.target.checked)}
-        />
+        {viaStripe ? (
+          <InlineAlert tone="info" icon={LockKeyIcon} title="Secure card payment by Stripe">
+            You will enter your card on Stripe's payment page and come straight back here. LocalFix never sees your card number.
+          </InlineAlert>
+        ) : (
+          <>
+            <InlineAlert tone="info" icon={FlaskIcon} title="Sandbox payments">
+              This is a demonstration gateway. It approves the payment straight away and no real money is charged, so there are no card details to enter.
+            </InlineAlert>
+            <Checkbox
+              label="Test a declined payment"
+              description="Shows what happens when the bank refuses the charge."
+              checked={decline}
+              onChange={(e) => setDecline(e.target.checked)}
+            />
+          </>
+        )}
       </form>
     </Modal>
   );

@@ -94,4 +94,13 @@ export const env = {
   // Sentry error tracking (optional). Off unless a DSN is configured; never on in tests.
   SENTRY_DSN: isTest ? '' : process.env.SENTRY_DSN || '',
   SENTRY_TRACES_SAMPLE_RATE: Number(process.env.SENTRY_TRACES_SAMPLE_RATE) || 0,
+
+  // --- Payments: Stripe Checkout for card top-ups (optional; sandbox gateway when unset) ---
+  STRIPE_SECRET_KEY: isTest ? '' : process.env.STRIPE_SECRET_KEY || '',
+  STRIPE_WEBHOOK_SECRET: isTest ? '' : process.env.STRIPE_WEBHOOK_SECRET || '',
+
+  // --- SMS: Twilio Verify for phone numbers (optional; development codes when unset) ---
+  TWILIO_ACCOUNT_SID: isTest ? '' : process.env.TWILIO_ACCOUNT_SID || '',
+  TWILIO_AUTH_TOKEN: isTest ? '' : process.env.TWILIO_AUTH_TOKEN || '',
+  TWILIO_VERIFY_SERVICE_SID: isTest ? '' : process.env.TWILIO_VERIFY_SERVICE_SID || '',
 };

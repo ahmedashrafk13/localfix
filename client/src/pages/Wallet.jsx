@@ -1,6 +1,6 @@
 import { ArrowDownIcon, ArrowUpIcon, BankIcon, CopyIcon, GiftIcon, LockKeyIcon, PlusIcon, ReceiptIcon, WalletIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card, CardHeader, Stat } from '../components/ui/Card.jsx';
@@ -294,6 +294,34 @@ export default function Wallet() {
     reload();
     setKey((k) => k + 1);
   };
+
+  // Returning from Stripe Checkout: confirm the session with the server (idempotent), then tidy the URL.
+  const toast = useToast();
+  const [params, setParams] = useSearchParams();
+  const handled = useRef(false);
+  useEffect(() => {
+    const outcome = params.get('topup');
+    if (!outcome || handled.current) return;
+    handled.current = true;
+    const sessionId = params.get('session_id');
+    setParams({}, { replace: true });
+    if (outcome === 'cancelled') {
+      toast.info('Card payment cancelled. Nothing was charged.');
+      return;
+    }
+    if (outcome === 'success' && sessionId) {
+      api
+        .get(`/wallet/checkout/${encodeURIComponent(sessionId)}`)
+        .then((r) => {
+          if (r.status === 'paid') toast.success(`${pkr(r.amount)} added to your wallet.`);
+          else toast.info('Your payment is still processing. The money appears here as soon as the bank confirms it.');
+          reload();
+          setKey((k) => k + 1);
+        })
+        .catch((err) => toast.error(err.message));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for the return URL
+  }, [params]);
 
   if (error) {
     return (

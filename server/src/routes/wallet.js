@@ -8,6 +8,7 @@ import { PAYOUT_METHODS } from '../models/Payment.js';
 import { TRANSACTION_TYPES } from '../models/Wallet.js';
 import { formatPKR } from '../services/marketplace.js';
 import { notifyAdmins } from '../services/notify.js';
+import { confirmTopupSession, createTopupSession, STRIPE_MIN_TOPUP, stripeEnabled } from '../integrations/stripe.js';
 import { chargeGateway, gatewayName, quotePromo } from '../services/payments.js';
 import { getSettings } from '../services/settings.js';
 import { getWallet, move, serializeTransaction } from '../services/wallet.js';
@@ -78,6 +79,8 @@ router.get('/', async (req, res) => {
     referral: { code: req.user.referralCode || '', bonus: settings.referralBonus, invited, rewarded },
     limits: { minPayout: settings.minPayout, maxTopup: settings.maxTopup, commissionPercent: settings.commissionPercent },
     gateway: gatewayName(),
+    // Card top-ups go through Stripe Checkout when it is configured.
+    cardCheckout: stripeEnabled() ? 'stripe' : null,
   });
 });
 
@@ -101,11 +104,39 @@ const topupSchema = z.object({
 
 /** Add money to the wallet through the payment gateway (the sandbox gateway approves instantly). */
 router.post('/topup', writeLimiter, validate(topupSchema), async (req, res) => {
+  if (req.body.method === 'card' && stripeEnabled()) throw badRequest('Card top-ups go through secure checkout. Use POST /wallet/checkout.');
   const { maxTopup } = await getSettings();
   if (req.body.amount > maxTopup) throw badRequest(`You can add up to ${formatPKR(maxTopup)} at a time.`, { amount: `Maximum ${formatPKR(maxTopup)}.` });
   const charge = await chargeGateway({ amount: req.body.amount, method: req.body.method, token: req.body.token, user: req.user });
   const tx = await move(req.user._id, req.body.amount, 'topup', { note: `Added by ${req.body.method}`, reference: charge.reference });
   res.status(201).json({ transaction: serializeTransaction(tx), balance: tx.balanceAfter });
+});
+
+/* ---------- Card top-ups through Stripe Checkout (when configured) ---------- */
+
+const checkoutSchema = z.object({
+  amount: z.coerce
+    .number()
+    .int('Enter a whole number of rupees.')
+    .min(STRIPE_MIN_TOPUP, `The minimum card top-up is ${formatPKR(STRIPE_MIN_TOPUP)}.`),
+});
+
+/** Starts a hosted Stripe Checkout page for a card top-up. The wallet is credited after payment. */
+router.post('/checkout', writeLimiter, validate(checkoutSchema), async (req, res) => {
+  if (!stripeEnabled()) throw badRequest('Card checkout is not configured on this server.');
+  const { maxTopup } = await getSettings();
+  if (req.body.amount > maxTopup) throw badRequest(`You can add up to ${formatPKR(maxTopup)} at a time.`, { amount: `Maximum ${formatPKR(maxTopup)}.` });
+  const session = await createTopupSession(req.user, req.body.amount);
+  res.status(201).json({ id: session.id, url: session.url });
+});
+
+/** Called when the customer comes back from Checkout. Credits the wallet once if Stripe says it is paid. */
+router.get('/checkout/:sessionId', async (req, res) => {
+  if (!stripeEnabled()) throw badRequest('Card checkout is not configured on this server.');
+  if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(req.params.sessionId)) throw badRequest('Unknown checkout session.');
+  const result = await confirmTopupSession(req.params.sessionId, req.user._id);
+  const wallet = await getWallet(req.user._id);
+  res.json({ ...result, balance: wallet.balance });
 });
 
 router.post(

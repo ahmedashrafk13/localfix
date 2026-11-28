@@ -45,6 +45,8 @@ const profileSchema = z.object({
 });
 
 router.patch('/me', validate(profileSchema), async (req, res) => {
+  // A new number has to be verified again.
+  if (req.body.phone !== undefined && req.body.phone !== req.user.phone) req.user.phoneVerifiedAt = null;
   Object.assign(req.user, req.body);
   await req.user.save();
   res.json({ user: selfUser(req.user) });

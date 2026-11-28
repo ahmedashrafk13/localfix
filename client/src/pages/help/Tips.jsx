@@ -38,7 +38,7 @@ export default function Tips() {
           <EmptyState icon={ArticleIcon} title="No articles yet" description="New maintenance tips are published every month." />
         ) : (
           <>
-            <Link to={`/tips/${first.slug}`} className="group grid overflow-hidden rounded-[1.75rem] border border-line bg-surface md:grid-cols-[1.3fr_1fr]">
+            <Link to={`/tips/${first.slug}`} className="group grid overflow-hidden rounded-card border border-line bg-surface md:grid-cols-[1.3fr_1fr]">
               <div className="aspect-[16/10] overflow-hidden bg-surface-3 md:aspect-auto">
                 {first.cover && (
                   <img

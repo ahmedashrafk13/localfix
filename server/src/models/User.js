@@ -105,6 +105,9 @@ const userSchema = new Schema(
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 160 },
     phone: { type: String, trim: true, maxlength: 20, default: '' },
+    // Set only after an SMS one-time code for exactly this number was confirmed; cleared when the number changes.
+    phoneVerifiedAt: { type: Date, default: null },
+    phonePending: { type: String, maxlength: 20, default: '', select: false },
     passwordHash: { type: String, required: true, select: false },
     // False for accounts created with Google that have not chosen a password yet.
     hasPassword: { type: Boolean, default: true },

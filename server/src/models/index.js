@@ -16,3 +16,4 @@ export { Wallet, Transaction } from './Wallet.js';
 export { Payment, Payout, Promo } from './Payment.js';
 export { Dispute } from './Dispute.js';
 export { Session, AuditLog } from './Session.js';
+export { ProcessedEvent } from './ProcessedEvent.js';

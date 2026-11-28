@@ -287,6 +287,24 @@ export const paths = {
     patch: op('Account', 'updateAddress', 'Change a saved address', { params: [pathParam('id', 'Address id.')], body: ref('SavedAddressInput'), ok: [200, 'The updated list.', ref('AddressList')], errors: [400, 401, 404] }),
     delete: op('Account', 'deleteAddress', 'Delete a saved address', { params: [pathParam('id', 'Address id.')], ok: [200, 'The updated list.', ref('AddressList')] }),
   },
+  '/users/me/phone/verification': {
+    post: op('Account', 'startPhoneVerification', 'Send an SMS code to verify a phone number', {
+      description:
+        'Pakistani mobile numbers only; normalised to E.164. Sent through Twilio Verify when configured. Without Twilio (development), the response includes devCode so the flow can be tested.',
+      roles: ['customer', 'provider'],
+      body: obj({ phone: str({ example: '0300 1234567' }) }, ['phone']),
+      ok: [202, 'Code sent.', obj({ phone: str(), channel: str({ enum: ['sms'] }), provider: str({ enum: ['twilio', 'development'] }), devCode: str() })],
+      errors: [400, 401, 403, 409, 429],
+    }),
+  },
+  '/users/me/phone/verification/check': {
+    post: op('Account', 'checkPhoneVerification', 'Confirm the SMS code and mark the phone number verified', {
+      roles: ['customer', 'provider'],
+      body: obj({ code: str({ pattern: '^[0-9]{4,8}$' }) }, ['code']),
+      ok: [200, 'Phone number verified.', obj({ user: ref('SelfUser') })],
+      errors: [400, 401, 403, 429],
+    }),
+  },
   '/users/me/preferences': {
     patch: op('Account', 'updatePreferences', 'Change notification preferences and language', {
       description: 'In-app notifications always arrive. `email` and `push` say which groups may also be sent on those channels.',
@@ -315,6 +333,29 @@ export const paths = {
       body: obj({ amount: { ...money, minimum: 100 }, method: str({ enum: ['card', 'jazzcash', 'easypaisa', 'bank'] }), token: str() }, ['amount', 'method']),
       ok: [201, 'Money added.', obj({ transaction: ref('Transaction'), balance: money })],
       errors: [400, 401, 403, 429],
+    }),
+  },
+  '/wallet/checkout': {
+    post: op('Wallet', 'startCardCheckout', 'Start a card top-up on Stripe Checkout', {
+      description:
+        'Available when the server has STRIPE_SECRET_KEY. Creates a hosted Stripe Checkout session and returns its URL; the browser is redirected there, so card details never reach LocalFix. The wallet is credited by the signed webhook (POST /webhooks/stripe) or when the customer returns, whichever comes first, exactly once per session.',
+      roles: ['customer', 'provider'],
+      body: obj({ amount: { ...money, minimum: 200 } }, ['amount']),
+      ok: [201, 'Checkout session created.', obj({ id: str({ description: 'Stripe Checkout session id (cs_...).' }), url: str({ format: 'uri' }) })],
+      errors: [400, 401, 403, 429],
+    }),
+  },
+  '/wallet/checkout/{sessionId}': {
+    get: op('Wallet', 'confirmCardCheckout', 'Confirm a card top-up after returning from Stripe', {
+      description: 'Reads the session from Stripe. If it is paid and belongs to the caller, credits the wallet (idempotent).',
+      roles: ['customer', 'provider'],
+      params: [{ name: 'sessionId', in: 'path', required: true, description: 'Stripe Checkout session id.', schema: str({ pattern: '^cs_(test|live)_' }) }],
+      ok: [
+        200,
+        'Session state and the wallet balance.',
+        obj({ status: str({ enum: ['paid', 'pending', 'expired', 'not_found'] }), credited: bool, amount: money, balance: money }),
+      ],
+      errors: [400, 401, 403],
     }),
   },
   '/wallet/promo/check': {

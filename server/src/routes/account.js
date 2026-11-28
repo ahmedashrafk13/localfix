@@ -3,7 +3,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/security.js';
 import { validate } from '../middleware/validate.js';
+import { checkPhoneVerification, smsVerifierName, startPhoneVerification, toE164Pk } from '../integrations/twilio.js';
+import { env } from '../config/env.js';
 import { User } from '../models/index.js';
 import { NOTIFICATION_GROUPS } from '../models/User.js';
 import { assertObjectId, badRequest, conflict, notFound, sameId } from '../utils/http.js';
@@ -119,5 +122,47 @@ router.patch('/me/preferences', validate(preferencesSchema), async (req, res) =>
   const user = await User.findByIdAndUpdate(req.user._id, { $set: set }, { new: true });
   res.json({ user: selfUser(user) });
 });
+
+/* ---------- Phone number verification (SMS one-time code) ---------- */
+
+router.post('/me/phone/verification', authLimiter, validate(z.object({ phone: z.string().trim().min(10).max(20) })), async (req, res) => {
+  const phone = toE164Pk(req.body.phone);
+  if (!phone) throw badRequest('Enter a Pakistani mobile number, for example 0300 1234567.', { phone: 'Enter a valid mobile number.' });
+  const taken = await User.exists({ _id: { $ne: req.user._id }, phone, phoneVerifiedAt: { $ne: null } });
+  if (taken) throw conflict('This number is already verified on another account.');
+  const result = await startPhoneVerification(phone);
+  await User.updateOne({ _id: req.user._id }, { phonePending: phone });
+  res.status(202).json({
+    phone,
+    channel: 'sms',
+    provider: smsVerifierName(),
+    // Development only: no SMS provider configured, so the code is returned for testing.
+    ...(result.devCode && env.EXPOSE_DEV_LINKS ? { devCode: result.devCode } : {}),
+  });
+});
+
+router.post(
+  '/me/phone/verification/check',
+  authLimiter,
+  validate(
+    z.object({
+      code: z
+        .string()
+        .trim()
+        .regex(/^[0-9]{4,8}$/, 'Enter the code from the SMS.'),
+    })
+  ),
+  async (req, res) => {
+    const me = await User.findById(req.user._id).select('+phonePending');
+    if (!me.phonePending) throw badRequest('Request a code first.');
+    const ok = await checkPhoneVerification(me.phonePending, req.body.code);
+    if (!ok) throw badRequest('That code is wrong or has expired.', { code: 'Wrong or expired code.' });
+    me.phone = me.phonePending;
+    me.phonePending = '';
+    me.phoneVerifiedAt = new Date();
+    await me.save();
+    res.json({ user: selfUser(me) });
+  }
+);
 
 export default router;

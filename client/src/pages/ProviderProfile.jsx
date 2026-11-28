@@ -1,6 +1,7 @@
 import {
   ArrowLeftIcon,
   BriefcaseIcon,
+  DeviceMobileIcon,
   CalendarCheckIcon,
   CertificateIcon,
   ClockIcon,
@@ -147,12 +148,17 @@ export default function ProviderProfile() {
         </div>
       )}
 
-      <header className="mt-2 flex flex-col gap-6 rounded-[1.75rem] border border-line bg-surface p-6 sm:p-8 md:flex-row md:items-center">
+      <header className="mt-2 flex flex-col gap-6 rounded-card border border-line bg-surface p-6 sm:p-8 md:flex-row md:items-center">
         <Avatar src={p.avatar} name={p.name} size="xl" online={p.online} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-3xl font-bold text-ink">{p.name}</h1>
             {p.verified && <VerifiedBadge />}
+            {p.phoneVerified && (
+              <Badge tone="neutral" icon={DeviceMobileIcon}>
+                Phone verified
+              </Badge>
+            )}
             {p.availableNow && <Badge tone="success">Available now</Badge>}
           </div>
           {p.headline && <p className="mt-1 text-lg text-ink-2">{p.headline}</p>}

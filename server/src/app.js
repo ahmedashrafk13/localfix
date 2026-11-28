@@ -10,6 +10,7 @@ import { loadUser } from './middleware/auth.js';
 import { apiNotFound, errorHandler } from './middleware/error.js';
 import { apiLimiter, requireAjaxHeader, sanitizeInput } from './middleware/security.js';
 import api from './routes/index.js';
+import { stripeWebhook } from './routes/webhooks.js';
 import { httpLogger } from './utils/logger.js';
 import { metricsHandler, metricsMiddleware } from './utils/metrics.js';
 
@@ -69,6 +70,10 @@ export function createApp() {
   // Prometheus scrape endpoint. Outside /api so it skips the API rate limit and CSRF header check;
   // protected by METRICS_TOKEN when that is set.
   app.get('/metrics', metricsHandler);
+
+  // Payment provider webhooks need the exact raw body to verify the signature, so they are mounted
+  // before the JSON parser and outside /api (no session cookie, no AJAX header, signed instead).
+  app.post('/webhooks/stripe', express.raw({ type: 'application/json', limit: '1mb' }), stripeWebhook);
 
   app.use(express.json({ limit: '200kb' }));
   app.use(express.urlencoded({ extended: false, limit: '200kb' }));
