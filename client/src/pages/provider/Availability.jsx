@@ -85,7 +85,7 @@ export default function Availability() {
                         type="time"
                         value={day.from}
                         onChange={(e) => setDay(d, { from: e.target.value })}
-                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
+                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"
                       />
                       <span className="text-sm text-muted">to</span>
                       <label className="sr-only" htmlFor={`to-${d}`}>
@@ -96,7 +96,7 @@ export default function Availability() {
                         type="time"
                         value={day.to}
                         onChange={(e) => setDay(d, { to: e.target.value })}
-                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
+                        className="min-h-11 rounded-field border border-line-strong bg-surface px-3 text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"
                       />
                       {d === 1 && (
                         <button

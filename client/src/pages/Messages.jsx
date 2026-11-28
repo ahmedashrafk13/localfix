@@ -47,7 +47,7 @@ function ConversationList({ items, activeId, loading, error, reload }) {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search by name or job…"
-            className="h-10 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
+            className="h-10 w-full rounded-md border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"
           />
         </div>
       </div>
@@ -515,7 +515,7 @@ function Thread({ id, onConversationChange }) {
           }}
           maxLength={2000}
           placeholder="Write a message…"
-          className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl border border-line-strong bg-surface-2 px-4 py-2.5 text-[0.95rem] text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] [field-sizing:content]"
+          className="max-h-36 min-h-11 flex-1 resize-none rounded-md border border-line-strong bg-surface-2 px-4 py-2.5 text-[0.95rem] text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink [field-sizing:content]"
         />
         <button
           type="submit"
