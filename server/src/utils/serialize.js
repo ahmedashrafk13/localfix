@@ -62,6 +62,7 @@ export function providerCard(u) {
     serviceAreas: p.serviceAreas || [],
     memberSince: u.createdAt,
     lastSeenAt: u.lastSeenAt || null,
+    responseMins: p.responseMins ?? null,
   };
 }
 
@@ -107,6 +108,16 @@ export function selfUser(u) {
     mustVerifyEmail: env.REQUIRE_EMAIL_VERIFICATION && !u.emailVerified && u.role !== 'admin',
     status: u.status,
     createdAt: u.createdAt,
+    locale: u.locale || 'en',
+    hasPassword: u.hasPassword !== false,
+    googleLinked: Boolean(u.googleId),
+    twoFactorEnabled: Boolean(u.twoFactor?.enabled),
+    referralCode: u.referralCode || '',
+    notificationPrefs: {
+      email: { offers: true, messages: false, jobs: true, payments: true, account: true, ...(u.notificationPrefs?.email?.toObject?.() || u.notificationPrefs?.email || {}) },
+      push: { offers: true, messages: true, jobs: true, payments: true, account: true, ...(u.notificationPrefs?.push?.toObject?.() || u.notificationPrefs?.push || {}) },
+    },
+    ...(u.role === 'customer' ? { customerRating: { avg: Math.round((u.customerRatingAvg || 0) * 10) / 10, count: u.customerRatingCount || 0 } } : {}),
     ...(u.role === 'provider' ? { provider: providerProfile(u, { includePrivate: true }) } : {}),
   };
 }
@@ -128,6 +139,7 @@ export function serializeRequest(r, viewer, { viewerPoint, myOffer } = {}) {
     ? {
         ...userSummary(r.customer, { fullName: privileged }),
         memberSince: r.customer.createdAt,
+        rating: { avg: Math.round((r.customer.customerRatingAvg || 0) * 10) / 10, count: r.customer.customerRatingCount || 0 },
         ...(isAssigned || isAdmin ? { phone: r.customer.phone || '' } : {}),
       }
     : r.customer
@@ -170,6 +182,20 @@ export function serializeRequest(r, viewer, { viewerPoint, myOffer } = {}) {
     cancelledAt: r.cancelledAt || null,
     cancelReason: privileged ? r.cancelReason || '' : '',
     reviewed: Boolean(r.reviewed),
+    scheduledFor: r.scheduledFor || null,
+    progress: r.progress || null,
+    paymentStatus: r.paymentStatus || '',
+    invited: Boolean(viewer && (r.invitedProviders || []).some((id) => sameId(id, viewer._id))),
+    ...(privileged
+      ? {
+          reschedule: r.reschedule?.status
+            ? { date: r.reschedule.date, note: r.reschedule.note || '', status: r.reschedule.status, at: r.reschedule.at, byMe: sameId(r.reschedule.proposedBy, viewer._id) }
+            : null,
+          timeline: (r.timeline || []).map((t) => ({ type: t.type, note: t.note || '', at: t.at, by: t.by ? t.by.toString() : null })),
+          customerRating: r.customerRating?.rating ? { rating: r.customerRating.rating, comment: isOwner ? '' : r.customerRating.comment || '', at: r.customerRating.at } : null,
+          invitedCount: (r.invitedProviders || []).length,
+        }
+      : {}),
     removed: Boolean(r.removed),
     views: r.views || 0,
     createdAt: r.createdAt,
@@ -203,6 +229,7 @@ export function serializeReview(rv, { showHidden = false } = {}) {
     id: rv._id.toString(),
     rating: rv.rating,
     comment: rv.hidden && !showHidden ? '' : rv.comment,
+    images: rv.hidden && !showHidden ? [] : rv.images || [],
     reply: rv.reply?.text ? { text: rv.reply.text, at: rv.reply.at } : null,
     hidden: Boolean(rv.hidden),
     customer: rv.customer?._id ? { ...userSummary(rv.customer, { fullName: false }), city: rv.customer.city } : DELETED,
@@ -234,7 +261,8 @@ export function serializeMessage(m) {
     conversation: m.conversation.toString(),
     sender: m.sender ? m.sender.toString() : null,
     kind: m.kind,
-    text: m.removed ? 'This message was removed by a moderator.' : m.text,
+    text: m.removed ? 'This message was removed by a moderator.' : m.text || '',
+    images: m.removed ? [] : m.images || [],
     removed: Boolean(m.removed),
     readAt: m.readAt || null,
     createdAt: m.createdAt,

@@ -11,14 +11,17 @@ import {
   Category,
   ContactMessage,
   Conversation,
+  Dispute,
   Message,
   Offer,
+  Payout,
   Report,
   Review,
   ServiceRequest,
   Tip,
   User,
 } from '../models/index.js';
+import { auditAdmin } from '../services/audit.js';
 import { refreshOfferStats, refreshProviderRating } from '../services/marketplace.js';
 import { notify } from '../services/notify.js';
 import { disconnectUser, emitToUser } from '../socket/index.js';
@@ -38,6 +41,7 @@ import { providerProfile, serializeCategory, serializeRequest, serializeReview, 
 
 const router = Router();
 router.use(requireRole('admin'));
+router.use(auditAdmin);
 
 const PROVIDER_FIELDS = 'name avatar role city area createdAt lastSeenAt phone provider';
 
@@ -164,6 +168,8 @@ router.get('/stats', async (req, res) => {
       pendingVerifications,
       openReports,
       openInbox,
+      openDisputes: await Dispute.countDocuments({ status: 'open' }),
+      pendingPayouts: await Payout.countDocuments({ status: 'requested' }),
     },
     requestsByStatus: { open: reqCount.open || 0, assigned: reqCount.assigned || 0, completed, cancelled: reqCount.cancelled || 0 },
     // Proposal section 7: success criteria, each with its target.

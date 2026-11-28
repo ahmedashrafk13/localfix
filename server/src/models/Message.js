@@ -7,7 +7,9 @@ const messageSchema = new Schema(
     conversation: { type: Schema.Types.ObjectId, ref: 'Conversation', required: true },
     sender: { type: Schema.Types.ObjectId, ref: 'User' },
     kind: { type: String, enum: ['text', 'system'], default: 'text' },
-    text: { type: String, required: true, trim: true, maxlength: 2000 },
+    // Text may be empty when the message is only photos.
+    text: { type: String, trim: true, maxlength: 2000, default: '' },
+    images: { type: [String], default: [] },
     readAt: Date,
     removed: { type: Boolean, default: false },
   },

@@ -75,7 +75,31 @@ const providerSchema = new Schema(
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
     jobsCompleted: { type: Number, default: 0 },
+    // Median minutes from a request being posted to this provider's offer (shown as "replies in ~X").
+    responseMins: { type: Number },
   },
+  { _id: false }
+);
+
+const addressSchema = new Schema({
+  label: { type: String, trim: true, maxlength: 40, required: true },
+  city: { type: String, trim: true, maxlength: 60, required: true },
+  area: { type: String, trim: true, maxlength: 60, required: true },
+  address: { type: String, trim: true, maxlength: 200, default: '' },
+  lat: { type: Number, min: -90, max: 90, required: true },
+  lng: { type: Number, min: -180, max: 180, required: true },
+});
+
+// Which channels may be used for each kind of notification. In-app notifications are always on.
+export const NOTIFICATION_GROUPS = ['offers', 'messages', 'jobs', 'payments', 'account'];
+export function defaultNotificationPrefs() {
+  return {
+    email: { offers: true, messages: false, jobs: true, payments: true, account: true },
+    push: { offers: true, messages: true, jobs: true, payments: true, account: true },
+  };
+}
+const channelSchema = new Schema(
+  Object.fromEntries(NOTIFICATION_GROUPS.map((g) => [g, { type: Boolean, default: true }])),
   { _id: false }
 );
 
@@ -85,6 +109,30 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 160 },
     phone: { type: String, trim: true, maxlength: 20, default: '' },
     passwordHash: { type: String, required: true, select: false },
+    // False for accounts created with Google that have not chosen a password yet.
+    hasPassword: { type: Boolean, default: true },
+    googleId: { type: String, index: { unique: true, sparse: true } },
+    locale: { type: String, enum: ['en', 'ur'], default: 'en' },
+    twoFactor: {
+      enabled: { type: Boolean, default: false },
+      secret: { type: String, select: false },
+      // SHA-256 hashes of single-use recovery codes.
+      backupCodes: { type: [String], select: false, default: undefined },
+      enabledAt: Date,
+    },
+    favorites: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    blocked: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    addresses: { type: [addressSchema], default: [] },
+    notificationPrefs: {
+      email: { type: channelSchema, default: () => defaultNotificationPrefs().email },
+      push: { type: channelSchema, default: () => defaultNotificationPrefs().push },
+    },
+    referralCode: { type: String, index: { unique: true, sparse: true } },
+    referredBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    referralRewarded: { type: Boolean, default: false },
+    // How providers rated this person as a customer.
+    customerRatingAvg: { type: Number, default: 0 },
+    customerRatingCount: { type: Number, default: 0 },
     role: { type: String, enum: ROLES, default: 'customer', index: true },
     avatar: { type: String, default: '' },
     city: { type: String, trim: true, maxlength: 60, default: 'Islamabad' },

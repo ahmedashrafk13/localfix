@@ -62,3 +62,20 @@ export function resetEmail(user, link) {
     html: layout('Reset your password', `<p>Hi ${esc(user.name)},</p><p>Use the button below to choose a new password. The link is valid for 1 hour.</p>${button(link, 'Choose a new password')}`),
   };
 }
+
+/** Email copy of an in-app notification, sent only to people who asked for email in their settings. */
+export function notificationEmail(user, { title, body, link }) {
+  return {
+    to: user.email,
+    subject: `LocalFix: ${title}`,
+    text: `Hi ${user.name},
+
+${title}
+${body}
+${link ? `
+Open: ${link}
+` : ''}
+You can change which emails you get in Settings > Notifications.`,
+    html: layout(esc(title), `<p>Hi ${esc(user.name)},</p><p>${esc(body)}</p>${link ? button(link, 'Open LocalFix') : ''}<p style="font-size:13px;color:#52525b">You can change which emails you get in Settings, under Notifications.</p>`),
+  };
+}

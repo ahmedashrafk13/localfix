@@ -204,6 +204,10 @@ router.get('/:id', async (req, res) => {
   const ratingBreakdown = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, breakdown.find((b) => b._id === n)?.n || 0]));
   res.json({
     provider: { ...providerProfile(u, { includePrivate: isSelf || isAdmin }), online: isOnline(u._id), status: u.status },
+    viewer: {
+      favorite: Boolean(req.user && (req.user.favorites || []).some((id) => sameId(id, u._id))),
+      blocked: Boolean(req.user && (req.user.blocked || []).some((id) => sameId(id, u._id))),
+    },
     reviews: reviews.map((r) => serializeReview(r)),
     ratingBreakdown,
   });

@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
 import { Conversation } from '../models/Conversation.js';
+import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 import { isObjectId, sameId } from '../utils/http.js';
 import { SESSION_COOKIE, parseCookieHeader, verifySession } from '../utils/tokens.js';
@@ -30,6 +31,7 @@ async function authenticate(socket, next) {
     if (!user || user.status !== 'active' || (user.tokenVersion || 0) !== (payload.tv || 0)) {
       return next(new Error('unauthorized'));
     }
+    if (payload.sid && !(await Session.exists({ _id: payload.sid, user: user._id, revokedAt: null }))) return next(new Error('unauthorized'));
     socket.data.user = { id: user._id.toString(), role: user.role, name: user.name };
     next();
   } catch {

@@ -10,13 +10,26 @@ import { validate } from '../middleware/validate.js';
 import { ContactMessage, Review, ServiceRequest, Tip, User } from '../models/index.js';
 import { URGENCIES } from '../models/ServiceRequest.js';
 import { notifyAdmins, track } from '../services/notify.js';
+import { gatewayName } from '../services/payments.js';
+import { getSettings } from '../services/settings.js';
 import { notFound } from '../utils/http.js';
 import { providerCard, serializeCategory, serializeReview } from '../utils/serialize.js';
 
 const router = Router();
 
-router.get('/meta', (req, res) => {
-  res.json({ cities: CITIES, urgencies: URGENCIES, requireEmailVerification: env.REQUIRE_EMAIL_VERIFICATION });
+router.get('/meta', async (req, res) => {
+  const settings = await getSettings();
+  res.json({
+    cities: CITIES,
+    urgencies: URGENCIES,
+    requireEmailVerification: env.REQUIRE_EMAIL_VERIFICATION,
+    googleClientId: env.GOOGLE_CLIENT_ID || null,
+    commissionPercent: settings.commissionPercent,
+    referralBonus: settings.referralBonus,
+    minPayout: settings.minPayout,
+    paymentGateway: gatewayName(),
+    announcement: settings.announcement?.active && settings.announcement.text ? { text: settings.announcement.text, tone: settings.announcement.tone } : null,
+  });
 });
 
 /** Live platform numbers shown on the home page. Every figure is computed from the database. */

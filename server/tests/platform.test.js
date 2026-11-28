@@ -461,7 +461,7 @@ describe('integration status', () => {
     const admin = await login('admin@localfix.test', 'Admin@1234');
     const res = await admin.get('/api/admin/integrations');
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.upstreams.map((u) => u.name).sort(), ['nominatim', 'open-meteo', 'osrm', 'photon']);
+    assert.deepEqual(res.body.upstreams.map((u) => u.name).sort(), ['google-geocoding', 'google-places', 'nominatim', 'open-meteo', 'osrm', 'photon']);
     assert.equal(res.body.assistant.engine, 'rules');
     const customer = await login('ayesha@localfix.test');
     assert.equal((await customer.get('/api/admin/integrations')).status, 403);

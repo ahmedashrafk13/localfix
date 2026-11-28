@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SERVER_ROOT } from '../config/env.js';
 import * as base from './openapi.base.js';
+import * as commerce from './openapi.commerce.js';
 import * as platform from './openapi.platform.js';
 
 const pkg = JSON.parse(fs.readFileSync(path.join(SERVER_ROOT, 'package.json'), 'utf8'));
@@ -27,7 +28,9 @@ const description = `REST API of **LocalFix**, a local services marketplace wher
 
 export function buildOpenApi() {
   const paths = { ...base.paths };
-  for (const [route, operations] of Object.entries(platform.paths)) paths[route] = { ...(paths[route] || {}), ...operations };
+  for (const part of [platform, commerce]) {
+    for (const [route, operations] of Object.entries(part.paths)) paths[route] = { ...(paths[route] || {}), ...operations };
+  }
   paths['/health'] = { get: platform.healthOperation };
 
   return {
@@ -40,14 +43,14 @@ export function buildOpenApi() {
       license: { name: 'ISC', identifier: 'ISC' },
     },
     servers: [{ url: '/api/v1', description: 'This server (versioned)' }, { url: '/api', description: 'This server (unversioned alias)' }],
-    tags: [...base.tags, ...platform.tags.filter((t) => !base.tags.some((b) => b.name === t.name))],
+    tags: [...base.tags, ...[...platform.tags, ...commerce.tags].filter((t) => !base.tags.some((b) => b.name === t.name))],
     paths: Object.fromEntries(Object.entries(paths).sort(([a], [b]) => a.localeCompare(b))),
     components: {
       securitySchemes: {
         cookieAuth: { type: 'apiKey', in: 'cookie', name: 'lf_session', description: 'Session cookie set by POST /auth/login.' },
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'The session token, for clients that cannot use cookies.' },
       },
-      schemas: { ...base.schemas, ...platform.schemas },
+      schemas: { ...base.schemas, ...platform.schemas, ...commerce.schemas },
       responses: { ...base.responses, ...platform.responses },
     },
   };

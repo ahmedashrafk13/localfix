@@ -40,6 +40,18 @@ export async function refreshProviderRating(providerId) {
   );
 }
 
+/** Median minutes between a request being posted and this provider's offer, over their last 30 offers. */
+export async function refreshResponseTime(providerId) {
+  const offers = await Offer.find({ provider: providerId }).sort({ createdAt: -1 }).limit(30).select('createdAt request').populate('request', 'createdAt').lean();
+  const mins = offers
+    .filter((o) => o.request)
+    .map((o) => (new Date(o.createdAt) - new Date(o.request.createdAt)) / 60_000)
+    .filter((m) => m >= 0)
+    .sort((a, b) => a - b);
+  if (!mins.length) return;
+  await User.updateOne({ _id: providerId }, { $set: { 'provider.responseMins': Math.max(1, Math.round(mins[Math.floor(mins.length / 2)])) } });
+}
+
 export async function refreshJobsCompleted(providerId) {
   const count = await ServiceRequest.countDocuments({ assignedProvider: providerId, status: 'completed' });
   await User.updateOne({ _id: providerId }, { $set: { 'provider.jobsCompleted': count } });
@@ -49,8 +61,9 @@ export async function refreshJobsCompleted(providerId) {
  * Adds a message to a conversation, updates unread counters and pushes it to both participants.
  * kind "system" is used for automatic notes such as "Offer updated to Rs 4,500".
  */
-export async function postMessage(conversation, { sender = null, text, kind = 'text' }) {
-  const msg = await Message.create({ conversation: conversation._id, sender, text, kind });
+export async function postMessage(conversation, { sender = null, text = '', kind = 'text', images = [] }) {
+  const msg = await Message.create({ conversation: conversation._id, sender, text, kind, images });
+  const preview = text || (images.length === 1 ? 'Sent a photo' : `Sent ${images.length} photos`);
   const senderIsCustomer = sender && conversation.customer.toString() === sender.toString();
   const senderIsProvider = sender && conversation.provider.toString() === sender.toString();
   const inc = {};
@@ -58,7 +71,7 @@ export async function postMessage(conversation, { sender = null, text, kind = 't
   if (!senderIsProvider) inc.unreadProvider = 1;
   const updated = await Conversation.findByIdAndUpdate(
     conversation._id,
-    { $set: { lastMessage: { text: text.slice(0, 160), sender, at: msg.createdAt } }, $inc: inc },
+    { $set: { lastMessage: { text: preview.slice(0, 160), sender, at: msg.createdAt } }, $inc: inc },
     { new: true }
   ).lean();
   const payload = {

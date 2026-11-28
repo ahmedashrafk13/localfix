@@ -12,3 +12,7 @@ export { ContactMessage } from './ContactMessage.js';
 export { AnalyticsEvent } from './AnalyticsEvent.js';
 export { PushSubscription } from './PushSubscription.js';
 export { Setting } from './Setting.js';
+export { Wallet, Transaction } from './Wallet.js';
+export { Payment, Payout, Promo } from './Payment.js';
+export { Dispute } from './Dispute.js';
+export { Session, AuditLog } from './Session.js';

@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
+import { touchSession } from '../services/sessions.js';
 import { forbidden, unauthorized } from '../utils/http.js';
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } from '../utils/tokens.js';
 
@@ -19,15 +20,18 @@ export async function loadUser(req, res, next) {
   try {
     const payload = verifySession(token);
     const user = await User.findById(payload.sub);
-    const valid = user && user.status === 'active' && (user.tokenVersion || 0) === (payload.tv || 0);
+    let valid = user && user.status === 'active' && (user.tokenVersion || 0) === (payload.tv || 0);
+    // A token tied to a device session stops working the moment that device is signed out.
+    if (valid && payload.sid) valid = Boolean(await touchSession(payload.sid, user._id));
     if (!valid) {
       if (fromCookie) clearSessionCookie(res);
       return next();
     }
     if (user.role === 'provider' && !user.provider) user.provider = {};
     req.user = user;
+    req.sessionId = payload.sid || null;
     // Sliding session: an active user keeps getting a fresh cookie, an idle one times out.
-    if (fromCookie && Date.now() - payload.iat * 1000 > REFRESH_AFTER_MS) setSessionCookie(res, user);
+    if (fromCookie && Date.now() - payload.iat * 1000 > REFRESH_AFTER_MS) setSessionCookie(res, user, payload.sid);
     if (!user.lastSeenAt || Date.now() - user.lastSeenAt.getTime() > 5 * 60 * 1000) {
       User.updateOne({ _id: user._id }, { $set: { lastSeenAt: new Date() } }).catch(() => {});
     }

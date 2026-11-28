@@ -4,8 +4,8 @@ import { env } from '../config/env.js';
 
 export const SESSION_COOKIE = 'lf_session';
 
-export function signSession(user) {
-  return jwt.sign({ sub: user._id.toString(), role: user.role, tv: user.tokenVersion || 0 }, env.JWT_SECRET, {
+export function signSession(user, sid) {
+  return jwt.sign({ sub: user._id.toString(), role: user.role, tv: user.tokenVersion || 0, ...(sid ? { sid } : {}) }, env.JWT_SECRET, {
     expiresIn: `${env.SESSION_HOURS}h`,
   });
 }
@@ -24,8 +24,9 @@ export function cookieOptions() {
   };
 }
 
-export function setSessionCookie(res, user) {
-  res.cookie(SESSION_COOKIE, signSession(user), cookieOptions());
+/** `sid` is the id of the Session document for this device (see services/sessions.js). */
+export function setSessionCookie(res, user, sid) {
+  res.cookie(SESSION_COOKIE, signSession(user, sid), cookieOptions());
 }
 
 export function clearSessionCookie(res) {

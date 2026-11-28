@@ -17,10 +17,12 @@ import {
   Report,
   Review,
   ServiceRequest,
+  Session,
   Tip,
   User,
 } from '../models/index.js';
-import { refreshJobsCompleted, refreshOfferStats, refreshProviderRating } from '../services/marketplace.js';
+import { refreshJobsCompleted, refreshOfferStats, refreshProviderRating, refreshResponseTime } from '../services/marketplace.js';
+import { COMMERCE_MODELS, seedCommerce } from './commerce.js';
 import { dayKey } from '../utils/http.js';
 import {
   ADMIN,
@@ -39,7 +41,7 @@ import {
 } from './data.js';
 
 // PushSubscription rows point at users, so they are wiped with them. Setting (the Web Push key pair) is kept.
-const ALL_MODELS = [User, Category, ServiceRequest, Offer, Conversation, Message, Review, Notification, Report, Tip, ContactMessage, AnalyticsEvent, PushSubscription];
+const ALL_MODELS = [User, Category, ServiceRequest, Offer, Conversation, Message, Review, Notification, Report, Tip, ContactMessage, AnalyticsEvent, PushSubscription, Session, ...COMMERCE_MODELS];
 
 /* ---------- helpers ---------- */
 
@@ -603,6 +605,10 @@ export async function seedDatabase({ log = false } = {}) {
   hiraConv.lastMessage = { text: fraudMsg.text.slice(0, 160), sender: users.p08._id, at: fraudMsgAt };
   hiraConv.updatedAt = fraudMsgAt;
 
+  // Payments, wallets, withdrawals and disputes. Runs first because it adds fields to the requests.
+  const money = await seedCommerce({ users, requestDocs, offerDocs, build, rnd: { int, pick, between, rand: () => rand() } });
+  say(`${money.payments} payments, ${money.transactions} wallet transactions, ${money.payouts} withdrawals, ${money.disputes} disputes`);
+
   await ServiceRequest.collection.insertMany(requestDocs);
   await Offer.collection.insertMany(offerDocs);
   await Conversation.collection.insertMany(convDocs);
@@ -615,6 +621,7 @@ export async function seedDatabase({ log = false } = {}) {
   for (const p of PROVIDERS) {
     await refreshProviderRating(users[p.key]._id);
     await refreshJobsCompleted(users[p.key]._id);
+    await refreshResponseTime(users[p.key]._id);
   }
 
   /* Reports */

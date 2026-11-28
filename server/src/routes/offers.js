@@ -118,7 +118,18 @@ router.post('/:id/accept', requireRole('customer'), async (req, res) => {
 
   const r = await ServiceRequest.findOneAndUpdate(
     { _id: offer.request, customer: req.user._id, status: 'open' },
-    { $set: { status: 'assigned', acceptedOffer: offer._id, assignedProvider: offer.provider._id, assignedAt: new Date() } },
+    {
+      $set: {
+        status: 'assigned',
+        acceptedOffer: offer._id,
+        assignedProvider: offer.provider._id,
+        assignedAt: new Date(),
+        // The visit is booked for the provider's promised arrival; either side can propose a new time.
+        scheduledFor: new Date(Date.now() + offer.etaMinutes * 60_000),
+        progress: 'scheduled',
+      },
+      $push: { timeline: { type: 'hired', by: req.user._id, note: offer.provider.name, at: new Date() } },
+    },
     { new: true }
   );
   if (!r) {

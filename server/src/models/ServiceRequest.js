@@ -4,6 +4,18 @@ const { Schema } = mongoose;
 
 export const REQUEST_STATUSES = ['open', 'assigned', 'completed', 'cancelled'];
 export const URGENCIES = ['emergency', 'today', 'this_week', 'flexible'];
+// Live progress of a hired job, set by the provider so the customer can follow along.
+export const PROGRESS_STEPS = ['scheduled', 'on_the_way', 'arrived', 'working', 'done'];
+
+const timelineSchema = new Schema(
+  {
+    type: { type: String, required: true, maxlength: 40 },
+    by: { type: Schema.Types.ObjectId, ref: 'User' },
+    note: { type: String, maxlength: 300, default: '' },
+    at: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
 
 const serviceRequestSchema = new Schema(
   {
@@ -40,6 +52,27 @@ const serviceRequestSchema = new Schema(
     cancelledAt: Date,
     cancelReason: { type: String, maxlength: 300, default: '' },
     reviewed: { type: Boolean, default: false },
+    // Appointment agreed for the visit. Set when an offer is accepted and changed by rescheduling.
+    scheduledFor: Date,
+    reschedule: {
+      proposedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+      date: Date,
+      note: { type: String, maxlength: 300 },
+      status: { type: String, enum: ['pending', 'accepted', 'declined'] },
+      at: Date,
+    },
+    progress: { type: String, enum: PROGRESS_STEPS },
+    timeline: { type: [timelineSchema], default: [] },
+    // Providers the customer asked directly for a quote.
+    invitedProviders: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    // The provider's rating of the customer after the job.
+    customerRating: {
+      rating: { type: Number, min: 1, max: 5 },
+      comment: { type: String, trim: true, maxlength: 500 },
+      at: Date,
+    },
+    // Copy of Payment.status ('' when no payment method has been chosen yet), for list badges.
+    paymentStatus: { type: String, default: '' },
     views: { type: Number, default: 0 },
     removed: { type: Boolean, default: false, index: true },
     removedReason: { type: String, maxlength: 300, default: '' },

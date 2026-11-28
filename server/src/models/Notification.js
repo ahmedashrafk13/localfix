@@ -17,6 +17,14 @@ export const NOTIFICATION_TYPES = [
   'verification',
   'account',
   'report',
+  'payment',
+  'payout',
+  'dispute',
+  'schedule',
+  'job_progress',
+  'invite',
+  'security',
+  'referral',
   'system',
 ];
 

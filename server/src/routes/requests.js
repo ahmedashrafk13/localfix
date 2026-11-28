@@ -5,7 +5,7 @@ import { requireAuth, requireRole, requireVerifiedEmail, requireVerifiedProvider
 import { writeLimiter } from '../middleware/security.js';
 import { imageUpload, saveImage } from '../middleware/upload.js';
 import { parseMultipartJson, validate } from '../middleware/validate.js';
-import { Category, Conversation, Offer, Review, ServiceRequest, User } from '../models/index.js';
+import { Category, Conversation, Dispute, Offer, Payment, Review, ServiceRequest, User } from '../models/index.js';
 import { URGENCIES } from '../models/ServiceRequest.js';
 import {
   formatEta,
@@ -13,8 +13,10 @@ import {
   refreshJobsCompleted,
   refreshOfferStats,
   refreshProviderRating,
+  refreshResponseTime,
   systemNote,
 } from '../services/marketplace.js';
+import { refundOnCancel, serializePayment, settleOnCompletion } from '../services/payments.js';
 import { notify, track } from '../services/notify.js';
 import { emitToUser, emitToUsers } from '../socket/index.js';
 import { assertObjectId, badRequest, conflict, escapeRegex, forbidden, isObjectId, notFound, pageResult, paginate, sameId } from '../utils/http.js';
@@ -22,7 +24,7 @@ import { serializeOffer, serializeRequest, serializeReview } from '../utils/seri
 
 const router = Router();
 
-const CUSTOMER_FIELDS = 'name avatar role createdAt phone city';
+const CUSTOMER_FIELDS = 'name avatar role createdAt phone city customerRatingAvg customerRatingCount';
 const PROVIDER_FIELDS = 'name avatar role city area createdAt lastSeenAt phone provider';
 
 const POSTED_WITHIN = { '24h': 1, '3d': 3, '7d': 7, '30d': 30 };
@@ -56,6 +58,17 @@ async function resolveCategoryId(value) {
   return ids.length === 1 ? ids[0] : { $in: ids };
 }
 
+/** Everyone this user has blocked, plus everyone who has blocked this user. */
+export async function blockedIdsFor(user) {
+  const blockedMe = await User.find({ blocked: user._id }).select('_id').lean();
+  return [...(user.blocked || []), ...blockedMe.map((u) => u._id)];
+}
+
+export async function isBlockedBetween(userA, userBId) {
+  if ((userA.blocked || []).some((id) => sameId(id, userBId))) return true;
+  return Boolean(await User.exists({ _id: userBId, blocked: userA._id }));
+}
+
 /** Public listing of open requests (providers browse these to find work). */
 router.get('/', validate(listSchema, 'query'), async (req, res) => {
   const q = req.q;
@@ -69,6 +82,12 @@ router.get('/', validate(listSchema, 'query'), async (req, res) => {
   if (q.q) {
     const rx = new RegExp(escapeRegex(q.q), 'i');
     filter.$or = [{ title: rx }, { description: rx }, { 'location.area': rx }];
+  }
+
+  // People who blocked each other never see one another's requests.
+  if (req.user) {
+    const hidden = await blockedIdsFor(req.user);
+    if (hidden.length) filter.customer = { $nin: hidden };
   }
 
   const hasPoint = q.lat !== undefined && q.lng !== undefined;
@@ -192,6 +211,16 @@ router.get('/:id', async (req, res) => {
     extra.conversationId = conv?._id.toString() || null;
     if (!sameId(r.customer, req.user._id)) ServiceRequest.updateOne({ _id: r._id }, { $inc: { views: 1 } }).catch(() => {});
   }
+  const privileged = req.user && (req.user.role === 'admin' || sameId(r.customer, req.user._id) || (r.assignedProvider && sameId(r.assignedProvider, req.user._id)));
+  if (privileged) {
+    const [payment, dispute] = await Promise.all([
+      Payment.findOne({ request: r._id }),
+      Dispute.findOne({ request: r._id }).sort({ createdAt: -1 }).select('status reason resolution createdAt').lean(),
+    ]);
+    extra.payment = serializePayment(payment, req.user);
+    if (r.acceptedOffer) extra.agreedPrice = payment?.amount ?? (await Offer.findById(r.acceptedOffer).select('price').lean())?.price ?? null;
+    extra.dispute = dispute ? { id: dispute._id.toString(), status: dispute.status, reason: dispute.reason, resolution: dispute.resolution || null, createdAt: dispute.createdAt } : null;
+  }
   if (req.user && sameId(r.customer, req.user._id) && r.reviewed) {
     const review = await Review.findOne({ request: r._id }).populate('customer', 'name avatar city').populate('provider', 'name avatar role');
     if (review) extra.review = serializeReview(review);
@@ -213,6 +242,8 @@ const createSchema = z
     budgetMax: z.coerce.number().int().min(0).max(5_000_000).optional(),
     urgency: z.enum(URGENCIES).default('today'),
     preferredDate: z.coerce.date().optional(),
+    // "Request a quote" from one provider's profile: that provider is invited by name.
+    inviteProviderId: z.string().refine(isObjectId, 'Invalid provider.').optional(),
   })
   .refine((d) => d.budgetMin === undefined || d.budgetMax === undefined || d.budgetMin <= d.budgetMax, {
     message: 'Minimum budget cannot be higher than maximum budget.',
@@ -241,6 +272,12 @@ router.post(
     const images = [];
     for (const file of req.files || []) images.push(await saveImage(file, 'requests'));
 
+    const hidden = await blockedIdsFor(req.user);
+    let invited = null;
+    if (d.inviteProviderId && !hidden.some((id) => sameId(id, d.inviteProviderId))) {
+      invited = await User.findOne({ _id: d.inviteProviderId, role: 'provider', status: 'active', 'provider.verification.status': 'verified' }).select('_id name');
+    }
+
     const request = await ServiceRequest.create({
       customer: req.user._id,
       category: category._id,
@@ -251,6 +288,8 @@ router.post(
       budget: { min: d.budgetMin, max: d.budgetMax },
       urgency: d.urgency,
       preferredDate: d.preferredDate,
+      invitedProviders: invited ? [invited._id] : [],
+      timeline: [{ type: 'posted', by: req.user._id }],
     });
 
     track('request_posted', { role: 'customer' });
@@ -261,6 +300,7 @@ router.post(
       status: 'active',
       'provider.verification.status': 'verified',
       'provider.categories': category._id,
+      _id: { $nin: [...hidden, ...(invited ? [invited._id] : [])] },
       $or: [{ city: d.city }, { 'provider.serviceAreas': d.area }],
     })
       .select('_id')
@@ -273,6 +313,15 @@ router.post(
       body: d.title,
       link: `/requests/${request._id}`,
     });
+    if (invited) {
+      await notify(invited._id, {
+        type: 'invite',
+        title: `${req.user.name.split(' ')[0]} asked you for a quote`,
+        body: `"${d.title}" in ${d.area}. You were invited by name, so reply soon.`,
+        link: `/requests/${request._id}`,
+      });
+      providerIds.push(invited._id);
+    }
     emitToUsers(providerIds, 'request:new', { id: request._id.toString(), title: d.title, category: category.slug, area: d.area });
 
     const full = await loadRequest(request._id);
@@ -321,10 +370,13 @@ router.post('/:id/cancel', requireAuth, validate(z.object({ reason: z.string().t
 
   const affected = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } }).select('provider').lean();
   await Offer.updateMany({ request: r._id, status: 'pending' }, { $set: { status: 'rejected' } });
+  const wasAssigned = r.status === 'assigned';
   r.status = 'cancelled';
   r.cancelledAt = new Date();
   r.cancelReason = req.body.reason;
+  r.timeline.push({ type: 'cancelled', by: req.user._id, note: req.body.reason });
   await r.save();
+  if (wasAssigned) await refundOnCancel(r, 'Job cancelled');
 
   const providerIds = affected.map((o) => o.provider);
   await notify(providerIds, {
@@ -347,6 +399,8 @@ router.post('/:id/mark-done', requireRole('provider'), async (req, res) => {
   if (!sameId(r.assignedProvider, req.user._id)) throw forbidden('Only the selected provider can do this.');
   if (r.status !== 'assigned') throw conflict('This job is not in progress.');
   r.providerMarkedDoneAt = new Date();
+  r.progress = 'done';
+  r.timeline.push({ type: 'done', by: req.user._id });
   await r.save();
   await notify(r.customer, {
     type: 'job_done',
@@ -368,7 +422,11 @@ router.post('/:id/complete', requireAuth, async (req, res) => {
   if (r.status !== 'assigned') throw conflict('Only a job in progress can be marked complete.');
   r.status = 'completed';
   r.completedAt = new Date();
+  r.progress = 'done';
+  r.reschedule = undefined;
+  r.timeline.push({ type: 'completed', by: req.user._id });
   await r.save();
+  await settleOnCompletion(r);
   await refreshJobsCompleted(r.assignedProvider);
   await notify(r.assignedProvider, {
     type: 'job_completed',
@@ -393,7 +451,7 @@ const reviewSchema = z.object({
   comment: z.string().trim().max(1000).optional().default(''),
 });
 
-router.post('/:id/review', requireAuth, writeLimiter, validate(reviewSchema), async (req, res) => {
+router.post('/:id/review', requireAuth, writeLimiter, imageUpload.array('images', 3), parseMultipartJson, validate(reviewSchema), async (req, res) => {
   assertObjectId(req.params.id, 'Request');
   const r = await ServiceRequest.findById(req.params.id);
   if (!r) throw notFound('Request not found.');
@@ -401,7 +459,11 @@ router.post('/:id/review', requireAuth, writeLimiter, validate(reviewSchema), as
   if (r.status !== 'completed') throw conflict('You can review a provider once the job is completed.');
   if (r.reviewed || (await Review.exists({ request: r._id }))) throw conflict('You have already reviewed this job.');
 
+  const images = [];
+  for (const file of req.files || []) images.push(await saveImage(file, 'reviews', { maxWidth: 1200, maxHeight: 1200 }));
+
   const review = await Review.create({
+    images,
     request: r._id,
     provider: r.assignedProvider,
     customer: req.user._id,
@@ -493,6 +555,7 @@ router.post('/:id/offers', requireVerifiedProvider, requireVerifiedEmail, writeL
   if (!r || r.removed) throw notFound('Request not found.');
   if (r.status !== 'open') throw conflict('This request is no longer accepting offers.');
   if (sameId(r.customer, req.user._id)) throw forbidden('You cannot bid on your own request.');
+  if (await isBlockedBetween(req.user, r.customer)) throw forbidden('You cannot send an offer on this request.');
 
   const d = req.body;
   let offer = await Offer.findOne({ request: r._id, provider: req.user._id });
@@ -507,6 +570,7 @@ router.post('/:id/offers', requireVerifiedProvider, requireVerifiedEmail, writeL
     offer = await Offer.create({ ...d, request: r._id, provider: req.user._id, history: [{ price: d.price, etaMinutes: d.etaMinutes }] });
   }
   await refreshOfferStats(r._id);
+  refreshResponseTime(req.user._id).catch(() => {});
   track('offer_sent', { role: 'provider' });
 
   await notify(r.customer, {

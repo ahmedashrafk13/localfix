@@ -307,7 +307,8 @@ describe('customer and provider flow', () => {
   test('account deletion removes the user and anonymises history', async () => {
     const agent = await login('mehwish@localfix.test');
     assert.equal((await agent.delete('/api/users/me').set(H).send({ password: 'wrong' })).status, 400);
-    assert.equal((await agent.delete('/api/users/me').set(H).send({ password: 'Demo@1234' })).status, 200);
+    // Money left in the wallet has to be given up explicitly (see tests/commerce.test.js).
+    assert.equal((await agent.delete('/api/users/me').set(H).send({ password: 'Demo@1234', forfeitBalance: true })).status, 200);
     assert.equal(await User.exists({ email: 'mehwish@localfix.test' }), null);
     const stats = await request(app).get('/api/stats/public');
     assert.equal(stats.status, 200);

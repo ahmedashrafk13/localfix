@@ -3,7 +3,8 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { requireAuth } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
+import { imageUpload, saveImage } from '../middleware/upload.js';
+import { parseMultipartJson, validate } from '../middleware/validate.js';
 import { Conversation, Message, Offer, ServiceRequest, User } from '../models/index.js';
 import { postMessage } from '../services/marketplace.js';
 import { notify } from '../services/notify.js';
@@ -27,6 +28,10 @@ function role(conv, user) {
   if (sameId(conv.customer, user._id)) return 'customer';
   if (sameId(conv.provider, user._id)) return 'provider';
   return null;
+}
+
+function blockedEitherWay(a, b) {
+  return (a.blocked || []).some((id) => sameId(id, b._id)) || (b.blocked || []).some((id) => sameId(id, a._id));
 }
 
 function serializeConversation(c, user) {
@@ -102,8 +107,9 @@ router.post('/', validate(startSchema), async (req, res) => {
     throw forbidden();
   }
 
-  const other = await User.findById(req.user.role === 'customer' ? providerId : customerId).select('status');
+  const other = await User.findById(req.user.role === 'customer' ? providerId : customerId).select('status blocked');
   if (!other || other.status !== 'active') throw badRequest('This user is not available.');
+  if (blockedEitherWay(req.user, other)) throw forbidden('You cannot message this person.');
 
   const conv = await Conversation.findOneAndUpdate(
     { request: r._id, provider: providerId },
@@ -137,21 +143,30 @@ router.get('/:id/messages', async (req, res) => {
   res.json({ items: docs.slice(0, limit).reverse().map(serializeMessage), hasMore });
 });
 
-router.post('/:id/messages', chatLimiter, validate(z.object({ text: z.string().trim().min(1, 'Type a message.').max(2000) })), async (req, res) => {
+const messageSchema = z.object({ text: z.string().trim().max(2000).optional().default('') });
+
+/** Send a message: text, up to 4 photos, or both. Photos go as multipart files named "images". */
+router.post('/:id/messages', chatLimiter, imageUpload.array('images', 4), parseMultipartJson, validate(messageSchema), async (req, res) => {
   const conv = await loadConversation(req);
   const me = role(conv, req.user);
   const otherId = me === 'customer' ? conv.provider?._id : conv.customer?._id;
   if (!otherId) throw badRequest('The other person has left LocalFix.');
+  const files = req.files || [];
+  if (!req.body.text && !files.length) throw badRequest('Type a message.', { text: 'Type a message.' });
+  const other = await User.findById(otherId).select('blocked');
+  if (other && blockedEitherWay(req.user, other)) throw forbidden('You cannot message this person.');
   const wasUnread = me === 'customer' ? conv.unreadProvider : conv.unreadCustomer;
 
-  const { msg } = await postMessage({ _id: conv._id, customer: conv.customer._id, provider: conv.provider._id }, { sender: req.user._id, text: req.body.text });
+  const images = [];
+  for (const file of files) images.push(await saveImage(file, 'chat', { maxWidth: 1400, maxHeight: 1400 }));
+  const { msg } = await postMessage({ _id: conv._id, customer: conv.customer._id, provider: conv.provider._id }, { sender: req.user._id, text: req.body.text, images });
 
   // One notification per burst of unread messages, not one per message.
   if (!wasUnread) {
     await notify(otherId, {
       type: 'message',
       title: `New message from ${req.user.name}`,
-      body: req.body.text.slice(0, 140),
+      body: (req.body.text || 'Sent you a photo').slice(0, 140),
       link: `/messages/${conv._id}`,
     });
   }

@@ -9,6 +9,7 @@ const reviewSchema = new Schema(
     customer: { type: Schema.Types.ObjectId, ref: 'User' },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, trim: true, maxlength: 1000, default: '' },
+    images: { type: [String], default: [] },
     reply: {
       text: { type: String, trim: true, maxlength: 600 },
       at: Date,
