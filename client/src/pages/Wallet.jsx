@@ -301,8 +301,29 @@ export default function Wallet() {
   const handled = useRef(false);
   useEffect(() => {
     const outcome = params.get('topup');
-    if (!outcome || handled.current) return;
+    const payfastOutcome = params.get('payfast');
+    if ((!outcome && !payfastOutcome) || handled.current) return;
     handled.current = true;
+    if (payfastOutcome) {
+      const basket = params.get('basket');
+      setParams({}, { replace: true });
+      const done = (r) => {
+        if (r?.status === 'paid') toast.success(`${pkr(r.amount)} added to your wallet.`);
+        else if (r?.status === 'failed') toast.error(r.message ? `Payment failed: ${r.message}` : 'The payment did not go through. Nothing was charged.');
+        else toast.info('Your payment is still processing. The money appears here as soon as PayFast confirms it.');
+        reload();
+        setKey((k) => k + 1);
+      };
+      if (payfastOutcome === 'invalid' || !basket) {
+        toast.error('We could not verify that payment. If money left your account, contact support with the PayFast receipt.');
+        return;
+      }
+      api
+        .get(`/wallet/payfast/${encodeURIComponent(basket)}`)
+        .then(done)
+        .catch((err) => toast.error(err.message));
+      return;
+    }
     const sessionId = params.get('session_id');
     setParams({}, { replace: true });
     if (outcome === 'cancelled') {

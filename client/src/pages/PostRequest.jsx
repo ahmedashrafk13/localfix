@@ -138,9 +138,14 @@ export default function PostRequest() {
       ...d,
       categoryId: s.category?.id || d.categoryId,
       title: s.title.slice(0, 100),
-      description: d.description.trim().length >= 20 ? d.description : s.text.slice(0, 2000),
+      description: d.description.trim().length >= 20 ? d.description : (s.description || s.text).slice(0, 2000),
       urgency: s.urgency,
+      // A rough AI price range only fills an empty budget; the customer's own numbers win.
+      budgetMin: d.budgetMin === '' && s.priceMin != null ? String(s.priceMin) : d.budgetMin,
+      budgetMax: d.budgetMax === '' && s.priceMax != null ? String(s.priceMax) : d.budgetMax,
     }));
+    // Photos given to the assistant become the request's photos too (up to the form's limit of 5).
+    if (s.photos?.length) setFiles((cur) => [...cur, ...s.photos.filter((f) => !cur.includes(f))].slice(0, 5));
     setErrors({});
     toast.success('Details filled in. Add anything providers should know, then continue.');
   };

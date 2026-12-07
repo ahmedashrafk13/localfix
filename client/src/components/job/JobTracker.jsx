@@ -9,6 +9,7 @@ import { Card, CardHeader } from '../ui/Card.jsx';
 import { Field, Input, Textarea } from '../ui/Field.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { InlineAlert } from '../ui/States.jsx';
+import { LiveTracking } from './LiveTracking.jsx';
 
 const STEPS = ['scheduled', 'on_the_way', 'arrived', 'working', 'done'];
 const NEXT = {
@@ -149,6 +150,8 @@ export function JobTracker({ request: r, role, reload }) {
           })}
         </ol>
       )}
+
+      <LiveTracking request={r} role={role} />
 
       {pending && (
         <div className="mb-5">

@@ -1,7 +1,7 @@
-import { CheckIcon, MicrophoneIcon, SparkleIcon, StopIcon, WarningIcon } from '@phosphor-icons/react';
+import { CameraIcon, CheckIcon, MicrophoneIcon, SparkleIcon, StopIcon, WarningIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
-import { URGENCY } from '../../lib/format.js';
+import { pkr, URGENCY } from '../../lib/format.js';
 import { CategoryIcon } from '../../lib/icons.jsx';
 import { Button } from '../ui/Button.jsx';
 
@@ -47,6 +47,20 @@ function useDictation(onText) {
   return { supported: Boolean(SpeechRecognition), listening, error, start, stop };
 }
 
+const MAX_PHOTOS = 3;
+
+/** Downsizes a photo in the browser to at most 1024 px JPEG, so the upload stays small. */
+async function toSmallDataUrl(file, max = 1024) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
 /**
  * "Describe it in your own words": the customer types or dictates the problem, the assistant
  * (POST /api/assistant/describe) suggests the category, a title, the urgency and what else
@@ -58,18 +72,37 @@ export function AssistantPanel({ initialText = '', onApply }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  // { file, url (object URL for the preview) }; the files are also handed to the request form on apply.
+  const [photos, setPhotos] = useState([]);
+  const photoInput = useRef(null);
+  const urls = useRef([]);
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const addPhotos = (list) => {
+    const picked = Array.from(list || []).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (!picked.length) return;
+    const added = picked.map((file) => {
+      const url = URL.createObjectURL(file);
+      urls.current.push(url);
+      return { file, url };
+    });
+    setPhotos((cur) => [...cur, ...added].slice(0, MAX_PHOTOS));
+    setError('');
+  };
+  const removePhoto = (url) => setPhotos((cur) => cur.filter((p) => p.url !== url));
   const dictation = useDictation((spoken) => setText((t) => `${t}${t && !/\s$/.test(t) ? ' ' : ''}${spoken}`.slice(0, 1500)));
 
   const analyze = async () => {
-    if (text.trim().length < 10) {
-      setError('Write a sentence or two about the problem first.');
+    if (text.trim().length < 10 && photos.length === 0) {
+      setError('Write a sentence or two about the problem, or add a photo.');
       return;
     }
     dictation.stop();
     setBusy(true);
     setError('');
     try {
-      setResult(await api.post('/assistant/describe', { text: text.trim() }));
+      const images = await Promise.all(photos.map((p) => toSmallDataUrl(p.file)));
+      setResult(await api.post('/assistant/describe', { text: text.trim(), images }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -85,7 +118,7 @@ export function AssistantPanel({ initialText = '', onApply }) {
         <SparkleIcon size={20} weight="fill" className="text-accent-text" aria-hidden="true" />
         Not sure how to describe it? Let the assistant fill this in
       </h2>
-      <p className="mt-1 text-sm text-ink-2">Say what is wrong in your own words. You can change anything it suggests.</p>
+      <p className="mt-1 text-sm text-ink-2">Say what is wrong in your own words, or snap a photo of it. You can change anything it suggests.</p>
 
       <label htmlFor={id} className="sr-only">
         Describe the problem in your own words
@@ -103,6 +136,22 @@ export function AssistantPanel({ initialText = '', onApply }) {
         <Button onClick={analyze} loading={busy} icon={SparkleIcon} size="sm">
           Suggest details
         </Button>
+        <Button variant="secondary" size="sm" icon={CameraIcon} onClick={() => photoInput.current?.click()} disabled={photos.length >= MAX_PHOTOS}>
+          {photos.length ? `Add photo (${photos.length}/${MAX_PHOTOS})` : 'Add photos'}
+        </Button>
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Photos of the problem"
+          onChange={(e) => {
+            addPhotos(e.target.files);
+            e.target.value = '';
+          }}
+        />
         {dictation.supported && (
           <Button
             variant="secondary"
@@ -120,6 +169,23 @@ export function AssistantPanel({ initialText = '', onApply }) {
           </span>
         )}
       </div>
+      {photos.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-3" aria-label="Attached photos">
+          {photos.map((p, i) => (
+            <li key={p.url} className="relative">
+              <img src={p.url} alt={`Attached shot ${i + 1} of the problem`} className="size-20 rounded-md border border-line object-cover" />
+              <button
+                type="button"
+                onClick={() => removePhoto(p.url)}
+                className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full border border-line bg-surface text-ink shadow-sm hover:bg-surface-2"
+                aria-label={`Remove photo ${i + 1}`}
+              >
+                <XIcon size={14} weight="bold" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {(error || dictation.error) && (
         <p className="mt-2 text-sm font-medium text-danger" role="alert">
           {error || dictation.error}
@@ -134,6 +200,15 @@ export function AssistantPanel({ initialText = '', onApply }) {
               <span>
                 <span className="font-semibold">Safety first. </span>
                 {s.safetyNote}
+              </span>
+            </p>
+          )}
+          {s.observations && (
+            <p className="mb-3 flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2.5 text-sm text-ink">
+              <CameraIcon size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />
+              <span>
+                <span className="font-semibold">In your photos: </span>
+                {s.observations}
               </span>
             </p>
           )}
@@ -153,6 +228,14 @@ export function AssistantPanel({ initialText = '', onApply }) {
             <dd className="font-semibold text-ink">{s.title}</dd>
             <dt className="text-muted">How soon</dt>
             <dd className="font-semibold text-ink">{URGENCY[s.urgency]?.label || s.urgency}</dd>
+            {s.priceMin != null && s.priceMax != null && (
+              <>
+                <dt className="text-muted">Fair price</dt>
+                <dd className="font-semibold text-ink">
+                  {pkr(s.priceMin)} to {pkr(s.priceMax)} <span className="font-normal text-muted">(rough AI estimate)</span>
+                </dd>
+              </>
+            )}
           </dl>
           {s.questions.length > 0 && (
             <>
@@ -165,13 +248,15 @@ export function AssistantPanel({ initialText = '', onApply }) {
             </>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button size="sm" icon={CheckIcon} onClick={() => onApply({ ...s, text: text.trim() })}>
+            <Button size="sm" icon={CheckIcon} onClick={() => onApply({ ...s, text: text.trim(), photos: photos.map((p) => p.file) })}>
               Use these
             </Button>
             <span className="text-xs text-muted">
-              {result.engine === 'claude'
-                ? 'Suggested by Claude (AI). Check it before posting.'
-                : 'Suggested by the LocalFix assistant. Check it before posting.'}
+              {result.engine === 'azure'
+                ? `Suggested by AI (Azure OpenAI)${result.usedPhotos ? ' from your words and photos' : ''}. Check it before posting.`
+                : result.engine === 'claude'
+                  ? 'Suggested by Claude (AI). Check it before posting.'
+                  : 'Suggested by the LocalFix assistant. Check it before posting.'}
             </span>
           </div>
         </div>

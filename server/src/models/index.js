@@ -17,3 +17,5 @@ export { Payment, Payout, Promo } from './Payment.js';
 export { Dispute } from './Dispute.js';
 export { Session, AuditLog } from './Session.js';
 export { ProcessedEvent } from './ProcessedEvent.js';
+export { PayfastOrder } from './PayfastOrder.js';
+export { LiveLocation } from './LiveLocation.js';

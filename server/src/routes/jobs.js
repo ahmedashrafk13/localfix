@@ -11,6 +11,7 @@ import { DISPUTE_REASONS } from '../models/Dispute.js';
 import { formatPKR, refreshOfferStats, systemNote } from '../services/marketplace.js';
 import { notify, notifyAdmins } from '../services/notify.js';
 import { choosePayment, refundOnCancel, sendTip, serializePayment } from '../services/payments.js';
+import { getLive, recordPosition, stopTracking } from '../services/tracking.js';
 import { getBalance } from '../services/wallet.js';
 import { emitToUser, emitToUsers } from '../socket/index.js';
 import { assertObjectId, badRequest, conflict, forbidden, isObjectId, notFound, sameId } from '../utils/http.js';
@@ -147,11 +148,36 @@ router.post('/:id/progress', requireRole('provider'), validate(z.object({ step: 
   r.progress = step;
   r.timeline.push({ type: step, by: req.user._id });
   await r.save();
+  if (step !== 'on_the_way') await stopTracking(r);
   const text = PROGRESS_TEXT[step];
   await notify(r.customer, { type: 'job_progress', title: `${req.user.name} ${text.title}`, body: `For "${r.title}".`, link: `/requests/${r._id}` });
   await systemNote(r._id, req.user._id, `${req.user.name} ${text.note}`);
   emitToUser(r.customer, 'request:updated', { id: r._id.toString(), status: r.status, progress: step });
   await respond(res, r, req.user);
+});
+
+/* ---------- Live tracking while the provider is on the way ---------- */
+
+const positionSchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  accuracy: z.coerce.number().min(0).max(100_000).optional(),
+  heading: z.coerce.number().min(0).max(360).nullable().optional(),
+  speed: z.coerce.number().min(0).max(100).nullable().optional(),
+});
+
+/** The provider's phone reports its GPS position (every few seconds) while on the way. */
+router.post('/:id/location', requireRole('provider'), validate(positionSchema), async (req, res) => {
+  const { r, isProvider } = await loadParty(req);
+  if (!isProvider) throw forbidden('Only the selected provider can share a location.');
+  if (r.status !== 'assigned' || r.progress !== 'on_the_way') throw conflict('Live location is shared only while you are on the way.');
+  res.json({ live: await recordPosition(r, req.user, req.body) });
+});
+
+/** Where the provider is now, with the ETA. Null when they are not on the way or the signal is old. */
+router.get('/:id/location', async (req, res) => {
+  const { r } = await loadParty(req, { allowAdmin: true });
+  res.json({ live: await getLive(r) });
 });
 
 /* ---------- Rescheduling ---------- */

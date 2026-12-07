@@ -10,7 +10,7 @@ import { loadUser } from './middleware/auth.js';
 import { apiNotFound, errorHandler } from './middleware/error.js';
 import { apiLimiter, requireAjaxHeader, sanitizeInput } from './middleware/security.js';
 import api from './routes/index.js';
-import { stripeWebhook } from './routes/webhooks.js';
+import { payfastIpn, payfastReturn, stripeWebhook } from './routes/webhooks.js';
 import { httpLogger } from './utils/logger.js';
 import { metricsHandler, metricsMiddleware } from './utils/metrics.js';
 
@@ -44,6 +44,8 @@ export function createApp() {
           connectSrc: ["'self'", 'ws:', 'wss:', ...google.map((g) => `${g}/gsi/`)],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],
+          // The PayFast checkout is a form POST to PayFast's host.
+          formAction: ["'self'", env.PAYFAST_BASE_URL],
           upgradeInsecureRequests: env.isProd ? [] : null,
         },
       },
@@ -75,9 +77,15 @@ export function createApp() {
   // before the JSON parser and outside /api (no session cookie, no AJAX header, signed instead).
   app.post('/webhooks/stripe', express.raw({ type: 'application/json', limit: '1mb' }), stripeWebhook);
 
+  // The photo assistant carries up to three downsized photos; everything else keeps the small limit.
+  app.use('/api/assistant/describe', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '200kb' }));
   app.use(express.urlencoded({ extended: false, limit: '200kb' }));
   app.use(cookieParser());
+
+  // PayFast callbacks: form-encoded or query string, verified by validation_hash, outside /api.
+  app.all('/webhooks/payfast', payfastIpn);
+  app.all('/payments/payfast/return', payfastReturn);
   app.use(sanitizeInput);
 
   // Public uploads (re-encoded WebP images). Verification documents live elsewhere and are never served here.

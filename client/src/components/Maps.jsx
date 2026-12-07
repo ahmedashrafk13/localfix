@@ -130,3 +130,58 @@ export function RequestsMap({ requests, center, className = 'h-[32rem]' }) {
     </div>
   );
 }
+
+const providerIcon = (heading) =>
+  L.divIcon({
+    className: '',
+    html: `<span style="position:relative;display:block;width:30px;height:30px">
+      <span style="position:absolute;inset:0;border-radius:50%;background:rgba(242,183,5,.35);animation:lf-pulse 1.8s ease-out infinite"></span>
+      <span style="position:absolute;inset:5px;border-radius:50%;background:#1c1c1a;border:3px solid #f2b705;box-shadow:0 4px 10px rgba(0,0,0,.3)"></span>
+      ${heading == null ? '' : `<span style="position:absolute;left:11px;top:-4px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid #1c1c1a;transform-origin:4px 19px;transform:rotate(${Math.round(heading)}deg)"></span>`}
+    </span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+  });
+
+/** Fits the provider and the job in view once, then only again when the route is recomputed. */
+function FitLive({ points, fitKey }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [36, 36], animate: true, maxZoom: 16 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the key changes, not on every GPS tick
+  }, [fitKey, map]);
+  return null;
+}
+
+/**
+ * Live tracking map: the provider's moving position, the job pin and the road route between them.
+ * `live` is the server's live state ({ lat, lng, heading, route, accuracy }).
+ */
+export function LiveMap({ job, live, className = 'h-72' }) {
+  const route = live?.route?.length > 1 ? live.route : null;
+  const points = [[job.lat, job.lng], ...(live ? [[live.lat, live.lng]] : [])];
+  return (
+    <div className={`overflow-hidden rounded-card border border-line ${className}`}>
+      <style>{'@keyframes lf-pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}'}</style>
+      <MapContainer center={[job.lat, job.lng]} zoom={14} scrollWheelZoom={false} className="size-full" attributionControl>
+        <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
+        {route && (
+          <>
+            <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 8, opacity: 0.9 }} />
+            <Polyline positions={route} pathOptions={{ color: '#1c1c1a', weight: 4, opacity: 0.9 }} />
+          </>
+        )}
+        <Marker position={[job.lat, job.lng]} icon={pinIcon} />
+        {live && (
+          <>
+            {live.accuracy > 30 && (
+              <Circle center={[live.lat, live.lng]} radius={Math.min(live.accuracy, 1000)} pathOptions={{ color: '#1c1c1a', weight: 1, fillOpacity: 0.06 }} />
+            )}
+            <Marker position={[live.lat, live.lng]} icon={providerIcon(live.heading)} />
+          </>
+        )}
+        <FitLive points={route ? [...route, ...points] : points} fitKey={`${Boolean(live)}-${route?.length || 0}-${route?.[0]?.join() || ''}`} />
+      </MapContainer>
+    </div>
+  );
+}

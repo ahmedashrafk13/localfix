@@ -12,6 +12,8 @@ export default defineConfig({
     proxy: {
       '/api': { target: API, changeOrigin: true },
       '/uploads': { target: API, changeOrigin: true },
+      '/payments': { target: API, changeOrigin: true },
+      '/webhooks': { target: API, changeOrigin: true },
       '/socket.io': { target: API, changeOrigin: true, ws: true },
     },
   },

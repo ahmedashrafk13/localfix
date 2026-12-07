@@ -7,7 +7,7 @@ import { H, app, fakeFetch, login, request, startApp, stopApp, waitFor } from '.
 const { setUpstreamFetch, clearUpstreamCaches } = await import('../src/integrations/upstream.js');
 const { workAdvisory } = await import('../src/integrations/weather.js');
 const { nearestArea } = await import('../src/integrations/geocoding.js');
-const { analyzeWithRules, setAssistantClient } = await import('../src/services/assistant.js');
+const { analyzeWithRules, setAssistantClient, setAzureClient } = await import('../src/services/assistant.js');
 const { quantile, roundPrice, clearInsightsCache } = await import('../src/services/insights.js');
 const { setPushSender } = await import('../src/services/push.js');
 const { isPushServiceUrl } = await import('../src/routes/push.js');
@@ -22,6 +22,7 @@ after(stopApp);
 afterEach(() => {
   setUpstreamFetch(null);
   setAssistantClient(null);
+  setAzureClient(null);
   setPushSender(null);
   clearUpstreamCaches();
 });
@@ -358,6 +359,87 @@ describe('request assistant', () => {
     for (const create of answers) {
       setAssistantClient({ beta: { messages: { create } } });
       const res = await request(app).post('/api/assistant/describe').set(H).send({ text });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.engine, 'rules');
+      assert.equal(res.body.suggestion.category.slug, 'plumbing');
+    }
+  });
+});
+
+describe('photo assistant (Azure OpenAI)', () => {
+  const PHOTO = `data:image/jpeg;base64,${Buffer.from('fake-jpeg-bytes').toString('base64')}`;
+  const AZ = { endpoint: 'https://lf-test.openai.azure.com/', apiKey: 'az-key', deployment: 'gpt-4o', apiVersion: '2024-10-21' };
+  const answer =
+    (content, extra = {}) =>
+    async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) }, ...extra }] }),
+    });
+  const GOOD = {
+    categorySlug: 'plumbing',
+    title: 'Kitchen sink trap leaking',
+    urgency: 'today',
+    questions: ['Is the pipe PVC?', 'Can you close the valve?', 'How long has it leaked?'],
+    safetyNote: '',
+    confidence: 'high',
+    observations: 'A cracked white PVC trap under a steel sink with water pooling.',
+    description: 'The PVC trap under the kitchen sink is cracked and leaking into the cabinet.',
+    priceMax: 1500,
+    priceMin: 3500,
+  };
+  after(() => setAzureClient(null));
+
+  test('sends text and photos with a strict schema, and returns photo observations and a price', async () => {
+    let call;
+    setAzureClient(AZ, async (url, init) => {
+      call = { url, init, body: JSON.parse(init.body) };
+      return answer(GOOD)();
+    });
+    const res = await request(app)
+      .post('/api/assistant/describe')
+      .set(H)
+      .send({ text: '', images: [PHOTO, PHOTO] });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.engine, 'azure');
+    assert.equal(res.body.usedPhotos, true);
+    assert.equal(res.body.suggestion.category.slug, 'plumbing');
+    assert.match(res.body.suggestion.observations, /PVC trap/);
+    assert.deepEqual([res.body.suggestion.priceMin, res.body.suggestion.priceMax], [1500, 3500], 'a reversed range is put in order');
+
+    assert.equal(call.url, 'https://lf-test.openai.azure.com/openai/deployments/gpt-4o/chat/completions?api-version=2024-10-21');
+    assert.equal(call.init.headers['api-key'], 'az-key');
+    assert.equal(call.body.response_format.json_schema.strict, true);
+    const parts = call.body.messages[1].content;
+    assert.equal(parts.filter((p) => p.type === 'image_url').length, 2);
+    assert.match(parts[0].text, /<problem>\n\(no text; see the photos\)/);
+  });
+
+  test('validates photos and falls back to the rule engine when Azure fails', async () => {
+    setAzureClient(AZ, answer(GOOD));
+    const bad = await request(app)
+      .post('/api/assistant/describe')
+      .set(H)
+      .send({ images: ['data:text/html;base64,PGgxPg=='] });
+    assert.equal(bad.status, 400);
+    const tooMany = await request(app)
+      .post('/api/assistant/describe')
+      .set(H)
+      .send({ images: [PHOTO, PHOTO, PHOTO, PHOTO] });
+    assert.equal(tooMany.status, 400);
+    assert.equal((await request(app).post('/api/assistant/describe').set(H).send({})).status, 400, 'text or a photo is needed');
+
+    const failures = [
+      async () => ({ ok: false, status: 401, json: async () => ({ error: { code: '401' } }) }),
+      answer(GOOD, { finish_reason: 'content_filter' }),
+      answer({ categorySlug: 'plumbing' }),
+    ];
+    for (const f of failures) {
+      setAzureClient(AZ, f);
+      const res = await request(app)
+        .post('/api/assistant/describe')
+        .set(H)
+        .send({ text: 'The kitchen tap is leaking and the drain is blocked', images: [PHOTO] });
       assert.equal(res.status, 200);
       assert.equal(res.body.engine, 'rules');
       assert.equal(res.body.suggestion.category.slug, 'plumbing');

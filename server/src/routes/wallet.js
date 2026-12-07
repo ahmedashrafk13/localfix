@@ -9,6 +9,7 @@ import { TRANSACTION_TYPES } from '../models/Wallet.js';
 import { formatPKR } from '../services/marketplace.js';
 import { notifyAdmins } from '../services/notify.js';
 import { confirmTopupSession, createTopupSession, STRIPE_MIN_TOPUP, stripeEnabled } from '../integrations/stripe.js';
+import { createPayfastCheckout, getPayfastOrder, payfastEnabled } from '../integrations/payfast.js';
 import { chargeGateway, gatewayName, quotePromo } from '../services/payments.js';
 import { getSettings } from '../services/settings.js';
 import { getWallet, move, serializeTransaction } from '../services/wallet.js';
@@ -81,6 +82,8 @@ router.get('/', async (req, res) => {
     gateway: gatewayName(),
     // Card top-ups go through Stripe Checkout when it is configured.
     cardCheckout: stripeEnabled() ? 'stripe' : null,
+    // Cards, JazzCash, Easypaisa and bank go through PayFast's hosted checkout when it is configured.
+    payfast: payfastEnabled(),
   });
 });
 
@@ -104,6 +107,7 @@ const topupSchema = z.object({
 
 /** Add money to the wallet through the payment gateway (the sandbox gateway approves instantly). */
 router.post('/topup', writeLimiter, validate(topupSchema), async (req, res) => {
+  if (payfastEnabled() && !(req.body.method === 'card' && stripeEnabled())) throw badRequest('Top-ups go through PayFast checkout. Use POST /wallet/payfast.');
   if (req.body.method === 'card' && stripeEnabled()) throw badRequest('Card top-ups go through secure checkout. Use POST /wallet/checkout.');
   const { maxTopup } = await getSettings();
   if (req.body.amount > maxTopup) throw badRequest(`You can add up to ${formatPKR(maxTopup)} at a time.`, { amount: `Maximum ${formatPKR(maxTopup)}.` });
@@ -137,6 +141,31 @@ router.get('/checkout/:sessionId', async (req, res) => {
   const result = await confirmTopupSession(req.params.sessionId, req.user._id);
   const wallet = await getWallet(req.user._id);
   res.json({ ...result, balance: wallet.balance });
+});
+
+/* ---------- Top-ups through PayFast hosted checkout (when configured) ---------- */
+
+const payfastSchema = z.object({
+  amount: z.coerce.number().int('Enter a whole number of rupees.').min(100, 'The minimum top-up is Rs 100.'),
+  method: z.enum(['card', 'jazzcash', 'easypaisa', 'bank']).default('card'),
+});
+
+/** Starts a PayFast checkout. The browser posts the returned fields to `action`. */
+router.post('/payfast', writeLimiter, validate(payfastSchema), async (req, res) => {
+  if (!payfastEnabled()) throw badRequest('PayFast checkout is not configured on this server.');
+  const { maxTopup } = await getSettings();
+  if (req.body.amount > maxTopup) throw badRequest(`You can add up to ${formatPKR(maxTopup)} at a time.`, { amount: `Maximum ${formatPKR(maxTopup)}.` });
+  const checkout = await createPayfastCheckout(req.user, req.body.amount, req.body.method);
+  res.status(201).json(checkout);
+});
+
+/** Status of a PayFast basket, for the Wallet page after the redirect back. */
+router.get('/payfast/:basketId', async (req, res) => {
+  if (!/^LF[A-Z0-9]{8,30}$/.test(req.params.basketId)) throw badRequest('Unknown payment.');
+  const order = await getPayfastOrder(req.params.basketId, req.user._id);
+  if (!order) throw badRequest('Unknown payment.');
+  const wallet = await getWallet(req.user._id);
+  res.json({ ...order, balance: wallet.balance });
 });
 
 router.post(

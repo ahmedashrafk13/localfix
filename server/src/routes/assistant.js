@@ -19,16 +19,29 @@ const assistantLimiter = rateLimit({
   message: { error: { message: 'You are using the assistant very quickly. Please wait a minute.' } },
 });
 
-const describeSchema = z.object({
-  text: z.string().trim().min(10, 'Describe the problem in at least 10 characters.').max(1500, 'Keep the description under 1,500 characters.'),
-});
+// Photos arrive as small data URLs (the browser downsizes them to about 1024 px JPEG first).
+const imageSchema = z
+  .string()
+  .max(1_500_000, 'Each photo must be under about 1 MB.')
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Photos must be JPEG, PNG or WebP.');
 
-/** Suggests a category, title, urgency and follow-up questions from a free-text problem description. */
+const describeSchema = z
+  .object({
+    text: z.string().trim().max(1500, 'Keep the description under 1,500 characters.').default(''),
+    images: z.array(imageSchema).max(3, 'Attach up to 3 photos.').default([]),
+  })
+  .refine((b) => b.text.length >= 10 || b.images.length > 0, { message: 'Describe the problem in at least 10 characters, or add a photo.', path: ['text'] });
+
+/** Suggests a category, title, urgency and follow-up questions from the customer's words and photos. */
 router.post('/describe', assistantLimiter, validate(describeSchema), async (req, res) => {
   const categories = await Category.find({ active: true }).sort({ order: 1, name: 1 }).lean();
-  const { categorySlug, source, ...suggestion } = await analyzeProblem(req.body.text, categories);
+  const { categorySlug, source, ...suggestion } = await analyzeProblem(req.body.text, categories, req.body.images);
   const category = categories.find((c) => c.slug === categorySlug) || null;
-  res.json({ suggestion: { ...suggestion, category: category ? serializeCategory(category) : null }, engine: source });
+  res.json({
+    suggestion: { ...suggestion, category: category ? serializeCategory(category) : null },
+    engine: source,
+    usedPhotos: source === 'azure' && req.body.images.length > 0,
+  });
 });
 
 export default router;

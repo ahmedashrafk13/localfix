@@ -102,6 +102,10 @@ export const schemas = {
       questions: { type: 'array', maxItems: 4, items: { type: 'string' }, description: 'Details a provider needs before quoting.' },
       safetyNote: { type: 'string', description: 'What to do right now when the situation is dangerous, otherwise empty.' },
       confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+      observations: { type: 'string', description: 'Azure engine only: what the photos show.' },
+      description: { type: 'string', description: 'Azure engine only: a description a provider can price from.' },
+      priceMin: { type: ['integer', 'null'], description: 'Azure engine only: rough fair price, PKR.' },
+      priceMax: { type: ['integer', 'null'] },
     },
   },
   PriceInsight: {
@@ -263,12 +267,12 @@ export const paths = {
     post: {
       tags: ['Assistant'],
       summary: 'Suggest request details from a description',
-      description: 'Limited to 10 calls per minute per client. `engine` says which engine answered.',
+      description: 'Limited to 10 calls per minute per client. `engine` says which engine answered: Azure OpenAI (reads photos too), Claude, or the built-in rules. Send at least 10 characters of text or one photo.',
       operationId: 'describeProblem',
       security: [],
-      requestBody: { required: true, content: json({ type: 'object', required: ['text'], properties: { text: { type: 'string', minLength: 10, maxLength: 1500 } } }) },
+      requestBody: { required: true, content: json({ type: 'object', properties: { text: { type: 'string', maxLength: 1500 }, images: { type: 'array', maxItems: 3, items: { type: 'string', description: 'data:image/jpeg|png|webp;base64,... (about 1 MB at most)' } } } }) },
       responses: {
-        200: { description: 'The suggestion.', content: json({ type: 'object', properties: { suggestion: ref('AssistantSuggestion'), engine: { type: 'string', enum: ['claude', 'rules'] } } }) },
+        200: { description: 'The suggestion.', content: json({ type: 'object', properties: { suggestion: ref('AssistantSuggestion'), engine: { type: 'string', enum: ['azure', 'claude', 'rules'] }, usedPhotos: { type: 'boolean' } } }) },
         400: err('BadRequest'),
         429: err('TooManyRequests'),
       },

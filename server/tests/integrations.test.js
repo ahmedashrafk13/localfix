@@ -10,6 +10,8 @@ const { env } = await import('../src/config/env.js');
 const { ProcessedEvent, Transaction, User } = await import('../src/models/index.js');
 const { setStripeClient } = await import('../src/integrations/stripe.js');
 const { setSmsVerifier, toE164Pk } = await import('../src/integrations/twilio.js');
+const { setPayfastConfig, setPayfastFetch, validationHash } = await import('../src/integrations/payfast.js');
+const { PayfastOrder } = await import('../src/models/index.js');
 
 let app;
 before(async () => {
@@ -160,6 +162,117 @@ describe('Stripe Checkout card top-ups', () => {
   test('the webhook endpoint is hidden when Stripe is not configured', async () => {
     const res = await request(app).post('/webhooks/stripe').set('Content-Type', 'application/json').send('{}');
     assert.equal(res.status, 404);
+  });
+});
+
+describe('PayFast hosted checkout top-ups', () => {
+  const CFG = { merchantId: '102', securedKey: 'secret-key', merchantName: 'LocalFix', base: 'https://ipguat.apps.net.pk' };
+  const tokenCalls = [];
+  const fakeFetch = async (url, init) => {
+    tokenCalls.push({ url, body: Object.fromEntries(new URLSearchParams(init.body)) });
+    return { ok: true, status: 200, json: async () => ({ ACCESS_TOKEN: 'tok-123', MERCHANT_ID: '102' }) };
+  };
+  const enable = () => {
+    setPayfastConfig(CFG);
+    setPayfastFetch(fakeFetch);
+  };
+  const disable = () => {
+    setPayfastConfig(null);
+    setPayfastFetch(null);
+  };
+  const callback = (basketId, errCode, extra = {}) => ({
+    basket_id: basketId,
+    err_code: errCode,
+    transaction_id: 'T-9',
+    validation_hash: validationHash(basketId, errCode, CFG),
+    ...extra,
+  });
+
+  test('is reported as unavailable until PayFast is configured', async () => {
+    disable();
+    const ayesha = await login('ayesha@localfix.test');
+    assert.equal((await ayesha.get('/api/wallet')).body.payfast, false);
+    assert.equal((await ayesha.post('/api/wallet/payfast').set(H).send({ amount: 500 })).status, 400);
+    assert.equal((await request(app).post('/webhooks/payfast').send({})).status, 404);
+  });
+
+  test('starts a checkout with a token and the form PayFast expects', async () => {
+    enable();
+    try {
+      const ayesha = await login('ayesha@localfix.test');
+      assert.equal((await ayesha.get('/api/wallet')).body.payfast, true);
+      assert.equal((await ayesha.post('/api/wallet/topup').set(H).send({ amount: 500, method: 'jazzcash' })).status, 400, 'sandbox top-ups are off');
+      const res = await ayesha.post('/api/wallet/payfast').set(H).send({ amount: 1500, method: 'jazzcash' });
+      assert.equal(res.status, 201);
+      assert.equal(res.body.action, 'https://ipguat.apps.net.pk/Ecommerce/api/Transaction/PostTransaction');
+      const call = tokenCalls.at(-1);
+      assert.match(call.url, /GetAccessToken$/);
+      assert.deepEqual(
+        [call.body.MERCHANT_ID, call.body.SECURED_KEY, call.body.TXNAMT, call.body.BASKET_ID],
+        ['102', 'secret-key', '1500.00', res.body.basketId]
+      );
+      const f = res.body.fields;
+      assert.equal(f.TOKEN, 'tok-123');
+      assert.equal(f.TXNAMT, '1500.00');
+      assert.equal(f.BASKET_ID, res.body.basketId);
+      assert.match(f.SUCCESS_URL, /\/payments\/payfast\/return\?outcome=success$/);
+      assert.match(f.CHECKOUT_URL, /\/webhooks\/payfast$/);
+      assert.equal(f.SECURED_KEY, undefined, 'the secured key never reaches the browser');
+      const order = await PayfastOrder.findOne({ basketId: res.body.basketId });
+      assert.equal(order.amount, 1500);
+      assert.equal(order.status, 'pending');
+    } finally {
+      disable();
+    }
+  });
+
+  test('credits exactly once across the IPN and the return, and rejects forged callbacks', async () => {
+    enable();
+    try {
+      const ayesha = await login('ayesha@localfix.test');
+      const start = await balance(ayesha);
+      const { body } = await ayesha.post('/api/wallet/payfast').set(H).send({ amount: 2000, method: 'easypaisa' });
+      const id = body.basketId;
+
+      const forged = { basket_id: id, err_code: '000', validation_hash: 'deadbeef' };
+      assert.equal((await request(app).post('/webhooks/payfast').type('form').send(forged)).status, 400);
+      const wrongAmount = callback(id, '000', { transaction_amount: '99999' });
+      assert.equal((await request(app).post('/webhooks/payfast').type('form').send(wrongAmount)).status, 400);
+      assert.equal(await balance(ayesha), start);
+
+      assert.equal((await request(app).post('/webhooks/payfast').type('form').send(callback(id, '000'))).status, 200);
+      assert.equal((await request(app).post('/webhooks/payfast').type('form').send(callback(id, '000'))).status, 200, 'retries are acknowledged');
+      const back = await request(app).get('/payments/payfast/return').query(callback(id, '000'));
+      assert.equal(back.status, 303);
+      assert.match(back.headers.location, new RegExp(`/wallet\\?payfast=success&basket=${id}$`));
+
+      assert.equal(await balance(ayesha), start + 2000);
+      assert.equal(await ProcessedEvent.countDocuments({ key: `payfast:${id}` }), 1);
+      const status = await ayesha.get(`/api/wallet/payfast/${id}`);
+      assert.deepEqual([status.body.status, status.body.amount], ['paid', 2000]);
+      const tariq = await login('tariq@localfix.test');
+      assert.equal((await tariq.get(`/api/wallet/payfast/${id}`)).status, 400, 'only the owner can read it');
+    } finally {
+      disable();
+    }
+  });
+
+  test('a failed payment credits nothing and is shown as failed', async () => {
+    enable();
+    try {
+      const ayesha = await login('ayesha@localfix.test');
+      const start = await balance(ayesha);
+      const { body } = await ayesha.post('/api/wallet/payfast').set(H).send({ amount: 700 });
+      const back = await request(app)
+        .get('/payments/payfast/return')
+        .query(callback(body.basketId, '97', { err_msg: 'Insufficient balance' }));
+      assert.match(back.headers.location, /payfast=failed/);
+      assert.equal(await balance(ayesha), start);
+      const status = await ayesha.get(`/api/wallet/payfast/${body.basketId}`);
+      assert.deepEqual([status.body.status, status.body.message], ['failed', 'Insufficient balance']);
+    } finally {
+      disable();
+    }
   });
 });
 

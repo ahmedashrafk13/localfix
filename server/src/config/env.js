@@ -77,6 +77,12 @@ export const env = {
   // --- AI request assistant (optional). Without a key the built-in rule engine answers instead. ---
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '',
   AI_MODEL: process.env.AI_MODEL || 'claude-opus-5-5',
+  // Azure OpenAI (optional, tried first): reads the customer's photos too. Needs a vision-capable
+  // deployment such as gpt-4o or gpt-4.1. Endpoint looks like https://<resource>.openai.azure.com
+  AZURE_OPENAI_ENDPOINT: isTest ? '' : process.env.AZURE_OPENAI_ENDPOINT || '',
+  AZURE_OPENAI_API_KEY: isTest ? '' : process.env.AZURE_OPENAI_API_KEY || '',
+  AZURE_OPENAI_DEPLOYMENT: process.env.AZURE_OPENAI_DEPLOYMENT || '',
+  AZURE_OPENAI_API_VERSION: process.env.AZURE_OPENAI_API_VERSION || '2024-10-21',
 
   // --- Sign in with Google (optional). The button appears only when a client id is set. ---
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
@@ -98,6 +104,13 @@ export const env = {
   // --- Payments: Stripe Checkout for card top-ups (optional; sandbox gateway when unset) ---
   STRIPE_SECRET_KEY: isTest ? '' : process.env.STRIPE_SECRET_KEY || '',
   STRIPE_WEBHOOK_SECRET: isTest ? '' : process.env.STRIPE_WEBHOOK_SECRET || '',
+
+  // --- Payments: PayFast Pakistan hosted checkout (cards, JazzCash, Easypaisa, bank; optional) ---
+  PAYFAST_MERCHANT_ID: isTest ? '' : process.env.PAYFAST_MERCHANT_ID || '',
+  PAYFAST_SECURED_KEY: isTest ? '' : process.env.PAYFAST_SECURED_KEY || '',
+  PAYFAST_MERCHANT_NAME: process.env.PAYFAST_MERCHANT_NAME || 'LocalFix',
+  // UAT (sandbox) by default; live is https://ipg1.apps.net.pk (confirm with PayFast).
+  PAYFAST_BASE_URL: (process.env.PAYFAST_BASE_URL || 'https://ipguat.apps.net.pk').replace(/\/$/, ''),
 
   // --- SMS: Twilio Verify for phone numbers (optional; development codes when unset) ---
   TWILIO_ACCOUNT_SID: isTest ? '' : process.env.TWILIO_ACCOUNT_SID || '',

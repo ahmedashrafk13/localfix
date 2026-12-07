@@ -11,6 +11,7 @@ const obj = (properties, required) => ({ type: 'object', properties, ...(require
 const str = (extra = {}) => ({ type: 'string', ...extra });
 const int = (extra = {}) => ({ type: 'integer', ...extra });
 const bool = { type: 'boolean' };
+const num = (extra = {}) => ({ type: 'number', ...extra });
 const money = { type: 'integer', description: 'Whole Pakistani rupees.' };
 const pathParam = (name, description) => ({ name, in: 'path', required: true, description, schema: ref('ObjectId') });
 const pageParams = [
@@ -61,6 +62,23 @@ export const tags = [
 ];
 
 export const schemas = {
+  LiveLocation: {
+    type: ['object', 'null'],
+    description: 'Latest position of the provider while on the way, with the road ETA to the job.',
+    properties: {
+      requestId: str(),
+      lat: num(),
+      lng: num(),
+      accuracy: { type: ['number', 'null'], description: 'GPS accuracy in metres.' },
+      heading: { type: ['number', 'null'] },
+      at: str({ format: 'date-time' }),
+      etaMin: { type: ['integer', 'null'] },
+      distanceKm: { type: ['number', 'null'] },
+      etaSource: str({ enum: ['osrm', 'estimate'] }),
+      route: { type: ['array', 'null'], items: { type: 'array', items: num() }, description: '[lat, lng] pairs of the road route.' },
+      nearby: { ...bool, description: 'Within about 100 m of the job.' },
+    },
+  },
   Payment: obj({
     id: ref('ObjectId'),
     method: str({ enum: ['wallet', 'cash'] }),
@@ -358,6 +376,25 @@ export const paths = {
       errors: [400, 401, 403],
     }),
   },
+  '/wallet/payfast': {
+    post: op('Wallet', 'startPayfastCheckout', 'Start a top-up on PayFast hosted checkout', {
+      description:
+        'Available when the server has PAYFAST_MERCHANT_ID and PAYFAST_SECURED_KEY. Gets a one-time access token from PayFast and returns the form the browser posts to PayFast, where the customer pays by card, JazzCash, Easypaisa or bank account. PayFast returns the customer to /payments/payfast/return and notifies /webhooks/payfast; both verify validation_hash and credit the stored amount exactly once per basket.',
+      roles: ['customer', 'provider'],
+      body: obj({ amount: { ...money, minimum: 100 }, method: str({ enum: ['card', 'jazzcash', 'easypaisa', 'bank'] }) }, ['amount']),
+      ok: [201, 'Checkout form to post to PayFast.', obj({ basketId: str(), action: str({ format: 'uri' }), fields: obj({}) })],
+      errors: [400, 401, 403, 429],
+    }),
+  },
+  '/wallet/payfast/{basketId}': {
+    get: op('Wallet', 'getPayfastCheckout', 'Status of a PayFast top-up', {
+      description: 'Shows whether a PayFast basket of the caller is pending, paid or failed, with the wallet balance.',
+      roles: ['customer', 'provider'],
+      params: [{ name: 'basketId', in: 'path', required: true, description: 'Basket id returned when the checkout started.', schema: str({ pattern: '^LF[A-Z0-9]{8,30}$' }) }],
+      ok: [200, 'Basket state and the wallet balance.', obj({ basketId: str(), status: str({ enum: ['pending', 'paid', 'failed'] }), amount: money, method: str(), message: str(), balance: money })],
+      errors: [400, 401, 403],
+    }),
+  },
   '/wallet/promo/check': {
     post: op('Wallet', 'checkPromo', 'Check a promo code', {
       roles: ['customer', 'provider'],
@@ -416,6 +453,23 @@ export const paths = {
       body: obj({ step: str({ enum: ['on_the_way', 'arrived', 'working'] }) }, ['step']),
       ok: [200, 'The updated request.', ref('RequestEnvelope')],
       errors: [400, 401, 403, 404, 409],
+    }),
+  },
+  '/requests/{id}/location': {
+    post: op('Jobs', 'shareLocation', 'Share the provider\'s live position while on the way', {
+      description:
+        'Sent by the provider\'s browser every few seconds while progress is on_the_way. The server keeps only the latest point, computes the road ETA (OSRM, refreshed about every 30 s), pushes `job:location` to the customer over Socket.IO, and notifies the customer once when the provider is about 5 minutes away. The point is deleted when the provider arrives.',
+      roles: ['provider'],
+      params: [requestId],
+      body: obj({ lat: num(), lng: num(), accuracy: num(), heading: num(), speed: num() }, ['lat', 'lng']),
+      ok: [200, 'The live state the customer now sees.', obj({ live: ref('LiveLocation') })],
+      errors: [400, 401, 403, 404, 409],
+    }),
+    get: op('Jobs', 'getLocation', 'Where the provider is now, with the ETA', {
+      description: `${partyNote} Null when the provider is not on the way or the last position is older than 10 minutes.`,
+      params: [requestId],
+      ok: [200, 'The live state.', obj({ live: ref('LiveLocation') })],
+      errors: [401, 403, 404],
     }),
   },
   '/requests/{id}/reschedule': {

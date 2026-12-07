@@ -52,7 +52,17 @@ export function RealtimeProvider({ children }) {
       const dispatch = (event) => (payload) => {
         for (const fn of handlers.current.get(event) || []) fn(payload);
       };
-      const events = ['message:new', 'message:removed', 'typing', 'conversation:read', 'offer:new', 'request:new', 'request:updated', 'account:updated'];
+      const events = [
+        'message:new',
+        'message:removed',
+        'typing',
+        'conversation:read',
+        'offer:new',
+        'request:new',
+        'request:updated',
+        'account:updated',
+        'job:location',
+      ];
       const bound = events.map((e) => [e, dispatch(e)]);
       bound.forEach(([e, fn]) => socket.on(e, fn));
 

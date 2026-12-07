@@ -30,6 +30,8 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
   const [busy, setBusy] = useState(false);
   // 'stripe' when the server has Stripe Checkout configured for card payments.
   const [cardCheckout, setCardCheckout] = useState(null);
+  // true when the server has PayFast configured (cards, JazzCash, Easypaisa, bank).
+  const [payfast, setPayfast] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +41,11 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
     let alive = true;
     api
       .get('/wallet')
-      .then((w) => alive && setCardCheckout(w.cardCheckout || null))
+      .then((w) => {
+        if (!alive) return;
+        setCardCheckout(w.cardCheckout || null);
+        setPayfast(Boolean(w.payfast));
+      })
       .catch(() => {});
     return () => {
       alive = false;
@@ -47,6 +53,7 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
   }, [open, suggested]);
 
   const viaStripe = method === 'card' && cardCheckout === 'stripe';
+  const viaPayfast = payfast && !viaStripe;
 
   const submit = async (e) => {
     e?.preventDefault();
@@ -61,6 +68,28 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
         // Card details are entered on Stripe's hosted page; the wallet is credited when Stripe confirms.
         const session = await api.post('/wallet/checkout', { amount: value });
         window.location.assign(session.url);
+      } catch (err) {
+        setError(err.fields?.amount || err.message);
+        setBusy(false);
+      }
+      return;
+    }
+    if (viaPayfast) {
+      try {
+        // PayFast hosts the payment page; the browser posts the signed fields there.
+        const checkout = await api.post('/wallet/payfast', { amount: value, method });
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = checkout.action;
+        for (const [name, val] of Object.entries(checkout.fields)) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = val;
+          form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
       } catch (err) {
         setError(err.fields?.amount || err.message);
         setBusy(false);
@@ -91,13 +120,17 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
             Cancel
           </Button>
           <Button onClick={submit} loading={busy}>
-            {viaStripe
-              ? Number(amount) >= 200
-                ? `Pay ${pkr(amount)} by card`
+            {viaPayfast
+              ? Number(amount) >= 100
+                ? `Pay ${pkr(amount)} with PayFast`
                 : 'Continue to payment'
-              : Number(amount) >= 100
-                ? `Add ${pkr(amount)}`
-                : 'Add money'}
+              : viaStripe
+                ? Number(amount) >= 200
+                  ? `Pay ${pkr(amount)} by card`
+                  : 'Continue to payment'
+                : Number(amount) >= 100
+                  ? `Add ${pkr(amount)}`
+                  : 'Add money'}
           </Button>
         </>
       }
@@ -121,7 +154,12 @@ export function TopUpModal({ open, onClose, onDone, suggested, maxTopup = 200000
           ))}
         </div>
         <ChoiceChips legend="Pay with" name="topup-method" value={method} onChange={setMethod} options={METHODS} />
-        {viaStripe ? (
+        {viaPayfast ? (
+          <InlineAlert tone="info" icon={LockKeyIcon} title="Secure payment by PayFast">
+            You will pay on PayFast's page with your card, JazzCash, Easypaisa or bank account, then come straight back here. LocalFix never sees your card or
+            wallet PIN.
+          </InlineAlert>
+        ) : viaStripe ? (
           <InlineAlert tone="info" icon={LockKeyIcon} title="Secure card payment by Stripe">
             You will enter your card on Stripe's payment page and come straight back here. LocalFix never sees your card number.
           </InlineAlert>
