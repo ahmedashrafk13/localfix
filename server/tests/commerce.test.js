@@ -591,14 +591,13 @@ describe('personal lists, blocking and preferences', () => {
     assert.equal((await customer.post(`/api/requests/${id}/invite`).set(H).send({ providerId: providers[0].id })).body.alreadyInvited, true);
   });
 
-  test('notification preferences and language are saved per person', async () => {
+  test('notification preferences are saved per person', async () => {
     const { agent } = await newCustomer();
     const res = await agent
       .patch('/api/users/me/preferences')
       .set(H)
-      .send({ email: { offers: false }, push: { messages: false }, locale: 'ur' });
+      .send({ email: { offers: false }, push: { messages: false } });
     assert.equal(res.status, 200);
-    assert.equal(res.body.user.locale, 'ur');
     assert.equal(res.body.user.notificationPrefs.email.offers, false);
     assert.equal(res.body.user.notificationPrefs.email.jobs, true, 'other groups keep their value');
     assert.equal(res.body.user.notificationPrefs.push.messages, false);

@@ -32,12 +32,12 @@ const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
 const guest = await browser.newContext(desktop);
 const g = await guest.newPage();
 await shot(g, '/', 'home');
-await shot(g, '/requests', 'browse-requests');
 await guest.close();
 
 const customer = await browser.newContext(desktop);
 const c = await login(customer, 'ayesha@localfix.test', 'Demo@1234');
 await shot(c, '/dashboard', 'customer-dashboard');
+await shot(c, '/requests', 'browse-requests');
 await c.goto(`${base}/customer/requests`);
 const link = await c.locator('a[href^="/requests/"]').first().getAttribute('href');
 await shot(c, link, 'compare-offers', { scrollTo: 'Compare offers' });
@@ -51,7 +51,7 @@ await shot(a, '/admin/finance', 'admin-finance');
 await admin.close();
 
 const dark = await browser.newContext({ ...desktop, colorScheme: 'dark' });
-await shot(await dark.newPage(), '/requests', 'dark-mode');
+await shot(await login(dark, 'ayesha@localfix.test', 'Demo@1234'), '/requests', 'dark-mode');
 await dark.close();
 
 const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

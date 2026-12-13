@@ -1,11 +1,10 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { requireAuth } from '../middleware/auth.js';
-import { authLimiter } from '../middleware/security.js';
+import { authLimiter, loginAccountLimiter, twoFactorAccountLimiter } from '../middleware/security.js';
 import { validate } from '../middleware/validate.js';
 import { Category } from '../models/Category.js';
 import { Session } from '../models/Session.js';
@@ -18,7 +17,7 @@ import { disconnectUser } from '../socket/index.js';
 import { assertObjectId, badRequest, conflict, forbidden, notFound, unauthorized } from '../utils/http.js';
 import { resetEmail, sendMail, verificationEmail } from '../utils/mailer.js';
 import { selfUser } from '../utils/serialize.js';
-import { createOneTimeToken, hashToken } from '../utils/tokens.js';
+import { createOneTimeToken, hashToken, signTwoFactorTicket, verifyTwoFactorTicket } from '../utils/tokens.js';
 import { generateBackupCodes, generateSecret, otpauthUrl, verifyTotp } from '../utils/totp.js';
 
 const router = Router();
@@ -137,7 +136,7 @@ function assertNotSuspended(user) {
   }
 }
 
-router.post('/login', authLimiter, validate(loginSchema), async (req, res) => {
+router.post('/login', authLimiter, loginAccountLimiter, validate(loginSchema), async (req, res) => {
   const user = await User.findOne({ email: req.body.email }).select('+passwordHash');
   // Same message for unknown email and wrong password, so accounts cannot be enumerated.
   if (!user || !(await user.comparePassword(req.body.password))) throw unauthorized('Incorrect email or password.');
@@ -145,7 +144,7 @@ router.post('/login', authLimiter, validate(loginSchema), async (req, res) => {
 
   if (user.twoFactor?.enabled) {
     // The password was right, but the session only starts once the authenticator code is checked.
-    const ticket = jwt.sign({ sub: user._id.toString(), purpose: '2fa', tv: user.tokenVersion || 0 }, env.JWT_SECRET, { expiresIn: '5m' });
+    const ticket = signTwoFactorTicket(user);
     return res.json({ twoFactorRequired: true, ticket });
   }
   user.lastSeenAt = new Date();
@@ -212,8 +211,11 @@ router.post('/reset-password', authLimiter, validate(z.object({ token: z.string(
   await user.save();
   await revokeAllSessions(user._id);
   disconnectUser(user._id);
-  if (user.status === 'active') await startSession(req, res, user, 'reset');
-  res.json({ ok: true, user: user.status === 'active' ? selfUser(user) : null });
+  // With two-step verification on, the emailed link alone must not open a session: the user signs in
+  // with the new password and an authenticator code, so a compromised inbox is not enough.
+  const signIn = user.status === 'active' && !user.twoFactor?.enabled;
+  if (signIn) await startSession(req, res, user, 'reset');
+  res.json({ ok: true, user: signIn ? selfUser(user) : null, ...(user.twoFactor?.enabled ? { twoFactorRequired: true } : {}) });
 });
 
 router.patch(
@@ -286,10 +288,26 @@ router.post('/google', authLimiter, validate(googleSchema), async (req, res) => 
     await welcome(user);
   } else {
     assertNotSuspended(user);
+    // Pre-account takeover guard: someone may have signed up with this address without ever proving
+    // they own it. Google has now proved who does, so whatever that unverified sign-up set (password,
+    // two-step verification, open sessions) is wiped before the accounts are linked.
+    const unclaimed = !user.emailVerified;
+    if (unclaimed) {
+      await user.setPassword(crypto.randomBytes(32).toString('hex'));
+      user.hasPassword = false;
+      user.twoFactor = { enabled: false };
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+    }
     if (!user.googleId) user.googleId = profile.googleId;
     user.emailVerified = true;
     user.lastSeenAt = new Date();
     await user.save();
+    if (unclaimed) {
+      await revokeAllSessions(user._id);
+      disconnectUser(user._id);
+    }
+    // Google proves the email, not the second factor the user chose for LocalFix.
+    if (user.twoFactor?.enabled) return res.json({ twoFactorRequired: true, ticket: signTwoFactorTicket(user) });
   }
   await startSession(req, res, user, 'google');
   res.status(created ? 201 : 200).json({ user: selfUser(user), created });
@@ -300,15 +318,15 @@ router.post('/google', authLimiter, validate(googleSchema), async (req, res) => 
 router.post(
   '/2fa/verify',
   authLimiter,
+  twoFactorAccountLimiter,
   validate(z.object({ ticket: z.string().min(20).max(600), code: z.string().trim().min(6).max(12) })),
   async (req, res) => {
     let payload;
     try {
-      payload = jwt.verify(req.body.ticket, env.JWT_SECRET);
+      payload = verifyTwoFactorTicket(req.body.ticket);
     } catch {
       throw unauthorized('That sign-in attempt has expired. Enter your password again.');
     }
-    if (payload.purpose !== '2fa') throw unauthorized('That sign-in attempt is not valid.');
     const user = await User.findById(payload.sub).select('+twoFactor.secret +twoFactor.backupCodes');
     if (!user || (user.tokenVersion || 0) !== (payload.tv || 0) || !user.twoFactor?.enabled) throw unauthorized('That sign-in attempt is not valid.');
     assertNotSuspended(user);

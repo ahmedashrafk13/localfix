@@ -112,3 +112,26 @@ export function useDismiss(ref, open, onClose) {
     };
   }, [ref, open, onClose]);
 }
+
+/**
+ * Type-ahead data for a search box: GETs `path` with `params` a moment after typing stops,
+ * cancels the previous call, and returns null until `params.q` has `minLength` characters.
+ */
+export function useSuggestions(path, params, { minLength = 2, enabled = true, delay = 250 } = {}) {
+  const key = useDebounce(JSON.stringify(params || {}), delay);
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    const p = JSON.parse(key);
+    if (!enabled || String(p.q ?? '').trim().length < minLength) {
+      setData(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    api
+      .get(path, p, { signal: controller.signal })
+      .then(setData)
+      .catch(() => {});
+    return () => controller.abort();
+  }, [path, key, enabled, minLength]);
+  return data;
+}

@@ -47,6 +47,8 @@ export const env = {
   SEED_ASSETS: path.resolve(SERVER_ROOT, 'seed-assets'),
   SEED_PRIVATE: path.resolve(SERVER_ROOT, 'seed-private'),
   AUTO_SEED: flag('AUTO_SEED', true),
+  // Password for the seeded admin account in production (the published demo password is used only in development).
+  SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || '',
   hasSmtp,
   SMTP_HOST: process.env.SMTP_HOST || '',
   SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
@@ -100,6 +102,11 @@ export const env = {
   // Sentry error tracking (optional). Off unless a DSN is configured; never on in tests.
   SENTRY_DSN: isTest ? '' : process.env.SENTRY_DSN || '',
   SENTRY_TRACES_SAMPLE_RATE: Number(process.env.SENTRY_TRACES_SAMPLE_RATE) || 0,
+
+  // --- Payments: the built-in sandbox gateway approves every top-up instantly (no money changes hands).
+  // On by default in development and tests; OFF in production, where it would let anyone mint wallet
+  // balance and withdraw it as a provider. Set SANDBOX_PAYMENTS=true only on a demo deployment.
+  SANDBOX_PAYMENTS: flag('SANDBOX_PAYMENTS', !isProd),
 
   // --- Payments: Stripe Checkout for card top-ups (optional; sandbox gateway when unset) ---
   STRIPE_SECRET_KEY: isTest ? '' : process.env.STRIPE_SECRET_KEY || '',

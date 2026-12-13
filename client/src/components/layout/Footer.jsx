@@ -1,8 +1,6 @@
 import { ClockIcon, EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, SealCheckIcon, ShieldCheckIcon, StarIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { Logo } from '../ui/Logo.jsx';
-import { tr } from '../../lib/i18n.jsx';
-import { LanguageSwitch } from './LanguageSwitch.jsx';
 
 const columns = [
   {
@@ -18,7 +16,7 @@ const columns = [
     title: 'For providers',
     links: [
       { to: '/register?role=provider', label: 'Become a provider' },
-      { to: '/requests', label: 'Browse open requests' },
+      { to: '/provider/requests', label: 'Find work' },
       { to: '/faq#providers', label: 'Provider FAQ' },
       { to: '/safety', label: 'Verification and safety' },
     ],
@@ -42,9 +40,8 @@ export function Footer() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            {tr('Post a repair job, compare offers from verified local providers, and hire with confidence. Serving Islamabad and Rawalpindi.')}
+            Post a repair job, compare offers from verified local providers, and hire with confidence. Serving Islamabad and Rawalpindi.
           </p>
-          <LanguageSwitch variant="text" className="mt-4" />
           <ul className="mt-5 space-y-1.5 text-[0.82rem] text-ink-2">
             <li className="flex items-center gap-2">
               <SealCheckIcon size={15} aria-hidden="true" /> ID-verified providers
@@ -60,12 +57,12 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="eyebrow">{tr(col.title)}</h2>
+              <h2 className="eyebrow">{col.title}</h2>
               <ul className="mt-3 space-y-1">
                 {col.links.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="inline-flex min-h-9 items-center text-sm text-muted transition-colors hover:text-ink">
-                      {tr(l.label)}
+                      {l.label}
                     </Link>
                   </li>
                 ))}
@@ -73,7 +70,7 @@ export function Footer() {
             </nav>
           ))}
           <div>
-            <h2 className="eyebrow">{tr('Support')}</h2>
+            <h2 className="eyebrow">{'Support'}</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li>
                 <a href="mailto:support@localfix.test" className="inline-flex items-center gap-2 hover:text-ink">

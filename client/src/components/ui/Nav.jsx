@@ -1,6 +1,5 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { NavLink } from 'react-router';
-import { tr } from '../../lib/i18n.jsx';
 
 /** Tabs. With `to` on each item they are links (URL-driven), otherwise buttons. */
 export function Tabs({ items, value, onChange, label = 'Sections', className = '' }) {
@@ -21,14 +20,14 @@ export function Tabs({ items, value, onChange, label = 'Sections', className = '
           if (item.to) {
             return (
               <NavLink key={item.value} to={item.to} end role="tab" aria-selected={active} className={cls}>
-                {tr(item.label)}
+                {item.label}
                 {count}
               </NavLink>
             );
           }
           return (
             <button key={item.value} type="button" role="tab" aria-selected={active} className={cls} onClick={() => onChange(item.value)}>
-              {tr(item.label)}
+              {item.label}
               {count}
             </button>
           );
@@ -84,8 +83,8 @@ export function PageHeader({ title, description, actions, children }) {
   return (
     <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[1.6rem] font-bold leading-tight text-ink sm:text-[1.95rem]">{tr(title)}</h1>
-        {description && <p className="mt-1.5 max-w-[65ch] text-muted">{tr(description)}</p>}
+        <h1 className="text-[1.6rem] font-bold leading-tight text-ink sm:text-[1.95rem]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-[65ch] text-muted">{description}</p>}
         {children}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

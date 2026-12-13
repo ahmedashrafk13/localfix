@@ -22,6 +22,7 @@ import push from './push.js';
 import reports from './reports.js';
 import requestExtras from './requestExtras.js';
 import requests from './requests.js';
+import suggest from './suggest.js';
 import users from './users.js';
 import wallet from './wallet.js';
 import { markRouteBase } from '../utils/metrics.js';
@@ -55,6 +56,7 @@ export const MOUNTS = [
   { path: '/assistant', router: assistant },
   { path: '/insights', router: insights },
   { path: '/push', router: push },
+  { path: '/suggest', router: suggest },
   { path: '/', router: docs },
   { path: '/', router: publicRoutes },
 ];

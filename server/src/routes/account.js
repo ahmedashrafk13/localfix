@@ -107,17 +107,16 @@ router.delete('/me/addresses/:id', async (req, res) => {
   res.json({ items: req.user.addresses.map(serializeAddress) });
 });
 
-/* ---------- Notification preferences and language ---------- */
+/* ---------- Notification preferences ---------- */
 
 const channel = z.object(Object.fromEntries(NOTIFICATION_GROUPS.map((g) => [g, z.boolean().optional()]))).optional();
-const preferencesSchema = z.object({ email: channel, push: channel, locale: z.enum(['en', 'ur']).optional() });
+const preferencesSchema = z.object({ email: channel, push: channel });
 
 router.patch('/me/preferences', validate(preferencesSchema), async (req, res) => {
   const set = {};
   for (const ch of ['email', 'push']) {
     for (const [group, on] of Object.entries(req.body[ch] || {})) if (on !== undefined) set[`notificationPrefs.${ch}.${group}`] = on;
   }
-  if (req.body.locale) set.locale = req.body.locale;
   if (!Object.keys(set).length) throw badRequest('Nothing to update.');
   const user = await User.findByIdAndUpdate(req.user._id, { $set: set }, { new: true });
   res.json({ user: selfUser(user) });

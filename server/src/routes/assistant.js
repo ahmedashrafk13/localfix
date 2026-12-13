@@ -35,7 +35,8 @@ const describeSchema = z
 /** Suggests a category, title, urgency and follow-up questions from the customer's words and photos. */
 router.post('/describe', assistantLimiter, validate(describeSchema), async (req, res) => {
   const categories = await Category.find({ active: true }).sort({ order: 1, name: 1 }).lean();
-  const { categorySlug, source, ...suggestion } = await analyzeProblem(req.body.text, categories, req.body.images);
+  // The AI engines are paid per call, so only signed-in members reach them; guests get the free rule engine.
+  const { categorySlug, source, ...suggestion } = await analyzeProblem(req.body.text, categories, req.body.images, { allowPaid: Boolean(req.user) });
   const category = categories.find((c) => c.slug === categorySlug) || null;
   res.json({
     suggestion: { ...suggestion, category: category ? serializeCategory(category) : null },

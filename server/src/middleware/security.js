@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
 export function stripDangerousKeys(value, depth = 0) {
@@ -40,6 +41,47 @@ export const authLimiter = rateLimit({
   legacyHeaders: false,
   skip,
   message: { error: { message: 'Too many attempts. Please wait 15 minutes and try again.' } },
+});
+
+/**
+ * Per-account limits, on top of the per-IP authLimiter: a botnet spreading guesses over many
+ * addresses still hits this. Only failed attempts count, so a successful login is never blocked by
+ * earlier typos. Trade-off: someone who knows an email can make that account wait 15 minutes.
+ */
+export const loginAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) =>
+    `login:${String(req.body?.email || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 160)}`,
+  message: { error: { message: 'Too many failed sign-in attempts for this account. Please wait 15 minutes or reset your password.' } },
+});
+
+/** Wrong authenticator codes per account (keyed by the ticket's user), whatever IP they come from. */
+export const twoFactorAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => {
+    let sub = 'invalid';
+    try {
+      // Only used as a bucket name; the ticket is verified properly in the handler.
+      sub = String(jwt.decode(String(req.body?.ticket || ''))?.sub || 'invalid');
+    } catch {
+      /* keep the shared bucket */
+    }
+    return `2fa:${sub.slice(0, 40)}`;
+  },
+  message: { error: { message: 'Too many wrong codes. Please wait 15 minutes and sign in again.' } },
 });
 
 export const writeLimiter = rateLimit({

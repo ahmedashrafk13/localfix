@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Offer } from '../models/Offer.js';
 import { Payment, Promo } from '../models/Payment.js';
+import { ProcessedEvent } from '../models/ProcessedEvent.js';
 import { ServiceRequest } from '../models/ServiceRequest.js';
 import { Setting } from '../models/Setting.js';
 import { User } from '../models/User.js';
@@ -79,6 +80,25 @@ function feeFor(amount, percent) {
   return Math.round((amount * percent) / 100);
 }
 
+/** Lock for the escrow hold of one hire (a re-hire after the provider withdraws has a new assignedAt). */
+function escrowLockKey(request, offer) {
+  return `escrow:${request._id}:${request.assignedAt ? new Date(request.assignedAt).getTime() : offer._id}`;
+}
+
+function promoUseKey(code, customerId) {
+  return `promo:${code}:${customerId}`;
+}
+
+/**
+ * Moves a payment from one status to another as a single database operation. Returns the updated
+ * payment, or null when another request changed it first. Every money movement on a payment starts
+ * with this claim, so two simultaneous requests (complete + cancel, a double click) can never both
+ * move the same escrow.
+ */
+async function claimPayment(payment, from, set, extraFilter = {}) {
+  return Payment.findOneAndUpdate({ _id: payment._id, status: from, ...extraFilter }, { $set: set }, { new: true });
+}
+
 async function setRequestPaymentStatus(requestId, status) {
   await ServiceRequest.updateOne({ _id: requestId }, { $set: { paymentStatus: status } });
 }
@@ -145,20 +165,59 @@ export async function choosePayment(request, offer, customer, { method, promoCod
     return payment;
   }
 
-  // Take the money first; if this throws (balance too low) nothing else has changed.
-  const hold = await move(customer._id, -(amount - discount), 'escrow_hold', { request: request._id, note: `Held for "${request.title}"` });
-  const fields = { ...base, status: 'held', discount, promoCode: promo?.code || '', heldAt: new Date() };
-  if (payment) {
-    Object.assign(payment, fields);
-    await payment.save();
-  } else {
-    payment = await Payment.create({ ...fields, request: request._id, invoiceNo: await nextInvoiceNo() });
+  // One escrow hold per hire. Inserting this key is the lock: parallel "pay" clicks cannot each take
+  // the money, because only one insert succeeds. A new hire (after a provider withdraws) gets a new key.
+  const lockKey = escrowLockKey(request, offer);
+  try {
+    await ProcessedEvent.create({ key: lockKey, kind: 'escrow.hold', user: customer._id, amount: amount - discount });
+  } catch (err) {
+    if (err?.code === 11000) throw conflict('This job has already been paid for.');
+    throw err;
+  }
+
+  let hold = null;
+  let promoCounted = false;
+  let promoKeyCreated = false;
+  try {
+    if (promo) {
+      // Per customer: the key exists while a use of the code is live (it is removed on a full refund).
+      try {
+        await ProcessedEvent.create({ key: promoUseKey(promo.code, customer._id), kind: 'promo.redeem', user: customer._id, amount: discount });
+        promoKeyCreated = true;
+      } catch (err) {
+        if (err?.code === 11000) throw badRequest('You have already used this promo code.', { promoCode: 'Already used.' });
+        throw err;
+      }
+      // Overall limit: the count and the check are one atomic update, so the limit cannot be overrun.
+      const limitOk = { $or: [{ usageLimit: null }, { $expr: { $lt: ['$used', '$usageLimit'] } }] };
+      promoCounted = Boolean(await Promo.findOneAndUpdate({ _id: promo._id, active: true, ...limitOk }, { $inc: { used: 1 } }));
+      if (!promoCounted) throw badRequest('That promo code has been fully used.', { promoCode: 'No longer available.' });
+    }
+
+    hold = await move(customer._id, -(amount - discount), 'escrow_hold', { request: request._id, note: `Held for "${request.title}"` });
+    const fields = { ...base, status: 'held', discount, promoCode: promo?.code || '', heldAt: new Date() };
+    if (payment) {
+      // Upgrading a cash choice: only while it is still unpaid, so a completion that raced ahead wins.
+      payment = await Payment.findOneAndUpdate({ _id: payment._id, status: 'cash_due' }, { $set: fields }, { new: true });
+      if (!payment) throw conflict('This job has already been settled.');
+    } else {
+      payment = await Payment.create({ ...fields, request: request._id, invoiceNo: await nextInvoiceNo() });
+    }
+  } catch (err) {
+    // Undo everything done so far, so no money is lost and the customer can simply try again.
+    if (hold) {
+      await move(customer._id, amount - discount, 'escrow_refund', { request: request._id, note: `Payment not completed: "${request.title}"` });
+    }
+    if (promoCounted) await Promo.updateOne({ _id: promo._id }, { $inc: { used: -1 } });
+    if (promoKeyCreated) await ProcessedEvent.deleteOne({ key: promoUseKey(promo.code, customer._id) });
+    await ProcessedEvent.deleteOne({ key: lockKey });
+    if (err?.code === 11000) throw conflict('This job has already been paid for.');
+    throw err;
   }
   if (hold) {
     hold.payment = payment._id;
     await hold.save();
   }
-  if (promo) await Promo.updateOne({ _id: promo._id }, { $inc: { used: 1 } });
   await setRequestPaymentStatus(request._id, 'held');
   paymentEvents.inc({ event: 'held' });
   await notify(request.assignedProvider, {
@@ -193,43 +252,54 @@ export async function settleOnCompletion(request) {
     const feePercent = settings.commissionPercent;
     const offer = request.acceptedOffer ? await Offer.findById(request.acceptedOffer).select('price').lean() : null;
     if (!offer) return null;
-    payment = await Payment.create({
-      request: request._id,
-      offer: offer._id,
-      customer: request.customer,
-      provider: request.assignedProvider,
-      method: 'cash',
-      status: 'cash_due',
-      amount: offer.price,
-      feePercent,
-      fee: feeFor(offer.price, feePercent),
-      invoiceNo: await nextInvoiceNo(),
-    });
+    try {
+      payment = await Payment.create({
+        request: request._id,
+        offer: offer._id,
+        customer: request.customer,
+        provider: request.assignedProvider,
+        method: 'cash',
+        status: 'cash_due',
+        amount: offer.price,
+        feePercent,
+        fee: feeFor(offer.price, feePercent),
+        invoiceNo: await nextInvoiceNo(),
+      });
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+      payment = await Payment.findOne({ request: request._id }); // a payment choice landed at the same moment
+    }
   }
 
   if (payment.status === 'held' && !payment.disputed) {
-    await releaseToProvider(payment, request);
-    payment.status = 'released';
-    paymentEvents.inc({ event: 'released' });
-    payment.releasedAt = new Date();
-    await payment.save();
-    await notify(payment.provider, {
-      type: 'payment',
-      title: `${formatPKR(payment.amount - payment.fee)} added to your wallet`,
-      body: `Payment for "${request.title}" was released. You can withdraw it from your wallet.`,
-      link: '/wallet',
-    });
+    const claimed = await claimPayment(payment, 'held', { status: 'released', releasedAt: new Date() }, { disputed: false });
+    if (claimed) {
+      payment = claimed;
+      await releaseToProvider(payment, request);
+      paymentEvents.inc({ event: 'released' });
+      await notify(payment.provider, {
+        type: 'payment',
+        title: `${formatPKR(payment.amount - payment.fee)} added to your wallet`,
+        body: `Payment for "${request.title}" was released. You can withdraw it from your wallet.`,
+        link: '/wallet',
+      });
+    } else {
+      payment = await Payment.findById(payment._id);
+    }
   } else if (payment.status === 'cash_due') {
-    payment.status = 'cash_paid';
-    paymentEvents.inc({ event: 'cash_paid' });
-    payment.releasedAt = new Date();
-    await payment.save();
-    await move(payment.provider, -payment.fee, 'commission', {
-      request: request._id,
-      payment: payment._id,
-      note: `${payment.feePercent}% service fee on cash job "${request.title}"`,
-      allowNegative: true,
-    });
+    const claimed = await claimPayment(payment, 'cash_due', { status: 'cash_paid', releasedAt: new Date() });
+    if (claimed) {
+      payment = claimed;
+      paymentEvents.inc({ event: 'cash_paid' });
+      await move(payment.provider, -payment.fee, 'commission', {
+        request: request._id,
+        payment: payment._id,
+        note: `${payment.feePercent}% service fee on cash job "${request.title}"`,
+        allowNegative: true,
+      });
+    } else {
+      payment = await Payment.findById(payment._id);
+    }
   }
   await setRequestPaymentStatus(request._id, payment.status);
   await rewardReferral(request.customer);
@@ -238,19 +308,19 @@ export async function settleOnCompletion(request) {
 
 /** Called when a hired job is cancelled or the provider drops out: escrow goes back to the customer. */
 export async function refundOnCancel(request, note = 'Job cancelled') {
-  const payment = await Payment.findOne({ request: request._id });
+  let payment = await Payment.findOne({ request: request._id });
   if (!payment) return null;
   if (payment.status === 'held') {
-    await move(payment.customer, payment.amount - payment.discount, 'escrow_refund', {
+    const claimed = await claimPayment(payment, 'held', { status: 'refunded', refundAmount: payment.amount - payment.discount, refundedAt: new Date() });
+    if (!claimed) return Payment.findById(payment._id);
+    payment = claimed;
+    await move(payment.customer, payment.refundAmount, 'escrow_refund', {
       request: request._id,
       payment: payment._id,
       note: `${note}: "${request.title}"`,
     });
-    payment.status = 'refunded';
     paymentEvents.inc({ event: 'refunded' });
-    payment.refundAmount = payment.amount - payment.discount;
-    payment.refundedAt = new Date();
-    await payment.save();
+    if (payment.promoCode) await ProcessedEvent.deleteOne({ key: promoUseKey(payment.promoCode, payment.customer) });
     await notify(payment.customer, {
       type: 'payment',
       title: `${formatPKR(payment.refundAmount)} refunded to your wallet`,
@@ -258,8 +328,9 @@ export async function refundOnCancel(request, note = 'Job cancelled') {
       link: '/wallet',
     });
   } else if (payment.status === 'cash_due') {
-    payment.status = 'cancelled';
-    await payment.save();
+    const claimed = await claimPayment(payment, 'cash_due', { status: 'cancelled' });
+    if (!claimed) return Payment.findById(payment._id);
+    payment = claimed;
   } else {
     return payment;
   }
@@ -272,18 +343,23 @@ export async function sendTip(request, customer, amount) {
   if (request.status !== 'completed') throw conflict('You can tip once the job is completed.');
   const payment = await Payment.findOne({ request: request._id });
   if (!payment) throw conflict('This job has no payment record.');
-  if (payment.tip) throw conflict('You have already tipped for this job.');
-  await move(customer._id, -amount, 'tip_sent', { request: request._id, payment: payment._id, note: `Tip for "${request.title}"` });
+  // Record the tip first, atomically: a double click finds it already set and charges nothing.
+  const claimed = await Payment.findOneAndUpdate({ _id: payment._id, tip: { $in: [0, null] } }, { $set: { tip: amount } }, { new: true });
+  if (!claimed) throw conflict('You have already tipped for this job.');
+  try {
+    await move(customer._id, -amount, 'tip_sent', { request: request._id, payment: payment._id, note: `Tip for "${request.title}"` });
+  } catch (err) {
+    await Payment.updateOne({ _id: payment._id, tip: amount }, { $set: { tip: 0 } }); // balance too low: nothing was taken
+    throw err;
+  }
   await move(request.assignedProvider, amount, 'tip_received', { request: request._id, payment: payment._id, note: `Tip from ${customer.name}` });
-  payment.tip = amount;
-  await payment.save();
   await notify(request.assignedProvider, {
     type: 'payment',
     title: `You received a ${formatPKR(amount)} tip`,
     body: `${customer.name} tipped you for "${request.title}".`,
     link: '/wallet',
   });
-  return payment;
+  return claimed;
 }
 
 /**
@@ -305,15 +381,23 @@ export async function resolveDisputeMoney(payment, request, resolution, partialA
       await payment.save();
       return 0;
     }
+    const status = refund >= paid ? 'refunded' : refund ? 'partially_refunded' : 'released';
+    const claimed = await claimPayment(payment, 'held', { status, refundAmount: refund, [refund >= paid ? 'refundedAt' : 'releasedAt']: new Date() });
+    if (!claimed) return 0; // the escrow was already settled by another request
+    payment = claimed;
     if (refund)
       await move(payment.customer, refund, 'dispute_refund', { request: request._id, payment: payment._id, note: `Dispute refund: "${request.title}"` });
     const toProvider = payment.amount - Math.round((refund * payment.amount) / (paid || 1));
     if (toProvider > 0) payment.fee = await releaseToProvider(payment, request, toProvider);
     else payment.fee = 0;
-    payment.status = refund >= paid ? 'refunded' : refund ? 'partially_refunded' : 'released';
-    payment.refundAmount = refund;
-    payment[refund >= paid ? 'refundedAt' : 'releasedAt'] = new Date();
   } else if (payment.method === 'wallet' && payment.status === 'released' && refund) {
+    const claimed = await claimPayment(payment, 'released', {
+      status: refund >= paid ? 'refunded' : 'partially_refunded',
+      refundAmount: refund,
+      refundedAt: new Date(),
+    });
+    if (!claimed) return 0;
+    payment = claimed;
     await move(payment.customer, refund, 'dispute_refund', { request: request._id, payment: payment._id, note: `Dispute refund: "${request.title}"` });
     await move(payment.provider, -refund, 'dispute_clawback', {
       request: request._id,
@@ -321,14 +405,12 @@ export async function resolveDisputeMoney(payment, request, resolution, partialA
       note: `Dispute decision: "${request.title}"`,
       allowNegative: true,
     });
-    payment.status = refund >= paid ? 'refunded' : 'partially_refunded';
-    payment.refundAmount = refund;
-    payment.refundedAt = new Date();
   } else {
     refund = 0;
   }
   payment.disputed = false;
   await payment.save();
+  if (payment.status === 'refunded' && payment.promoCode) await ProcessedEvent.deleteOne({ key: promoUseKey(payment.promoCode, payment.customer) });
   await setRequestPaymentStatus(request._id, payment.status);
   return refund;
 }

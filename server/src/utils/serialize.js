@@ -110,7 +110,6 @@ export function selfUser(u) {
     mustVerifyEmail: env.REQUIRE_EMAIL_VERIFICATION && !u.emailVerified && u.role !== 'admin',
     status: u.status,
     createdAt: u.createdAt,
-    locale: u.locale || 'en',
     hasPassword: u.hasPassword !== false,
     googleLinked: Boolean(u.googleId),
     twoFactorEnabled: Boolean(u.twoFactor?.enabled),

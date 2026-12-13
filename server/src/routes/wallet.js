@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { requireRole } from '../middleware/auth.js';
 import { writeLimiter } from '../middleware/security.js';
 import { validate } from '../middleware/validate.js';
@@ -13,7 +14,7 @@ import { createPayfastCheckout, getPayfastOrder, payfastEnabled } from '../integ
 import { chargeGateway, gatewayName, quotePromo } from '../services/payments.js';
 import { getSettings } from '../services/settings.js';
 import { getWallet, move, serializeTransaction } from '../services/wallet.js';
-import { badRequest, conflict, pageResult, paginate } from '../utils/http.js';
+import { badRequest, conflict, forbidden, pageResult, paginate } from '../utils/http.js';
 
 const router = Router();
 // Admins manage money from the admin area; they have no personal wallet.
@@ -111,6 +112,9 @@ router.post('/topup', writeLimiter, validate(topupSchema), async (req, res) => {
   if (req.body.method === 'card' && stripeEnabled()) throw badRequest('Card top-ups go through secure checkout. Use POST /wallet/checkout.');
   const { maxTopup } = await getSettings();
   if (req.body.amount > maxTopup) throw badRequest(`You can add up to ${formatPKR(maxTopup)} at a time.`, { amount: `Maximum ${formatPKR(maxTopup)}.` });
+  if (gatewayName() === 'sandbox' && !env.SANDBOX_PAYMENTS) {
+    throw forbidden('Instant test top-ups are turned off on this server. Add money through card checkout instead.');
+  }
   const charge = await chargeGateway({ amount: req.body.amount, method: req.body.method, token: req.body.token, user: req.user });
   const tx = await move(req.user._id, req.body.amount, 'topup', { note: `Added by ${req.body.method}`, reference: charge.reference });
   res.status(201).json({ transaction: serializeTransaction(tx), balance: tx.balanceAfter });

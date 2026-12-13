@@ -7,7 +7,6 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { DISPUTE_REASON, DISPUTE_RESOLUTION, formatDate } from '../../lib/format.js';
 import { ImagePicker } from '../ImagePicker.jsx';
-import { tr } from '../../lib/i18n.jsx';
 import { Button, ButtonLink } from '../ui/Button.jsx';
 import { Card, CardHeader } from '../ui/Card.jsx';
 import { Field, Select, Textarea } from '../ui/Field.jsx';
@@ -70,10 +69,10 @@ export function DisputeDialog({ open, onClose, request, hasEscrow }) {
         <Field label="What went wrong?" required error={errors.reason}>
           {(p) => (
             <Select {...p} value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="">{tr('Choose a reason')}</option>
+              <option value="">{'Choose a reason'}</option>
               {Object.entries(DISPUTE_REASON).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {tr(label)}
+                  {label}
                 </option>
               ))}
             </Select>

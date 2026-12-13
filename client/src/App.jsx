@@ -2,7 +2,6 @@ import { lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { DashboardRedirect, GuestOnly, RequireAuth } from './components/layout/Guards.jsx';
 import { Layout } from './components/layout/Layout.jsx';
-import { useLanguage } from './lib/i18n.jsx';
 import Home from './pages/Home.jsx';
 
 // Route-level code splitting keeps the first load small (LCP target under 2.5 s).
@@ -63,10 +62,8 @@ const Developers = lazy(() => import('./pages/help/Developers.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 export default function App() {
-  // Changing the language re-mounts the pages so every piece of text is drawn again.
-  const { locale } = useLanguage();
   return (
-    <Routes key={locale}>
+    <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
 
@@ -78,14 +75,14 @@ export default function App() {
         <Route path="verify-email" element={<VerifyEmail />} />
         <Route path="reset-password" element={<ResetPassword />} />
 
-        <Route path="requests" element={<BrowseRequests />} />
-        <Route path="requests/:id" element={<RequestDetails />} />
         <Route path="providers" element={<Providers />} />
         <Route path="providers/:id" element={<ProviderProfile />} />
 
         <Route path="post-request" element={<PostRequest />} />
 
         <Route element={<RequireAuth />}>
+          <Route path="requests" element={<BrowseRequests />} />
+          <Route path="requests/:id" element={<RequestDetails />} />
           <Route path="dashboard" element={<DashboardRedirect />} />
           <Route path="messages" element={<Messages />} />
           <Route path="messages/:id" element={<Messages />} />

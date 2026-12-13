@@ -326,7 +326,7 @@ export const paths = {
   '/users/me/preferences': {
     patch: op('Account', 'updatePreferences', 'Change notification preferences and language', {
       description: 'In-app notifications always arrive. `email` and `push` say which groups may also be sent on those channels.',
-      body: obj({ email: ref('NotificationChannel'), push: ref('NotificationChannel'), locale: str({ enum: ['en', 'ur'] }) }),
+      body: obj({ email: ref('NotificationChannel'), push: ref('NotificationChannel') }),
       ok: [200, 'The updated account.', ref('UserEnvelope')],
       errors: [400, 401],
     }),
@@ -346,7 +346,7 @@ export const paths = {
   },
   '/wallet/topup': {
     post: op('Wallet', 'topUpWallet', 'Add money to the wallet', {
-      description: 'Charges the payment gateway and credits the wallet. Card details never reach this server: the client sends the token the gateway issued. The sandbox gateway approves any token except `tok_decline`, which returns 402.',
+      description: 'Charges the payment gateway and credits the wallet. Card details never reach this server: the client sends the token the gateway issued. The sandbox gateway approves any token except `tok_decline`, which returns 402. In production the sandbox gateway is off (403) unless `SANDBOX_PAYMENTS=true`.',
       roles: ['customer', 'provider'],
       body: obj({ amount: { ...money, minimum: 100 }, method: str({ enum: ['card', 'jazzcash', 'easypaisa', 'bank'] }), token: str() }, ['amount', 'method']),
       ok: [201, 'Money added.', obj({ transaction: ref('Transaction'), balance: money })],

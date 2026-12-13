@@ -9,8 +9,6 @@ import { Logo } from '../ui/Logo.jsx';
 import { HeaderSearch } from './HeaderSearch.jsx';
 import { NotificationBell, ThemeToggle, UserMenu } from './Menus.jsx';
 import { topNavFor } from './navItems.js';
-import { tr } from '../../lib/i18n.jsx';
-import { LanguageSwitch } from './LanguageSwitch.jsx';
 
 export function Header() {
   const { user, ready } = useAuth();
@@ -52,7 +50,7 @@ export function Header() {
                 }`
               }
             >
-              {tr(l.label)}
+              {l.label}
               {l.badge === 'messages' && unreadMessages > 0 && (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-[3px] bg-accent px-1 font-mono text-[0.68rem] font-bold leading-[1.15rem] text-on-accent">
                   {unreadMessages}
@@ -73,7 +71,6 @@ export function Header() {
             onClick={() => setSearchOpen((s) => !s)}
             aria-expanded={searchOpen}
           />
-          <LanguageSwitch className="max-lg:hidden" />
           <ThemeToggle className="max-sm:hidden" />
           {ready && user && <NotificationBell />}
           {ready && user && <UserMenu />}
@@ -82,7 +79,7 @@ export function Header() {
               to="/login"
               className="hidden h-10 items-center whitespace-nowrap rounded-md px-3 text-[0.88rem] font-medium text-ink-2 hover:text-ink sm:inline-flex"
             >
-              {tr('Log in')}
+              {'Log in'}
             </Link>
           )}
           {canPost && (

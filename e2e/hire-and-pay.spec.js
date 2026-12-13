@@ -16,7 +16,7 @@ test('post a job, receive an offer, hire, pay into escrow and release on complet
   await login(customer, USERS.customer);
   await customer.goto('/post-request');
   await customer.getByRole('radiogroup').getByText('Plumbing', { exact: true }).click();
-  await customer.getByRole('textbox', { name: 'Title', exact: true }).fill(title);
+  await customer.getByRole('combobox', { name: 'Title', exact: true }).fill(title);
   await customer
     .getByRole('textbox', { name: 'Describe the problem', exact: true })
     .fill('Water seeps out from the base of the bathroom mixer tap whenever it is turned on. Probably a worn O-ring.');

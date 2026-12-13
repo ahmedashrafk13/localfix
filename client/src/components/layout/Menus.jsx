@@ -23,7 +23,6 @@ import { timeAgo } from '../../lib/format.js';
 import { useDismiss } from '../../lib/hooks.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { IconButton } from '../ui/Button.jsx';
-import { tr } from '../../lib/i18n.jsx';
 
 function Popover({ open, children, className = '' }) {
   const reduce = useReducedMotion();
@@ -180,14 +179,14 @@ export function UserMenu() {
                 className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 hover:bg-surface-3 hover:text-ink"
               >
                 <item.icon size={18} aria-hidden="true" />
-                {tr(item.label)}
+                {item.label}
               </Link>
             </li>
           ))}
           <li>
             <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-danger hover:bg-danger-soft">
               <SignOutIcon size={18} aria-hidden="true" />
-              {tr('Log out')}
+              {'Log out'}
             </button>
           </li>
         </ul>

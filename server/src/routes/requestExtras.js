@@ -23,7 +23,7 @@ function isPrivileged(r, user) {
 }
 
 /** Forecast for the job's neighbourhood, with advice for the preferred date and the kind of work. */
-router.get('/:id/weather', externalLimiter, async (req, res) => {
+router.get('/:id/weather', requireAuth, externalLimiter, async (req, res) => {
   const r = await loadRequest(req.params.id, { lean: true });
   if (!(await canView(r, req.user))) throw notFound('This request is no longer available.');
   const [lng, lat] = r.location.point.coordinates;

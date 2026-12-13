@@ -1,16 +1,17 @@
-import { ClockCounterClockwiseIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon, ClockCounterClockwiseIcon, MagnifyingGlassIcon, UserCircleIcon } from '@phosphor-icons/react';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAppData } from '../../context/AppDataContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { matchCategories } from '../../lib/fuzzy.js';
-import { useDismiss } from '../../lib/hooks.js';
+import { useDismiss, useSuggestions } from '../../lib/hooks.js';
 import { CategoryIcon } from '../../lib/icons.jsx';
 import { pushRecentSearch, storage } from '../../lib/storage.js';
 
 /**
  * Persistent header search. Customers and guests search providers; providers search open requests.
- * Category suggestions are typo-tolerant, and recent searches are kept in localStorage.
+ * Category suggestions are typo-tolerant, live provider/request matches come from /api/suggest, and
+ * recent searches are kept in localStorage.
  */
 export function HeaderSearch({ className = '', onDone, autoFocus }) {
   const { user } = useAuth();
@@ -27,22 +28,34 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
   const target = forWork ? '/provider/requests' : '/providers';
   const placeholder = forWork ? 'Search open requests…' : 'What needs fixing?';
 
+  // Live matches from the server: providers for customers and guests, open requests for providers.
+  const live = useSuggestions(forWork ? '/suggest/requests' : '/suggest/providers', { q: q.trim() });
+
   const suggestions = useMemo(() => {
-    const cats = q.trim() ? matchCategories(q, categories) : categories.slice(0, 5);
+    const term = q.trim();
+    const cats = term ? matchCategories(q, categories).slice(0, 3) : categories.slice(0, 5);
     const items = cats.map((c) => ({ type: 'category', key: c.slug, label: c.name, category: c }));
-    if (!q.trim()) {
-      for (const term of storage.get('recentSearches', [])) items.unshift({ type: 'recent', key: `r-${term}`, label: term });
-    } else {
-      items.push({ type: 'query', key: 'query', label: `Search for "${q.trim()}"` });
+    if (!term) {
+      for (const t of storage.get('recentSearches', [])) items.unshift({ type: 'recent', key: `r-${t}`, label: t });
+      return items.slice(0, 8);
     }
-    return items.slice(0, 8);
-  }, [q, categories]);
+    if (forWork) {
+      for (const r of (live?.requests || []).slice(0, 4)) items.push({ type: 'request', key: `q-${r.id}`, label: r.title, id: r.id, hint: r.area });
+    } else {
+      for (const p of (live?.items || []).slice(0, 4))
+        items.push({ type: 'provider', key: `p-${p.id}`, label: p.name, id: p.id, hint: p.categories[0] || p.area });
+    }
+    items.push({ type: 'query', key: 'query', label: `Search for "${term}"` });
+    return items;
+  }, [q, categories, live, forWork]);
 
   const go = (item) => {
     setOpen(false);
     setActive(-1);
     if (!item) return;
     if (item.type === 'category') navigate(`${target}?category=${item.category.slug}`);
+    else if (item.type === 'provider') navigate(`/providers/${item.id}`);
+    else if (item.type === 'request') navigate(`/requests/${item.id}`);
     else {
       const term = item.type === 'recent' ? item.label : q.trim();
       if (!term) return;
@@ -126,6 +139,10 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
                 <CategoryIcon name={s.category.icon} size={18} className="text-accent-text" />
               ) : s.type === 'recent' ? (
                 <ClockCounterClockwiseIcon size={18} className="text-muted" aria-hidden="true" />
+              ) : s.type === 'provider' ? (
+                <UserCircleIcon size={18} className="text-muted" aria-hidden="true" />
+              ) : s.type === 'request' ? (
+                <ClipboardTextIcon size={18} className="text-muted" aria-hidden="true" />
               ) : (
                 <MagnifyingGlassIcon size={18} className="text-muted" aria-hidden="true" />
               )}
@@ -133,6 +150,7 @@ export function HeaderSearch({ className = '', onDone, autoFocus }) {
               {s.type === 'category' && (
                 <span className="ml-auto text-xs text-muted">{forWork ? `${s.category.openRequests} open` : `${s.category.providers} pros`}</span>
               )}
+              {s.hint && <span className="ml-auto shrink-0 text-xs text-muted">{s.hint}</span>}
             </li>
           ))}
         </ul>

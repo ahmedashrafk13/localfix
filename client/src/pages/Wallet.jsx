@@ -14,7 +14,6 @@ import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { PAYOUT_METHOD, PAYOUT_STATUS, TRANSACTION_TYPE, formatDateTime, pkr, signedPkr } from '../lib/format.js';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
-import { tr } from '../lib/i18n.jsx';
 
 function TransactionRow({ t }) {
   const incoming = t.amount > 0;
@@ -27,7 +26,7 @@ function TransactionRow({ t }) {
         {incoming ? <ArrowDownIcon size={16} weight="bold" /> : <ArrowUpIcon size={16} weight="bold" />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink">{tr(TRANSACTION_TYPE[t.type] || t.type)}</p>
+        <p className="truncate text-sm font-semibold text-ink">{TRANSACTION_TYPE[t.type] || t.type}</p>
         <p className="truncate text-xs text-muted">
           {formatDateTime(t.createdAt)}
           {t.request?.title ? (
@@ -47,7 +46,7 @@ function TransactionRow({ t }) {
       <div className="shrink-0 text-right">
         <p className={`text-sm font-bold tabular-nums ${incoming ? 'text-success' : 'text-ink'}`}>{signedPkr(t.amount)}</p>
         <p className="text-xs tabular-nums text-muted">
-          {tr('Balance')} {pkr(t.balanceAfter)}
+          {'Balance'} {pkr(t.balanceAfter)}
         </p>
       </div>
     </li>
@@ -76,10 +75,10 @@ function Transactions() {
                 setPage(1);
               }}
             >
-              <option value="">{tr('All types')}</option>
+              <option value="">{'All types'}</option>
               {Object.entries(TRANSACTION_TYPE).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {tr(label)}
+                  {label}
                 </option>
               ))}
             </Select>

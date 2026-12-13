@@ -23,7 +23,7 @@ function SectionHead({ id, kicker, title, link }) {
           to={link.to}
           className="inline-flex min-h-10 items-center gap-1.5 text-[0.88rem] font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
         >
-          {link.label} <ArrowRightIcon size={15} aria-hidden="true" className="rtl:-scale-x-100" />
+          {link.label} <ArrowRightIcon size={15} aria-hidden="true" />
         </Link>
       )}
     </div>

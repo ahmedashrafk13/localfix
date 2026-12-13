@@ -9,6 +9,7 @@ import { WeatherHint } from '../components/platform/Weather.jsx';
 import { LocationPicker } from '../components/LazyMaps.jsx';
 import { Button, ButtonLink } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
+import { Combobox } from '../components/ui/Combobox.jsx';
 import { ChoiceChips, Field, Input, Select, Textarea } from '../components/ui/Field.jsx';
 import { PageHeader } from '../components/ui/Nav.jsx';
 import { EmptyState, InlineAlert } from '../components/ui/States.jsx';
@@ -17,7 +18,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { budgetLabel, URGENCY } from '../lib/format.js';
-import { useApi, useDocumentTitle } from '../lib/hooks.js';
+import { useApi, useDocumentTitle, useSuggestions } from '../lib/hooks.js';
 import { CategoryIcon } from '../lib/icons.jsx';
 import { storage } from '../lib/storage.js';
 
@@ -131,6 +132,17 @@ export default function PostRequest() {
   }, [draft.area, draft.lat, areas]);
 
   const set = (key) => (e) => setDraft((d) => ({ ...d, [key]: e.target.value }));
+
+  // Common titles for the chosen service, narrowed by what has been typed.
+  const titleHints = useSuggestions(
+    '/suggest/titles',
+    { category: draft.categoryId || undefined, q: draft.title.trim() },
+    { minLength: draft.categoryId ? 0 : 2 }
+  );
+  const titleItems = useMemo(
+    () => (titleHints?.items || []).filter((t) => t.toLowerCase() !== draft.title.trim().toLowerCase()).map((t) => ({ key: t, label: t })),
+    [titleHints, draft.title]
+  );
 
   // Fills the form from the assistant's suggestion. The customer's own words become the description.
   const applySuggestion = (s) => {
@@ -323,7 +335,19 @@ export default function PostRequest() {
               )}
             </fieldset>
             <Field label="Title" required error={errors.title} help="For example: Kitchen sink pipe leaking under the cabinet">
-              {(p) => <Input {...p} maxLength={100} value={draft.title} onChange={set('title')} />}
+              {(p) => (
+                <Combobox
+                  {...p}
+                  maxLength={100}
+                  value={draft.title}
+                  onChange={(title) => setDraft((d) => ({ ...d, title }))}
+                  items={titleItems}
+                  heading="Common requests"
+                  openOnFocus
+                  onSelect={(item) => setDraft((d) => ({ ...d, title: item.label }))}
+                  renderItem={(item) => <span className="truncate">{item.label}</span>}
+                />
+              )}
             </Field>
             <Field
               label="Describe the problem"

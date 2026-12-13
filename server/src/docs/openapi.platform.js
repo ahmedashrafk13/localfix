@@ -16,6 +16,7 @@ export const tags = [
   { name: 'Insights', description: 'Price guidance computed from real offers on the marketplace.' },
   { name: 'Push', description: 'Web Push (VAPID) subscriptions for notifications that arrive when LocalFix is closed.' },
   { name: 'System', description: 'Health, API description and integration status.' },
+  { name: 'Search', description: 'Type-ahead suggestions for the search boxes: providers, open requests and areas, and common request titles.' },
 ];
 
 export const schemas = {
@@ -161,6 +162,91 @@ export const responses = {
 };
 
 export const paths = {
+  '/suggest/providers': {
+    get: {
+      tags: ['Search'],
+      summary: 'Suggest providers while typing',
+      description: 'Up to 6 verified providers whose name, headline, area, service area or service name matches, best rated first. Powers the type-ahead in the header and on the provider directory.',
+      operationId: 'suggestProviders',
+      security: [],
+      parameters: [{ name: 'q', in: 'query', required: true, description: 'What has been typed so far (2 to 60 characters).', schema: { type: 'string', minLength: 2, maxLength: 60 } }],
+      responses: {
+        200: {
+          description: 'Matching providers.',
+          content: json({
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'string' },
+                    name: { type: 'string' },
+                    avatar: { type: 'string' },
+                    headline: { type: 'string' },
+                    city: { type: 'string' },
+                    area: { type: 'string' },
+                    categories: { type: 'array', items: { type: 'string' } },
+                    ratingAvg: { type: 'number' },
+                    ratingCount: { type: 'integer' },
+                  },
+                },
+              },
+            },
+          }),
+        },
+        400: err('BadRequest'),
+      },
+    },
+  },
+  '/suggest/requests': {
+    get: {
+      tags: ['Search'],
+      summary: 'Suggest open requests and areas while typing',
+      description: 'Up to 6 open requests whose title or area matches (newest first, people who blocked each other excluded) and up to 4 matching neighbourhoods. Signed-in members only.',
+      operationId: 'suggestRequests',
+      security: session,
+      parameters: [{ name: 'q', in: 'query', required: true, description: 'What has been typed so far (2 to 60 characters).', schema: { type: 'string', minLength: 2, maxLength: 60 } }],
+      responses: {
+        200: {
+          description: 'Matching requests and areas.',
+          content: json({
+            type: 'object',
+            properties: {
+              requests: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { id: { type: 'string' }, title: { type: 'string' }, city: { type: 'string' }, area: { type: 'string' }, category: { $ref: '#/components/schemas/Category' } },
+                },
+              },
+              areas: { type: 'array', items: { type: 'object', properties: { city: { type: 'string' }, area: { type: 'string' } } } },
+            },
+          }),
+        },
+        400: err('BadRequest'),
+        401: err('Unauthorized'),
+      },
+    },
+  },
+  '/suggest/titles': {
+    get: {
+      tags: ['Search'],
+      summary: 'Suggest request titles',
+      description: 'Common job titles for a service (slug or id), filtered so every typed word appears. Without a category, titles from every service. Up to 8, titles that start with the text first.',
+      operationId: 'suggestTitles',
+      security: [],
+      parameters: [
+        { name: 'category', in: 'query', description: 'Category slug or id.', schema: { type: 'string', maxLength: 60 } },
+        { name: 'q', in: 'query', description: 'The title typed so far.', schema: { type: 'string', maxLength: 100 } },
+      ],
+      responses: {
+        200: { description: 'Suggested titles.', content: json({ type: 'object', properties: { items: { type: 'array', items: { type: 'string' } } } }) },
+        400: err('BadRequest'),
+      },
+    },
+  },
   '/geo/search': {
     get: {
       tags: ['Location'],
@@ -207,11 +293,11 @@ export const paths = {
     get: {
       tags: ['Location'],
       summary: 'Get the forecast for a request',
-      description: 'Visible to anyone who can view the request. The advisory uses the request category and preferred date.',
+      description: 'Signed-in members who can view the request. The advisory uses the request category and preferred date.',
       operationId: 'getRequestWeather',
-      security: [],
+      security: session,
       parameters: [idParam],
-      responses: { 200: { description: 'Forecast and advisory.', content: json(ref('Forecast')) }, 404: err('NotFound'), 429: err('TooManyRequests'), 503: err('ServiceUnavailable') },
+      responses: { 200: { description: 'Forecast and advisory.', content: json(ref('Forecast')) }, 401: err('Unauthorized'), 404: err('NotFound'), 429: err('TooManyRequests'), 503: err('ServiceUnavailable') },
     },
   },
   '/requests/{id}/route': {

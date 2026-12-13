@@ -18,6 +18,9 @@ const { MOUNTS } = await import('../src/routes/index.js');
 const { Category, Offer, PushSubscription, ServiceRequest, User } = await import('../src/models/index.js');
 
 before(startApp);
+
+// The paid AI engines answer signed-in members only; guests always get the rule engine.
+const member = () => login('ayesha@localfix.test');
 after(stopApp);
 afterEach(() => {
   setUpstreamFetch(null);
@@ -213,7 +216,7 @@ describe('location services (fake network)', () => {
     const r = await ServiceRequest.findOne({ status: 'open', removed: false });
     const fetch = fakeFetch(() => OPEN_METEO);
     setUpstreamFetch(fetch);
-    const res = await request(app).get(`/api/requests/${r._id}/weather`);
+    const res = await (await login('tariq@localfix.test')).get(`/api/requests/${r._id}/weather`);
     assert.equal(res.status, 200);
     const sent = new URL(fetch.calls[0]);
     assert.match(sent.searchParams.get('latitude'), /^\d+(\.\d{1,2})?$/);
@@ -337,7 +340,7 @@ describe('request assistant', () => {
         },
       },
     });
-    const res = await request(app).post('/api/assistant/describe').set(H).send({ text: 'darwaza ka lock kharab hai, khul nahi raha' });
+    const res = await (await member()).post('/api/assistant/describe').set(H).send({ text: 'darwaza ka lock kharab hai, khul nahi raha' });
     assert.equal(res.body.engine, 'claude');
     assert.equal(res.body.suggestion.category.slug, 'carpentry');
     assert.equal(res.body.suggestion.title, 'Bedroom door lock jammed');
@@ -358,7 +361,7 @@ describe('request assistant', () => {
     ];
     for (const create of answers) {
       setAssistantClient({ beta: { messages: { create } } });
-      const res = await request(app).post('/api/assistant/describe').set(H).send({ text });
+      const res = await (await member()).post('/api/assistant/describe').set(H).send({ text });
       assert.equal(res.status, 200);
       assert.equal(res.body.engine, 'rules');
       assert.equal(res.body.suggestion.category.slug, 'plumbing');
@@ -396,7 +399,9 @@ describe('photo assistant (Azure OpenAI)', () => {
       call = { url, init, body: JSON.parse(init.body) };
       return answer(GOOD)();
     });
-    const res = await request(app)
+    const res = await (
+      await member()
+    )
       .post('/api/assistant/describe')
       .set(H)
       .send({ text: '', images: [PHOTO, PHOTO] });
@@ -436,7 +441,9 @@ describe('photo assistant (Azure OpenAI)', () => {
     ];
     for (const f of failures) {
       setAzureClient(AZ, f);
-      const res = await request(app)
+      const res = await (
+        await member()
+      )
         .post('/api/assistant/describe')
         .set(H)
         .send({ text: 'The kitchen tap is leaking and the drain is blocked', images: [PHOTO] });

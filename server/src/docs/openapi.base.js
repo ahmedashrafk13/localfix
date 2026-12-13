@@ -1585,8 +1585,8 @@ export const paths = {
       summary: 'Browse open service requests',
       operationId: 'listRequests',
       description:
-        'Public. Only open, non-removed requests are listed, with approximate locations. When a provider is signed in each item also carries `myOffer`; when `lat` and `lng` are given each item carries `distanceKm`.',
-      security: [],
+        'Signed-in members only (guests get 401). Only open, non-removed requests are listed, with approximate locations. When a provider is signed in each item also carries `myOffer`; when `lat` and `lng` are given each item carries `distanceKm`.',
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }],
       parameters: [
         { name: 'category', in: 'query', description: 'Category slug or id; several may be given separated by commas (up to 10).', schema: { type: 'string', maxLength: 400 } },
         { name: 'city', in: 'query', description: 'Exact city name.', schema: { type: 'string', maxLength: 60 } },
@@ -1609,6 +1609,7 @@ export const paths = {
       responses: {
         '200': { description: 'A page of open requests.', content: { 'application/json': { schema: { $ref: '#/components/schemas/PaginatedRequests' } } } },
         '400': { $ref: '#/components/responses/BadRequest' },
+        '401': { $ref: '#/components/responses/Unauthorized' },
       },
     },
     post: {
@@ -1680,8 +1681,8 @@ export const paths = {
       summary: 'Get one service request',
       operationId: 'getRequest',
       description:
-        'Public for open requests. Requests that are no longer open are only visible to the owner, the assigned provider, providers who bid on them and admins; everyone else gets 404. Exact address and contact details follow the privacy rules of `ServiceRequest`. A provider view increments the view counter.',
-      security: [],
+        'Signed-in members only (guests get 401). Open requests are visible to every member. Requests that are no longer open are only visible to the owner, the assigned provider, providers who bid on them and admins; everyone else gets 404. Exact address and contact details follow the privacy rules of `ServiceRequest`. A provider view increments the view counter.',
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }],
       parameters: [{ name: 'id', in: 'path', required: true, description: 'Request id.', schema: { $ref: '#/components/schemas/ObjectId' } }],
       responses: {
         '200': {
@@ -1696,6 +1697,7 @@ export const paths = {
             },
           },
         },
+        '401': { $ref: '#/components/responses/Unauthorized' },
         '404': { $ref: '#/components/responses/NotFound' },
       },
     },

@@ -491,7 +491,8 @@ function describeFailure(err) {
  * @param {string} text the customer's own words
  * @param {{slug:string,name:string,description?:string}[]} categories active categories
  */
-export async function analyzeProblem(text, categories, images = []) {
+export async function analyzeProblem(text, categories, images = [], { allowPaid = true } = {}) {
+  if (!allowPaid) return analyzeWithRules(text, categories);
   const azure = azureConfig();
   if (azure) {
     try {

@@ -112,7 +112,6 @@ const userSchema = new Schema(
     // False for accounts created with Google that have not chosen a password yet.
     hasPassword: { type: Boolean, default: true },
     googleId: { type: String, index: { unique: true, sparse: true } },
-    locale: { type: String, enum: ['en', 'ur'], default: 'en' },
     twoFactor: {
       enabled: { type: Boolean, default: false },
       secret: { type: String, select: false },

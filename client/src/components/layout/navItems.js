@@ -5,6 +5,7 @@ import {
   HouseIcon,
   MagnifyingGlassIcon,
   PlusIcon,
+  QuestionIcon,
   ShieldCheckIcon,
   SignInIcon,
   SquaresFourIcon,
@@ -16,7 +17,6 @@ export function topNavFor(user) {
   if (!user) {
     return [
       { to: '/providers', label: 'Find providers' },
-      { to: '/requests', label: 'Open requests' },
       { to: '/how-it-works', label: 'How it works' },
       { to: '/tips', label: 'Tips' },
     ];
@@ -51,7 +51,7 @@ export function tabBarFor(user) {
       { to: '/', label: 'Home', icon: HouseIcon, end: true },
       { to: '/providers', label: 'Providers', icon: UsersThreeIcon },
       { to: '/post-request', label: 'Post', icon: PlusIcon, primary: true },
-      { to: '/requests', label: 'Requests', icon: ClipboardTextIcon },
+      { to: '/how-it-works', label: 'How it works', icon: QuestionIcon },
       { to: '/login', label: 'Log in', icon: SignInIcon },
     ];
   }

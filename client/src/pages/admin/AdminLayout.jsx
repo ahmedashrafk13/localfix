@@ -17,7 +17,6 @@ import {
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useApi } from '../../lib/hooks.js';
-import { tr } from '../../lib/i18n.jsx';
 
 const NAV = [
   { to: '/admin', label: 'Overview', icon: ChartLineIcon, end: true },
@@ -73,7 +72,7 @@ export default function AdminLayout() {
                   }
                 >
                   <n.icon size={18} aria-hidden="true" />
-                  {tr(n.label)}
+                  {n.label}
                   {badge(n.badge)}
                 </NavLink>
               </li>

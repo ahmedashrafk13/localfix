@@ -2,7 +2,6 @@ import { NavLink } from 'react-router';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRealtime } from '../../context/RealtimeContext.jsx';
 import { tabBarFor } from './navItems.js';
-import { tr } from '../../lib/i18n.jsx';
 
 /** Phone-only bottom navigation. The primary action sits in the middle of the thumb zone. */
 export function TabBar() {
@@ -33,7 +32,7 @@ export function TabBar() {
               ) : (
                 <item.icon size={24} aria-hidden="true" />
               )}
-              <span className={item.primary ? 'sr-only' : ''}>{tr(item.label)}</span>
+              <span className={item.primary ? 'sr-only' : ''}>{item.label}</span>
               {item.badge === 'messages' && unreadMessages > 0 && (
                 <span className="absolute right-[calc(50%-1.4rem)] top-2 min-w-[1.1rem] rounded-md bg-accent px-1 text-center text-[0.65rem] font-bold leading-[1.1rem] text-on-accent">
                   {unreadMessages}

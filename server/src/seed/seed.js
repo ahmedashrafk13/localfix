@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -42,6 +43,22 @@ import {
 } from './data.js';
 
 const seedLog = scopedLog('seed');
+
+/**
+ * The demo admin password is published in the README, so a production deployment must not use it:
+ * anyone could sign in to the admin area. Production takes SEED_ADMIN_PASSWORD (render.yaml generates
+ * one, readable only in the owner's dashboard); without it a random password is printed once to the
+ * server log. Demo customer and provider logins keep the documented password.
+ */
+function adminSeedPassword() {
+  if (!env.isProd) return ADMIN_PASSWORD;
+  if (env.SEED_ADMIN_PASSWORD.length >= 12) return env.SEED_ADMIN_PASSWORD;
+  const generated = crypto.randomBytes(12).toString('base64url');
+  seedLog.warn(
+    `SEED_ADMIN_PASSWORD is not set (or shorter than 12 characters). The seeded admin account ${ADMIN.email} got a one-time random password: ${generated} . Sign in and change it now.`
+  );
+  return generated;
+}
 
 // PushSubscription rows point at users, so they are wiped with them. Setting (the Web Push key pair) is kept.
 const ALL_MODELS = [
@@ -160,7 +177,7 @@ export async function seedDatabase({ log = false } = {}) {
   say(`${catDocs.length} categories`);
 
   /* Users */
-  const [demoHash, adminHash] = await Promise.all([User.hashPassword(DEMO_PASSWORD), User.hashPassword(ADMIN_PASSWORD)]);
+  const [demoHash, adminHash] = await Promise.all([User.hashPassword(DEMO_PASSWORD), User.hashPassword(adminSeedPassword())]);
   const users = {};
   const userDocs = [];
 

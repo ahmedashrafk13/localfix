@@ -83,9 +83,11 @@ function sameSecret(a, b) {
 
 /**
  * GET /metrics handler. When METRICS_TOKEN is set a matching Bearer token is required, so the
- * endpoint can sit on the public internet. Without a token it is open (local development).
+ * endpoint can sit on the public internet. Without a token it is open in development only.
  */
 export async function metricsHandler(req, res) {
+  // In production the endpoint exists only when it is protected.
+  if (!env.METRICS_TOKEN && env.isProd) return res.status(404).type('text').send('Not found');
   if (env.METRICS_TOKEN) {
     const given = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!sameSecret(given, env.METRICS_TOKEN)) {

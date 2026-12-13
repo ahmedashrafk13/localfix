@@ -1,7 +1,6 @@
 import { CircleNotchIcon } from '@phosphor-icons/react';
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
-import { tr } from '../../lib/i18n.jsx';
 
 const base =
   'group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold tracking-[-0.005em] transition-[background-color,color,border-color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-50';
@@ -29,14 +28,7 @@ const sizes = {
 };
 
 function Trailing({ icon: Icon }) {
-  return (
-    <Icon
-      size={16}
-      weight="bold"
-      aria-hidden="true"
-      className="-mr-0.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-    />
-  );
+  return <Icon size={16} weight="bold" aria-hidden="true" className="-mr-0.5 transition-transform duration-200 group-hover:translate-x-0.5" />;
 }
 
 function classes({ variant = 'primary', size = 'md', block, className = '' }) {
@@ -57,7 +49,7 @@ export const Button = forwardRef(function Button(
       {...props}
     >
       {loading ? <CircleNotchIcon size={17} className="animate-spin" aria-hidden="true" /> : Icon ? <Icon size={17} weight="bold" aria-hidden="true" /> : null}
-      {tr(children)}
+      {children}
       {trailingIcon && !loading && <Trailing icon={trailingIcon} />}
     </button>
   );
@@ -68,7 +60,7 @@ export function ButtonLink({ to, href, variant = 'primary', size = 'md', block, 
   const inner = (
     <>
       {Icon && <Icon size={17} weight="bold" aria-hidden="true" />}
-      {tr(children)}
+      {children}
       {trailingIcon && <Trailing icon={trailingIcon} />}
     </>
   );
@@ -91,8 +83,8 @@ export const IconButton = forwardRef(function IconButton({ label, icon: Icon, si
     <button
       ref={ref}
       type="button"
-      aria-label={tr(label)}
-      title={tr(label)}
+      aria-label={label}
+      title={label}
       className={`relative inline-flex size-10 items-center justify-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-surface-3 hover:text-ink ${className}`}
       {...props}
     >

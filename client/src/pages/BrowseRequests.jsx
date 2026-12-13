@@ -1,10 +1,11 @@
-import { ClipboardTextIcon, CrosshairIcon, FadersIcon, ListBulletsIcon, MagnifyingGlassIcon, MapTrifoldIcon, XIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon, CrosshairIcon, FadersIcon, ListBulletsIcon, MagnifyingGlassIcon, MapPinIcon, MapTrifoldIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { RequestsMap } from '../components/LazyMaps.jsx';
 import { RequestCard } from '../components/RequestCard.jsx';
 import { Button, ButtonLink } from '../components/ui/Button.jsx';
-import { Field, Input, Select } from '../components/ui/Field.jsx';
+import { Combobox } from '../components/ui/Combobox.jsx';
+import { Field, Select } from '../components/ui/Field.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { PageHeader, Pagination, Tabs } from '../components/ui/Nav.jsx';
 import { CardListSkeleton, EmptyState, ErrorState, InlineAlert } from '../components/ui/States.jsx';
@@ -12,7 +13,7 @@ import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocketEvent } from '../context/RealtimeContext.jsx';
 import { URGENCY } from '../lib/format.js';
-import { useApi, useDebounce, useDocumentTitle, useMediaQuery } from '../lib/hooks.js';
+import { useApi, useDebounce, useDocumentTitle, useMediaQuery, useSuggestions } from '../lib/hooks.js';
 import { pushRecentSearch } from '../lib/storage.js';
 
 const SORTS = [
@@ -175,6 +176,17 @@ export default function BrowseRequests({ forProvider = false }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const view = params.get('view') === 'map' ? 'map' : 'list';
   const [fresh, setFresh] = useState(0);
+  const navigate = useNavigate();
+
+  // Type-ahead: matching neighbourhoods (filter the list) and open requests (open one directly).
+  const suggested = useSuggestions('/suggest/requests', { q: q.trim() });
+  const searchItems = useMemo(
+    () => [
+      ...(suggested?.areas || []).map((a) => ({ type: 'area', key: `a-${a.city}-${a.area}`, label: a.area, hint: `Area in ${a.city}`, ...a })),
+      ...(suggested?.requests || []).map((r) => ({ type: 'request', key: `r-${r.id}`, label: r.title, hint: r.area, id: r.id })),
+    ],
+    [suggested]
+  );
 
   const myCategories = useMemo(() => {
     if (user?.role !== 'provider') return '';
@@ -293,14 +305,32 @@ export default function BrowseRequests({ forProvider = false }) {
               <label htmlFor="req-search" className="sr-only">
                 Search requests
               </label>
-              <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input
+              <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <Combobox
                 id="req-search"
                 type="search"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={setQ}
+                items={searchItems}
+                heading="Suggestions"
+                onSelect={(item) => {
+                  if (item.type === 'request') return navigate(`/requests/${item.id}`);
+                  setQ('');
+                  update({ q: '', city: item.city, area: item.area });
+                }}
+                renderItem={(item) => (
+                  <>
+                    {item.type === 'area' ? (
+                      <MapPinIcon size={17} className="shrink-0 text-muted" aria-hidden="true" />
+                    ) : (
+                      <ClipboardTextIcon size={17} className="shrink-0 text-muted" aria-hidden="true" />
+                    )}
+                    <span className="truncate">{item.label}</span>
+                    <span className="ml-auto shrink-0 text-xs text-muted">{item.hint}</span>
+                  </>
+                )}
                 placeholder="Search by keyword or area…"
-                className="rounded-md pl-10"
+                inputClassName="rounded-md pl-10"
               />
             </div>
             <div className="flex items-center gap-2">

@@ -1,14 +1,16 @@
 import { MagnifyingGlassIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { ProviderCard } from '../components/ProviderCard.jsx';
+import { Avatar } from '../components/ui/Avatar.jsx';
 import { Button, ButtonLink } from '../components/ui/Button.jsx';
-import { Checkbox, Input, Select } from '../components/ui/Field.jsx';
+import { Combobox } from '../components/ui/Combobox.jsx';
+import { Checkbox, Select } from '../components/ui/Field.jsx';
 import { PageHeader, Pagination } from '../components/ui/Nav.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States.jsx';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useApi, useDebounce, useDocumentTitle } from '../lib/hooks.js';
+import { useApi, useDebounce, useDocumentTitle, useSuggestions } from '../lib/hooks.js';
 import { CategoryIcon } from '../lib/icons.jsx';
 import { pushRecentSearch } from '../lib/storage.js';
 
@@ -19,6 +21,9 @@ export default function Providers() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') || '');
   const debouncedQ = useDebounce(q, 400);
+  const navigate = useNavigate();
+  const suggested = useSuggestions('/suggest/providers', { q: q.trim() });
+  const searchItems = useMemo(() => (suggested?.items || []).map((p) => ({ ...p, key: p.id })), [suggested]);
 
   const update = (patch) => {
     const next = new URLSearchParams(params);
@@ -102,14 +107,27 @@ export default function Providers() {
           <label htmlFor="pro-search" className="sr-only">
             Search providers
           </label>
-          <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <Input
+          <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <Combobox
             id="pro-search"
             type="search"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={setQ}
+            items={searchItems}
+            heading="Providers"
+            onSelect={(p) => navigate(`/providers/${p.id}`)}
+            renderItem={(p) => (
+              <>
+                <Avatar name={p.name} src={p.avatar} size="xs" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink">{p.name}</span>
+                  <span className="block truncate text-xs text-muted">{[p.categories.slice(0, 2).join(', '), p.area].filter(Boolean).join(' · ')}</span>
+                </span>
+                {p.ratingCount > 0 && <span className="ml-auto shrink-0 text-xs text-muted">★ {p.ratingAvg.toFixed(1)}</span>}
+              </>
+            )}
             placeholder="Name, skill or area…"
-            className="rounded-md pl-10"
+            inputClassName="rounded-md pl-10"
           />
         </div>
         <div>

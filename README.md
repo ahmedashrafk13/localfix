@@ -24,7 +24,7 @@ Built with the **MERN** stack: MongoDB, Express, React and Node.js, plus Socket.
 | Quality gates | **91 API tests** (in-memory MongoDB, OpenAPI contract test), **33 unit tests** (Vitest + Testing Library), **21 end-to-end tests** (Playwright: post, bid, hire, escrow, release; desktop and phone), ESLint with jsx-a11y, Prettier, all in [GitHub Actions](.github/workflows/ci.yml). |
 | Operations | Structured JSON logs with request ids (pino), Prometheus `/metrics`, liveness `/api/health` and readiness `/api/ready`, optional Sentry, graceful shutdown. See [docs/RUNBOOK.md](docs/RUNBOOK.md). |
 | Performance | Load-tested with autocannon; a coalescing response cache took the public stats endpoint from 49 to 2,206 req/s (p99 1.36 s to 55 ms). See [server/LOADTEST.md](server/LOADTEST.md). |
-| Design | A "site office" design system: charcoal and safety yellow, Archivo / Inter / JetBrains Mono, 6 px controls, hairline rules, WCAG 2.1 AA contrast, English and Urdu (right-to-left), light and dark. See [ADR 0009](docs/adr/0009-site-office-design-system.md). |
+| Design | A "site office" design system: charcoal and safety yellow, Archivo / Inter / JetBrains Mono, 6 px controls, hairline rules, WCAG 2.1 AA contrast, light and dark. See [ADR 0009](docs/adr/0009-site-office-design-system.md). |
 
 ---
 
@@ -65,6 +65,8 @@ The **Log in** page has one-click buttons for each of these accounts.
 | Admin | `admin@localfix.test` | `Admin@1234` | Success-criteria dashboard. One pending verification. Three open reports (spam request, advance-payment scam message, disputed review). Support inbox. |
 
 All other sample users also use `Demo@1234`, for example `hira@`, `usman@`, `kashif@` and `rubina@localfix.test`.
+
+On a production deployment (`NODE_ENV=production`) the admin account does **not** use `Admin@1234`: it gets `SEED_ADMIN_PASSWORD` (Render generates one; read it in the dashboard), or a one-time random password printed to the server log. Instant sandbox top-ups are also off in production unless `SANDBOX_PAYMENTS=true`. See [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 The sample data contains:
 
 - 28 users
@@ -123,7 +125,8 @@ Everything below works straight after `npm run dev`, with no outside account.
 | **Account security** | Two-step verification with any authenticator app (RFC 6238, written with Node's crypto) and single-use recovery codes. A list of signed-in devices with per-device sign-out. Optional "Continue with Google". | `utils/totp.js`, `services/sessions.js`, `services/google.js`, `components/account/AccountCards.jsx` |
 | **Notification preferences** | Each person chooses, per topic, what also reaches them by push and by email. | `services/notify.js` |
 | **Admin governance** | Finance overview, platform settings (commission, limits, announcement bar), CSV exports, and an audit log of every admin change, kept for a year. | `routes/adminCommerce.js`, `services/audit.js`, `pages/admin/*` |
-| **English and Urdu** | A language switch with a right-to-left layout for Urdu. Interface text is translated where it is drawn, in the shared components; text written by people is never translated. | `client/src/lib/i18n.jsx`, `client/src/locales/ur.js` |
+| **Search as you type** | Every search box suggests while you type: the header shows matching services, providers (or, for providers, open jobs); the provider directory suggests providers; Browse requests suggests jobs and neighbourhoods; the request title offers common jobs for the chosen service. Keyboard and screen-reader friendly (ARIA combobox). | `GET /api/suggest/*`, `server/src/routes/suggest.js`, `client/src/components/ui/Combobox.jsx` |
+| **Members-only requests** | Open requests are visible only to signed-in members; guests who open `/requests` are asked to log in first. Exact addresses stay hidden until a provider is hired. | `server/src/routes/requests.js`, `client/src/App.jsx` |
 
 What to try with the sample accounts:
 
@@ -257,6 +260,7 @@ The full, always-current reference is at `/api/docs`. All endpoints are under `/
 | Offers | `GET/POST /requests/:id/offers`, `GET /offers/mine`, `PATCH /offers/:id`, `POST /offers/:id/withdraw`, `POST /offers/:id/accept` |
 | Providers | `GET /providers`, `GET /providers/:id`, `GET /providers/:id/reviews`, `PATCH /providers/me`, `PUT /providers/me/availability`, `POST/DELETE /providers/me/gallery`, `POST /providers/me/verification`, `POST /reviews/:id/reply` |
 | Chat | `GET/POST /conversations`, `GET /conversations/:id`, `GET/POST /conversations/:id/messages`, `POST /conversations/:id/read` |
+| Search | `GET /suggest/providers`, `/suggest/requests` (members), `/suggest/titles` |
 | Platform | `GET /geo/search`, `/geo/reverse`, `/geo/weather`; `GET /requests/:id/weather`, `/route`, `/calendar.ics`; `POST /assistant/describe`; `GET /insights/price`; `GET /push/public-key`, `GET/POST/DELETE /push/subscriptions`, `POST /push/test`; `GET /admin/integrations`; `GET /openapi.json`, `/docs` |
 | Other | `GET /notifications`, `POST /notifications/read-all`, `POST /reports`, `GET /dashboard/customer`, `GET /dashboard/provider`, `GET /categories`, `GET /meta`, `GET /stats/public`, `GET /tips`, `GET /tips/:slug`, `POST /contact`, `POST /analytics/events`, `GET /health` |
 | Admin | `GET /admin/stats`, users, verifications (+ document), reports, requests (remove/restore), reviews (hide), messages (delete), categories CRUD, tips CRUD, inbox |
@@ -332,7 +336,7 @@ All settings are documented in `server/.env.example`.
   - observability: liveness and readiness probes, metrics format and token protection, request ids;
   - Stripe Checkout: session creation, forged webhook rejection, exactly-once crediting across webhook retries and the return path, session ownership;
   - SMS verification: E.164 normalisation, wrong and right codes, one verified owner per number, no code echo when Twilio is configured.
-- `npm run test:e2e` drives the real UI with Playwright: a customer posts a job, a provider bids from a second browser, the customer hires and pays into escrow, the provider works through the job and the customer releases the payment (then checked through the API); plus login, role access, the anti-CSRF header, browse and filter, Urdu right-to-left, phone verification and wallet top-up, on desktop and a phone viewport.
+- `npm run test:e2e` drives the real UI with Playwright: a customer posts a job, a provider bids from a second browser, the customer hires and pays into escrow, the provider works through the job and the customer releases the payment (then checked through the API); plus login, role access, the anti-CSRF header, login-only requests with browse and filter, search suggestions, phone verification and wallet top-up, on desktop and a phone viewport.
 - README screenshots are regenerated with `node e2e/screenshots.mjs` against a running test server.
 
 ## Credits

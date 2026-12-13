@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { PROGRESS, TIMELINE_EVENT, formatDateTime, timeAgo, toLocalInput } from '../../lib/format.js';
-import { tr } from '../../lib/i18n.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Card, CardHeader } from '../ui/Card.jsx';
 import { Field, Input, Textarea } from '../ui/Field.jsx';
@@ -142,7 +141,7 @@ export function JobTracker({ request: r, role, reload }) {
                 <span
                   className={`mt-1.5 block text-[0.72rem] font-semibold leading-tight sm:text-xs ${i === current ? 'text-ink' : done ? 'text-ink-2' : 'text-muted'}`}
                 >
-                  {tr(PROGRESS[step])}
+                  {PROGRESS[step]}
                   <span className="sr-only">{done ? ', done' : ', not yet'}</span>
                 </span>
               </li>
@@ -198,7 +197,7 @@ export function JobTracker({ request: r, role, reload }) {
             >
               {i === 0 && <CheckIcon size={8} weight="bold" className="text-success" />}
             </span>
-            <p className="font-semibold text-ink">{tr(TIMELINE_EVENT[e.type] || e.type)}</p>
+            <p className="font-semibold text-ink">{TIMELINE_EVENT[e.type] || e.type}</p>
             <p className="text-muted">
               <time dateTime={e.at} title={formatDateTime(e.at)}>
                 {timeAgo(e.at)}

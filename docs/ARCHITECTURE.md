@@ -12,7 +12,6 @@ Related documents: [API guide](API.md), [runbook](RUNBOOK.md), [architecture dec
 | Works on cheap phones and weak networks | Mobile-first responsive client, code-split routes, WebP images, service worker with an offline app shell, PWA install |
 | Zero-setup development | `npm run dev` starts an embedded MongoDB and seeds demo data; no third-party account is required |
 | Production-grade operation | Versioned REST API with an OpenAPI contract test, structured logs with request ids, Prometheus metrics, health and readiness probes, Docker image, CI |
-| Bilingual audience | English and Urdu with right-to-left layout |
 
 Hard constraints: a three-person student team, one deployable unit, free-tier hosting (Render plus MongoDB Atlas), and no merchant account (payments run against a sandbox gateway).
 
@@ -73,8 +72,7 @@ client/                React SPA
   src/pages/           route components, lazy-loaded (50 routes in App.jsx)
   src/components/      shared UI: ui/ primitives, layout/, job/, wallet/, platform/
   src/context/         Auth, AppData, Realtime (socket), Theme, Toast
-  src/lib/             api client, i18n, formatting, hooks, push
-  src/locales/ur.js    Urdu dictionary
+  src/lib/             api client, formatting, hooks, push
   public/sw.js         service worker
 server/
   src/app.js           Express app: security headers, request id, parsers, routes, static
@@ -358,7 +356,7 @@ All outbound HTTP goes through `integrations/upstream.js#createUpstream`, which 
 - State: React context for auth, app data (categories, platform meta), realtime and theme, plus a small `useApi` hook for fetching with loading, error and reload. There is no global store; server data is refetched on socket events.
 - Design system: CSS custom properties in `client/src/index.css` mapped into Tailwind v4 theme tokens (`bg-surface`, `text-ink`, `border-line`, `bg-accent`), light and dark values, and a shared component set in `components/ui`. See [ADR 0009](adr/0009-site-office-design-system.md).
 - Accessibility: semantic landmarks, skip link, visible focus outlines, labelled form controls with `aria-describedby` errors, keyboard-operable menus, combobox and dialogs, `prefers-reduced-motion` support, WCAG AA contrast for text, and ESLint `jsx-a11y` in CI.
-- Internationalisation: `lib/i18n.jsx` sets `lang` and `dir` on `<html>` and translates interface strings at the shared-component level through `tr()`, keyed by the English text, with the Urdu dictionary in `locales/ur.js`. Untranslated strings fall back to English, and user-written content is never translated. Prices, phone numbers, codes and email addresses are isolated left-to-right inside RTL text.
+- Search as you type: `components/ui/Combobox.jsx` (WAI-ARIA combobox) with the `useSuggestions` hook, which debounces typing by 250 ms and cancels the previous call. Suggestions come from `GET /api/suggest/providers`, `/suggest/requests` (signed-in members) and `/suggest/titles`; each returns at most a handful of items.
 - PWA: web manifest, maskable icons and a service worker (`public/sw.js`): network-first navigations with the cached shell offline, cache-first hashed assets, stale-while-revalidate for images, fonts and four public API reads, network-only for everything private. The cache name is versioned so a deploy replaces old caches.
 
 ## 13. Performance
@@ -408,4 +406,3 @@ No test touches the internet: `EXTERNAL_APIS` is off and every third-party adapt
 - SMS is used for phone verification only (Twilio Verify); there is no SMS notification channel for job updates yet.
 - Account recovery for 2FA relies on recovery codes; there is no admin-initiated 2FA reset in the console yet.
 - Single region, single MongoDB cluster; backups depend on the Atlas plan.
-- The Urdu translation covers shared components and navigation; long-form page copy is English.

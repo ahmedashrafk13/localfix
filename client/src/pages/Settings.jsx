@@ -14,7 +14,6 @@ import { PageHeader } from '../components/ui/Nav.jsx';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { LANGUAGES, useLanguage } from '../lib/i18n.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { memberSince } from '../lib/format.js';
@@ -231,22 +230,6 @@ function AppearanceCard() {
   );
 }
 
-function LanguageCard() {
-  const { locale, setLocale } = useLanguage();
-  return (
-    <Card>
-      <CardHeader title="Language" description="Menus, buttons and notices change. Requests, messages and reviews stay as they were written." />
-      <ChoiceChips
-        legend="Interface language"
-        name="language"
-        value={locale}
-        onChange={setLocale}
-        options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
-      />
-    </Card>
-  );
-}
-
 function PrivacyCard() {
   const { user, setUser } = useAuth();
   const toast = useToast();
@@ -355,7 +338,6 @@ export default function Settings() {
         <NotificationPrefsCard />
         <SectionTitle id="preferences">Preferences and privacy</SectionTitle>
         <AppearanceCard />
-        <LanguageCard />
         {user.role !== 'admin' && <BlockedCard />}
         <PrivacyCard />
       </div>

@@ -8,7 +8,7 @@ import { imageUpload, saveImage } from '../middleware/upload.js';
 import { parseMultipartJson, validate } from '../middleware/validate.js';
 import { Dispute, Offer, Payment, ServiceRequest, User } from '../models/index.js';
 import { DISPUTE_REASONS } from '../models/Dispute.js';
-import { formatPKR, refreshOfferStats, systemNote } from '../services/marketplace.js';
+import { claimRequestStatus, formatPKR, refreshOfferStats, systemNote } from '../services/marketplace.js';
 import { notify, notifyAdmins } from '../services/notify.js';
 import { choosePayment, refundOnCancel, sendTip, serializePayment } from '../services/payments.js';
 import { getLive, recordPosition, stopTracking } from '../services/tracking.js';
@@ -246,6 +246,7 @@ router.post(
     if (!isProvider) throw forbidden('Only the selected provider can do this.');
     if (r.status !== 'assigned') throw conflict('This job is not in progress.');
     if (r.providerMarkedDoneAt) throw conflict('You already marked this job as done. Ask the customer to cancel instead.');
+    if (!(await claimRequestStatus(r, 'open'))) throw conflict('This job changed a moment ago. Reload the page and try again.');
 
     await refundOnCancel(r, 'Provider withdrew');
     await Payment.deleteOne({ request: r._id, status: { $in: ['refunded', 'cancelled'] }, disputed: false }); // a fresh payment for the next hire

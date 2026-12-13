@@ -13,7 +13,6 @@ import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { DISPUTE_REASON, DISPUTE_RESOLUTION, PAYMENT_STATUS, formatDate, formatDateTime, pkr, timeAgo } from '../lib/format.js';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
-import { tr } from '../lib/i18n.jsx';
 
 const ROLE_LABEL = { customer: 'Customer', provider: 'Provider', admin: 'LocalFix team' };
 
@@ -57,7 +56,7 @@ export function DisputeCase({ dispute: d, onChange }) {
 
       <Card>
         <CardHeader
-          title={tr(DISPUTE_REASON[d.reason])}
+          title={DISPUTE_REASON[d.reason]}
           description={`Opened by ${opener.name} (${d.openedBy}) on ${formatDateTime(d.createdAt)}`}
           action={<DisputeStatusBadge dispute={d} />}
         />
@@ -209,7 +208,7 @@ export default function Disputes() {
                   <p className="font-bold text-ink">{d.request.title}</p>
                   <DisputeStatusBadge dispute={d} />
                 </div>
-                <p className="mt-1 text-sm text-ink-2">{tr(DISPUTE_REASON[d.reason])}</p>
+                <p className="mt-1 text-sm text-ink-2">{DISPUTE_REASON[d.reason]}</p>
                 <p className="mt-2 text-xs text-muted">
                   With {d.myRole === 'customer' ? d.provider.name : d.customer.name} · opened {timeAgo(d.createdAt)} · {d.commentCount} message
                   {d.commentCount === 1 ? '' : 's'}

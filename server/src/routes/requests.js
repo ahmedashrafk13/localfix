@@ -8,6 +8,7 @@ import { parseMultipartJson, validate } from '../middleware/validate.js';
 import { Category, Conversation, Dispute, Offer, Payment, Review, ServiceRequest, User } from '../models/index.js';
 import { URGENCIES } from '../models/ServiceRequest.js';
 import {
+  claimRequestStatus,
   formatEta,
   formatPKR,
   refreshJobsCompleted,
@@ -76,8 +77,8 @@ export async function isBlockedBetween(userA, userBId) {
   return Boolean(await User.exists({ _id: userBId, blocked: userA._id }));
 }
 
-/** Public listing of open requests (providers browse these to find work). */
-router.get('/', validate(listSchema, 'query'), async (req, res) => {
+/** Open requests for signed-in members (providers browse these to find work). Guests get 401. */
+router.get('/', requireAuth, validate(listSchema, 'query'), async (req, res) => {
   const q = req.q;
   const filter = { status: 'open', removed: false };
   const categoryId = await resolveCategoryId(q.category);
@@ -219,7 +220,7 @@ export async function canView(r, user) {
   return false;
 }
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requireAuth, async (req, res) => {
   const r = await loadRequest(req.params.id);
   if (!(await canView(r, req.user))) throw notFound('This request is no longer available.');
 
@@ -393,12 +394,13 @@ router.post('/:id/cancel', requireAuth, validate(z.object({ reason: z.string().t
   if (!r) throw notFound('Request not found.');
   if (!sameId(r.customer, req.user._id)) throw forbidden();
   if (!['open', 'assigned'].includes(r.status)) throw conflict('This request can no longer be cancelled.');
+  const wasAssigned = r.status === 'assigned';
+  if (!(await claimRequestStatus(r, 'cancelled'))) throw conflict('This request changed a moment ago. Reload the page and try again.');
 
   const affected = await Offer.find({ request: r._id, status: { $in: ['pending', 'accepted'] } })
     .select('provider')
     .lean();
   await Offer.updateMany({ request: r._id, status: 'pending' }, { $set: { status: 'rejected' } });
-  const wasAssigned = r.status === 'assigned';
   r.status = 'cancelled';
   r.cancelledAt = new Date();
   r.cancelReason = req.body.reason;
@@ -448,6 +450,7 @@ router.post('/:id/complete', requireAuth, async (req, res) => {
   if (!r) throw notFound('Request not found.');
   if (!sameId(r.customer, req.user._id)) throw forbidden();
   if (r.status !== 'assigned') throw conflict('Only a job in progress can be marked complete.');
+  if (!(await claimRequestStatus(r, 'completed'))) throw conflict('This job changed a moment ago. Reload the page and try again.');
   r.status = 'completed';
   r.completedAt = new Date();
   r.progress = 'done';

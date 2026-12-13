@@ -19,6 +19,21 @@ process.env.AUTO_SEED = 'true';
 process.env.GOOGLE_MAPS_API_KEY = '';
 process.env.ANTHROPIC_API_KEY = '';
 process.env.SENTRY_DSN = '';
+// Payments, SMS, email and AI stay in their offline modes even when server/.env has real keys.
+for (const key of [
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'PAYFAST_MERCHANT_ID',
+  'PAYFAST_SECURED_KEY',
+  'TWILIO_ACCOUNT_SID',
+  'TWILIO_AUTH_TOKEN',
+  'TWILIO_VERIFY_SERVICE_SID',
+  'AZURE_OPENAI_API_KEY',
+  'AZURE_OPENAI_ENDPOINT',
+  'SMTP_HOST',
+  'GOOGLE_CLIENT_ID',
+])
+  process.env[key] = '';
 
 const cleanup = () => fs.rmSync(dbDir, { recursive: true, force: true });
 process.on('exit', cleanup);

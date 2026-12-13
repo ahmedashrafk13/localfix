@@ -8,6 +8,16 @@ import { User } from '../models/User.js';
 import { emitToUser } from '../socket/index.js';
 import { serializeMessage } from '../utils/serialize.js';
 
+/**
+ * Claims a request status change as one atomic update: it succeeds only if the request is still in
+ * the status this handler checked. Two racing actions (complete + cancel, a double click) cannot both
+ * pass, so the second gets a 409 instead of acting on stale state. Returns true when claimed.
+ */
+export async function claimRequestStatus(request, to) {
+  const res = await ServiceRequest.updateOne({ _id: request._id, status: request.status }, { $set: { status: to } });
+  return res.modifiedCount === 1;
+}
+
 /** Keeps the denormalised offer counters on a request in sync with its live (pending/accepted) offers. */
 export async function refreshOfferStats(requestId) {
   const [stats] = await Offer.aggregate([

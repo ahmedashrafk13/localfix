@@ -204,6 +204,10 @@ export default function Login() {
               setUser(user);
               finish(user);
             }}
+            onTwoFactor={(t) => {
+              setTicket(t);
+              setCode('');
+            }}
             onNeedsRole={() => {
               toast.info('No LocalFix account uses that Google address yet. Choose how you want to use LocalFix, then continue with Google.');
               navigate('/register');

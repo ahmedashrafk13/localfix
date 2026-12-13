@@ -52,7 +52,10 @@ export function googleEnabled() {
 export async function verifyGoogleToken(idToken) {
   if (!googleEnabled()) throw serviceUnavailable('Google sign-in is not set up on this server.');
   const claims = await verifier(idToken);
-  if (!claims?.sub || !claims.email || claims.email_verified === false) throw unauthorized('Your Google account has no verified email address.');
+  // A matching email links to an existing LocalFix account, so the address must be positively verified
+  // by Google; a missing claim is treated as unverified.
+  const verified = claims?.email_verified === true || claims?.email_verified === 'true';
+  if (!claims?.sub || !claims.email || !verified) throw unauthorized('Your Google account has no verified email address.');
   return {
     googleId: String(claims.sub),
     email: String(claims.email).toLowerCase(),

@@ -67,8 +67,15 @@ describe('public endpoints', () => {
     assert.ok(res.body.avgRating >= 1 && res.body.avgRating <= 5);
   });
 
+  test('guests cannot browse or open requests', async () => {
+    assert.equal((await request(app).get('/api/requests')).status, 401);
+    const open = await ServiceRequest.findOne({ status: 'open', removed: false });
+    assert.equal((await request(app).get(`/api/requests/${open._id}`)).status, 401);
+    assert.equal((await request(app).get(`/api/requests/${open._id}/weather`)).status, 401);
+  });
+
   test('browsing requests hides exact address and full name', async () => {
-    const res = await request(app).get('/api/requests?category=plumbing');
+    const res = await (await login('tariq@localfix.test')).get('/api/requests?category=plumbing');
     assert.equal(res.status, 200);
     assert.ok(res.body.items.length > 0);
     for (const r of res.body.items) {
@@ -80,7 +87,8 @@ describe('public endpoints', () => {
   });
 
   test('search, sort by distance and radius filters work', async () => {
-    const res = await request(app).get('/api/requests?lat=33.6955&lng=73.013&radiusKm=10&sort=nearest');
+    const member = await login('tariq@localfix.test');
+    const res = await member.get('/api/requests?lat=33.6955&lng=73.013&radiusKm=10&sort=nearest');
     assert.equal(res.status, 200);
     const d = res.body.items.map((r) => r.distanceKm);
     assert.deepEqual(
@@ -88,7 +96,7 @@ describe('public endpoints', () => {
       [...d].sort((a, b) => a - b)
     );
     assert.ok(d.every((x) => x <= 10.5));
-    const q = await request(app).get('/api/requests?q=leak');
+    const q = await member.get('/api/requests?q=leak');
     assert.equal(q.status, 200);
   });
 
@@ -320,7 +328,7 @@ describe('customer and provider flow', () => {
 
     const removed = await admin.delete(`/api/admin/requests/${spam._id}`).set(H).send({ reason: 'Scam: asks for a registration fee.' });
     assert.equal(removed.status, 200);
-    assert.equal((await request(app).get(`/api/requests/${spam._id}`)).status, 404);
+    assert.equal((await (await login('tariq@localfix.test')).get(`/api/requests/${spam._id}`)).status, 404);
 
     // Verify the pending provider; they can then bid.
     const pending = await admin.get('/api/admin/verifications');

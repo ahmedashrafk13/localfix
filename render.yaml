@@ -21,6 +21,13 @@ services:
         sync: false
       - key: AUTO_SEED
         value: 'true'
+      # The seeded admin@localfix.test gets this password (read it in the Render dashboard), never the
+      # demo password from the README.
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      # Protects GET /metrics; without it the endpoint is disabled in production.
+      - key: METRICS_TOKEN
+        generateValue: true
       - key: UPLOAD_DIR
         value: /var/data/uploads
       - key: PRIVATE_UPLOAD_DIR
